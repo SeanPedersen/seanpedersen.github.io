@@ -6,8 +6,6 @@ Before getting lost in low-level software / hardware optimizations, spend time w
 
 Design your algorithm with computational complexity (time and space) in mind, be aware that til certain input sizes a worse (higher complexity) algorhtm can in practice still be faster.
 
-Example with PCA: If you only need two principal components, use a truncated or randomized PCA algorithm that targets the top two components. Avoid computing the full decomposition. Use random initialization where appropriate, and iterate until the desired convergence criterion is met.
-
 ## Iterate on small representative datasets
 do not waste time evaluating new optimizations on huge datasets waiting for results, instead validate them first on a small representative (random sample) dataset.
 
