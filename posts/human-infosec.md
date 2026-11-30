@@ -1,6 +1,5 @@
 ---
-date: '2026-11-30'
-icon: "/images/icons/eye.webp"
+date: '2026-12-01'
 ---
 # Human Infosec: Your Perception Is Under Attack
 
@@ -49,9 +48,10 @@ Civilian deaths in foreign wars measure one thing: what a state does to other pe
 Most governments on the first table belong on some list like this. The question is which lists you hear about.
 
 ## Why it works
+How your perception is manipulated.
 
 - **Home-team coverage.** Outlets cover their own government's wars with that government's sources and framing.
-- **Naming.** "Defense", "operation" and "intervention" sound softer than "attack" and "invasion".
+- **Naming.** "Defense", "operation" and "intervention" sound softer than "attack", "terror" and "invasion".
 - **Distance.** A base in Germany is invisible at home. A foreign base off your own coast would be front page.
 - **Repetition.** A claim seen a hundred times feels true. This is the [illusory truth effect](https://en.wikipedia.org/wiki/Illusory_truth_effect).
 - **Vivid stories.** One bomb on the news outweighs a slow famine in a table. This is the [availability heuristic](https://en.wikipedia.org/wiki/Availability_heuristic).
