@@ -24,7 +24,7 @@ Find the bottleneck:
 Measure execution time, memory usage, cache misses, branch mispredictions, and vectorization efficiency. Every optimization needs to be validated and thus make sure your validation pipeline is fast and sound.
 
 ## Approximations
-Where can you get away with a cheap approximation / heuristic instead of paying for the full accurate baseline? Get clear about that and find cheap but working approximations.
+Where can you get away with a cheap approximation / heuristic instead of paying for the full accurate baseline? Get clear about that and find cheap but useful approximations.
 
 ## Cache Locality: RAM Is Not Random
 Random Access Memory (RAM) benefits sequential memory access vs random access, so think about your memort data structure layout (pack things together than get accessed frequently together instead of rapidly fetching data from random locations). I was very confused by the random in RAM and assumed it would mean latency is uniform even for random access patterns but nope its not.
