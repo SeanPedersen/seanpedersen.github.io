@@ -33,6 +33,31 @@ Data from RAM is being pre-emptively moved into CPU cache for faster access, thu
 
 For example, processing a matrix in cache-sized tiles can reduce repeated memory transfers compared with accessing scattered elements across the entire matrix.
 
+Optimize memory access patterns:
+Write code that makes the hardware cache behave much more favorably.
+
+```c
+for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < D; ++j) {
+        process(X[i * D + j]);
+    }
+}
+
+```
+
+If X is stored in row-major order, this traverses its elements sequentially.
+
+Compare that with:
+```c
+for (int j = 0; j < D; ++j) {
+    for (int i = 0; i < N; ++i) {
+        process(X[i * D + j]);
+    }
+}
+```
+
+The second version jumps between rows and can have significantly worse memory behavior.
+
 ## Go Schnell aka parallel (SIMD)
 use SIMD instructions for per core parallelized fast numerical operations where possible.
 multi-threading allows to multiply that by core (thread) count.
