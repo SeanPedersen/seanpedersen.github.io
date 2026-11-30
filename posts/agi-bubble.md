@@ -10,6 +10,8 @@ It is becoming clearer and clearer that scaling up LLM's will not solve their fu
 
 Update 11/2026: Hallucinations and context rot are still a problem but not as much, complex (easily verifiable) tasks are solvable. We are heading for ASI in all easy to verify domains (cheap to generate training signal / rewards). Easy to verify: Compiled programs, math proofs, speed optimizations, anything you can simulate in silico. Hard to verify: Good product design, creative writing & problems needing conceptual quantum leaps (like P equals NP likely needs). Current AI allows powerful search over solution spaces for problems where solution candidates are easy to verify, delivering impressive results.
 
+One should separate also between digital AGI and physical AGI. DAGI will happen before PAGI, since the real world is much more complex than the digital one (see [Moravec's paradox](https://en.wikipedia.org/wiki/Moravec's_paradox); real-world experiences are more expensive).
+
 Good ASI indicator:
 Every new model release should come with more and more and harder open math problems solved (assuming ASI is rly incoming). If that is not the case recent models only solved problems that were ripe (enough previous human work to start from). Let’s see…
 
