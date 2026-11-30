@@ -12,7 +12,7 @@ Even if raw capabilities of LLM would plateau, we can be sure our hardware and s
 Instead of having separate apps installed or navigating to specialized websites to order products / food, find events, plan my next travel trip, etc. - we will use one unified chat interface (LLM agent) with integrations for services / data sources that enable your agent to do all these things for you (including general computer use).
 
 ## Custom Apps
-Every open-source app / program can be easily created / customized with natural language. Soon any binary can be modified. The value of most software will go to zero.
+Every open-source app / program can be easily created / customized with natural language. Soon any binary can be modified. The value of most software (SaaS) will go to zero. The future is open-source software and local AI.
 
 ## Customization through Memory
 A good personal agent will use a memory layer to learn facts and preferences about its user and environment to not repeat mistakes twice and enable a deeply customized user experience.
@@ -22,7 +22,8 @@ A good personal agent will use a memory layer to learn facts and preferences abo
 ## Files
 Every file has a semantic embeddings making it discoverable with natural language queries (should be on OS level)
 
-Every media file can be manipulated with natural language
+Every media file (image, audio, video) can be edited / manipulated with natural language using LLMs. Editing any file should feel like building lego blocks: AI can make it happen by decomposing raw media files into their semantic segments - allowing for easy recombination.
+
 - decompose a song into its segments i.e. replace or remove the vocals, change the bass line, remove this annoying segment etc.
 - change the style of an image / video
 - create completely new custom videos (including spin-offs of your favorite TV shows)
