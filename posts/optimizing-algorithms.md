@@ -1,5 +1,5 @@
 # Algorithmic Optimization Battle Report
-Insights from optimizing projection (dimensionality reduction algorithms) with the goal of high speed and low RAM usage. Understand the problem conceptually first. And then trade compute vs space to match your requirements.
+Insights from optimizing projection (dimensionality reduction algorithms) with the goal of high speed and low RAM usage on CPU. Understand the problem conceptually first. And then trade compute vs space to match your requirements.
 
 ## Understand what you need
 Before getting lost in low-level software / hardware optimizations, spend time with pen and paper and get really clear about what it is you are tring to solve, because any time spent optimizing the wrong solution is wasted.
@@ -77,7 +77,11 @@ rule of thumbs: no comparisons (if statements etc) in hot loops.
 Avoid unpredictable branches in hot loops, not all comparisons. Predictable branches can be cheaper than inefficient branchless alternatives.
 
 ## Fuse Operations
-minimize storage of data, pack as many numerical operations into one kernel / loop as possible.
+Reduce unnecessary memory traffick by combining operations into a single kernel or loop, so the compiler can map it easily into efficient CPU instructions.
+
+The goal is to keep intermediate results as close to the execution units as possible (ideally in registers), allowing the compiler to generate efficient machine instructions.
+
+The key performance principle is to minimize data movement through the memory hierarchy (registers → caches → RAM → disk) while keeping register pressure manageable.
 
 ```python
 x = a * b + c
