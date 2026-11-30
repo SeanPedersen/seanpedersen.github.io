@@ -65,14 +65,12 @@ float32 is rarely needed, go down to float16, int8 or even smaller where possibl
 
 Reduce RAM Usage: Don't materialize what you can compute
 
-For large projection algorithms, memory capacity can be just as important as computation time.
-- Use streaming or chunked processing when the algorithm permits it.
-- Reuse buffers instead of repeatedly allocating new arrays.
-- Avoid materializing large intermediate matrices.
-- Store only the information required for subsequent operations.
-- Consider in-place operations when they are safe and practical.
-
-For example, if you have a dataset \(X\) with shape \(N \times D\), computing the full covariance matrix \(X^\top X\) requires \(D^2\) storage, even if you ultimately want only two principal components.
+## Minimize storage (memory)
+- Use streaming or chunked processing
+- Reuse buffers instead of allocating new arrays
+- Avoid materializing large intermediate matrices
+- Store only the information required for subsequent operations
+- Consider in-place operations when they are safe and practical
 
 ## Branchless
 rule of thumbs: no comparisons (if statements etc) in hot loops.
@@ -80,6 +78,16 @@ Avoid unpredictable branches in hot loops, not all comparisons. Predictable bran
 
 ## Fuse Operations
 minimize storage of data, pack as many numerical operations into one kernel / loop as possible.
+
+```python
+x = a * b + c
+```
+
+instead of:
+```python
+y = a * b
+x = y + c
+```
 
 ---
 
