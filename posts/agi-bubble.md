@@ -43,7 +43,7 @@ LLM's trained on their own outputs suffer from model collapse - their performanc
 
 ### Fractured Representations
 
-The knowledge representation (weight matrices) in neural networks is not well formed but consists of fractured entangled representations leading to issues like adversarial examples and hallucinations.
+The knowledge representation (weight matrices) in neural networks is not well formed but consists of fractured entangled representations leading to issues like adversarial examples, hallucinations and liminal learning.
 
 ## Problem Classes
 
@@ -111,6 +111,8 @@ Level 5 autonomous driving (drive anywhere, anytime without human supervision) i
 Daily driving still needs human supervision because the technology is still unreliable. The same arc will likely happen for all coming AI applications (media, robots, etc). It will be useful (autonomous) in controlled environments but in novel situations humans will need to supervise the AI (unless endless training data can cheaply be generated like for chess etc).
 
 Just like vibe-coding enables software-engineers to output much more work (by automating the boring stuff), the same will happen to most industries. Workers will become more productive (as AI agent managers) and only monitor and supervise their AI workers (digital agents or physical robots) when they get stuck.
+
+Certain development: Hardware (compute) will continue to get cheaper, since we are still far away from the [Bremermann limit](https://en.wikipedia.org/wiki/Bremermann's_limit) (physical limit of how much compute you can pack into a volume of matter).
 
 TODO:
 - Even if assuming the fundamental architectural limits can be overcome sooner than later, there are still physical limits left (in terms of energy, compute and time).
