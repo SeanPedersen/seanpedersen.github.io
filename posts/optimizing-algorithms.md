@@ -86,10 +86,10 @@ minimize storage of data, pack as many numerical operations into one kernel / lo
 Extra THOUGHTS: Why does no programming language let me manage CPU caching directly if it is so critical for max performance? or does ASM do it?
 
 What you can do, including from C or C++ intrinsics:
-Prefetch: __builtin_prefetch (PREFETCHT0/NTA) means "load this soon".
-Non-temporal stores: _mm_stream_ps (MOVNT) writes without polluting the cache, which helps for big outputs you won't reread.
-Flush or demote: CLFLUSHOPT and CLDEMOTE push lines out of a cache level.
-Alignment: alignas(64) keeps data on cache-line boundaries and avoids false sharing.
-Partitioning: Intel CAT and AMD's equivalent, via Linux resctrl, reserve last-level cache ways for a process. This is the closest thing to real control on a CPU.
+- Prefetch: __builtin_prefetch (PREFETCHT0/NTA) means "load this soon".
+- Non-temporal stores: _mm_stream_ps (MOVNT) writes without polluting the cache, which helps for big outputs you won't reread.
+- Flush or demote: CLFLUSHOPT and CLDEMOTE push lines out of a cache level.
+- Alignment: alignas(64) keeps data on cache-line boundaries and avoids false sharing.
+- Partitioning: Intel CAT and AMD's equivalent, via Linux resctrl, reserve last-level cache ways for a process. This is the closest thing to real control on a CPU.
 
 #coding
