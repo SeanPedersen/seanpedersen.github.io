@@ -22,7 +22,7 @@ A good personal agent will use a memory layer to learn facts and preferences abo
 ## Files
 Every file has a semantic embeddings making it discoverable with natural language queries (should be on OS level)
 
-Every media file (image, audio, video) can be edited / manipulated with natural language using LLMs. Editing any file should feel like building lego blocks: AI can make it happen by decomposing raw media files into their semantic segments - allowing for easy recombination.
+Every media file (image, audio, video) can be edited / manipulated with natural language using LLMs. Editing media files should feel like playing with lego blocks (composing blocks). AI can decompose raw media files into their semantic segments - allowing for easy recombination.
 
 - decompose a song into its segments i.e. replace or remove the vocals, change the bass line, remove this annoying segment etc.
 - change the style of an image / video
