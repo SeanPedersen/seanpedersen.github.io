@@ -24,6 +24,8 @@ Measure execution time, memory usage, cache misses, branch mispredictions, and v
 ## Approximations
 Where can you get away with a cheap approximation / heuristic instead of paying for the full accurate baseline? Get clear about that and find cheap but useful approximations.
 
+Look up tables: many functions can be cheaply approximated as LUTs. More power needed small neural net? Or other crazy stuff (quake sqrt ref).
+
 ## Cache Locality: RAM Is Not Random
 Random Access Memory (RAM) benefits sequential memory access vs random access, so think about your memort data structure layout (pack things together than get accessed frequently together instead of rapidly fetching data from random locations). I was very confused by the random in RAM and assumed it would mean latency is uniform even for random access patterns but nope its not.
 
