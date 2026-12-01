@@ -26,9 +26,9 @@ This also unlocks continuous learning: turning new learnings from experience int
 
 In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors).
 
-Problems of normal NNs weights:
+Problems of normal NNs (including LLMs) weights:
 - Fractured representations in gradient descent optimized neural networks
-- Subtle adversarial image manipulations influence both human and machine perception (argues large training data reduces hallucinations -> though animals do not need many examples to identify objects reliably -> hinting at architectural limits)
+- Brittleness: subtle adversarial image manipulations influence both human and machine perception (argues large training data reduces hallucinations -> though animals do not need many examples to identify objects reliably -> hinting at architectural limits)
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
@@ -41,6 +41,10 @@ Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.
 ### LLM Knowledge
 
 - [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge
+
+Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid aka programmatic knowledge.
+
+Weight-Space-Programming (WSP) is a promising newly discovered capability of big LLMs that can directly edit weights of other LLMs to edit facts / add new skills, this is useful but does not solve the knowledge representation problems of current LLMs (fractured entangled mess).
 
 ## My Research Questions
 
