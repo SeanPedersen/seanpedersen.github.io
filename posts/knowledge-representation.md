@@ -1,0 +1,59 @@
+# Knowledge Representation
+
+There are many ways to represent knowledge, the most obvious one is language (symbolic) of course. But there are other ways like in parameters of neural nets (weight matrices) or knowledge graphs that encode complex relations as a DAG. Since I first learned about neural nets (2016), I was fascinated that the knowledge to classify an image is hidden in these mysterious weight matrices (structured bags of numbers) - since then we learned a lot more about them.
+
+Properties of useful knowledge representation:
+- can be applied to solve complex problems
+- sparse
+- efficient: low storage
+- understandable / interpretable
+- robust: immune to adversarial examples and compact (atomic does not smear into other knowledge)
+- editable
+- extensible: no catastrophic forgetting
+- generalizable / disentangled: not fractured
+
+Candidates:
+- regularized dense weight matrices
+- sparse distributed representations (sparse, efficient, understandable, robust?)
+- vector binding (associate)
+
+## Goal
+Develop robust, interpretable, editable and extendable knowledge file format for neural nets (LLMs in particular), so we can exchange and improve a global DB of knowledge chunks.
+
+This also unlocks continuous learning: turning new learnings from experience into new useful knowledge chunks.
+
+## Neural Net Knowledge
+
+In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors).
+
+Problems of normal NNs weights:
+- Fractured representations in gradient descent optimized neural networks
+- Subtle adversarial image manipulations influence both human and machine perception (argues large training data reduces hallucinations -> though animals do not need many examples to identify objects reliably -> hinting at architectural limits)
+
+How can we quantify how good the learned knowledge geometry of the weight matrices is?
+
+The Fisher Information Matrix measures how sensitive the model's probability predictions are to changes in its parameters. This can be used to heavily prune / compress large NNs (Towards Extreme Pruning of LLMs with Plug-and-Play Mixed Sparsity).
+
+[How to create beautiful internal representations (and grok 6× faster)](https://the-puzzler.github.io/blog/beautiful-on-the-inside/)
+
+Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.com/iamtrask/status/2127584792849830069)
+
+### LLM Knowledge
+
+- [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge
+
+## My Research Questions
+
+- Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix liminal learning
+- Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model?
+
+## References
+- https://seanpedersen.github.io/posts/structure-of-neural-latent-space/
+- https://blog.jxmo.io/p/there-is-only-one-model
+- [Harnessing the Universal Geometry of Embeddings](https://arxiv.org/abs/2505.12540)
+- [Revisiting the Platonic Representation Hypothesis: An Aristotelian View](https://arxiv.org/abs/2602.14486) -> disproves (limits): [The Platonic Representation Hypothesis](https://arxiv.org/abs/2405.07987)
+- https://phillipi.github.io/prh/
+- https://the-puzzler.github.io/blog/beautiful-on-the-inside/
+- [A Geometric Modeling of Occam's Razor in Deep Learning](https://arxiv.org/abs/1905.11027): Large parameter space of Neural Networks seem to defy Occam's razor but almost degenerate Fisher information explains their low complexity
+
+#AI #ML
