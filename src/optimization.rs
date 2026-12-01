@@ -275,8 +275,6 @@ fn minify_html_file(path: &Path) -> Result<()> {
     let html = fs::read(path)?;
 
     let cfg = Cfg {
-        do_not_minify_doctype: true,
-        ensure_spec_compliant_unquoted_attribute_values: true,
         keep_html_and_head_opening_tags: true,
         minify_css: false, // Don't minify CSS inside HTML - lightningcss already did it
         minify_js: true,

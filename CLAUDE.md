@@ -34,6 +34,7 @@ python3 -m http.server -d out
 
 - `--smart-similar` is **not** enabled by default.
 - Default related-post selection uses tag-based fallback logic.
+- Embeddings use `model2vec-rs` 0.5 with `minishlab/blink-multilingual-64M` (see `src/similarity.rs`).
 - Enable embedding-based similarity explicitly with:
 
 ```bash
@@ -55,3 +56,9 @@ Both knobs live as CSS variables in `website/global/global.css` (`:root`):
 - Use `anyhow::Result` and `?` for fallible top-level workflows.
 - Prefer borrowing over cloning where practical.
 - Keep templates/assets under `website/`, posts under `posts/`, generated files under `out/`.
+
+## Dependency Notes
+
+- `minify-js` stays on 0.5: 0.6 panics (`pass1.rs:331`) on the site's JS.
+- `tera` stays on 1.x (2.x is a template-syntax migration).
+- `gix` needs the explicit `sha1` feature since 0.91.

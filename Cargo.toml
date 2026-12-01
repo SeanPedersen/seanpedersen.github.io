@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-gix = { version = "0.72", default-features = false, features = ["revision", "blob-diff", "max-performance"] }
+gix = { version = "0.91", default-features = false, features = ["revision", "blob-diff", "max-performance", "sha1"] }
 pulldown-cmark = "0.13"
 pulldown-cmark-escape = "0.11"
 latex2mathml = "0.2"
@@ -22,11 +22,11 @@ syntect = "5.2"
 clap = { version = "4", features = ["derive"] }
 
 # Feature-gated
-model2vec-rs = { version = "0.1.4", optional = true }
+model2vec-rs = { version = "0.5.1", optional = true }
 
 # Asset optimization
-lightningcss = "1.0.0-alpha.68"
-minify-html = "0.15"
+lightningcss = "1.0.0-alpha.72"
+minify-html = "0.18"
 minify-js = "0.5"
 
 [features]

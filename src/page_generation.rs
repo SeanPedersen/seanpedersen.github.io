@@ -1,7 +1,8 @@
 use crate::math;
 use anyhow::Result;
 use chrono::NaiveDate;
-use gix::object::tree::diff::{Action, Change};
+use gix::object::tree::diff::Change;
+use std::ops::ControlFlow;
 use latex2mathml::DisplayStyle;
 use once_cell::sync::Lazy;
 use pulldown_cmark::{html, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
@@ -244,14 +245,14 @@ fn get_all_git_dates(paths: &[PathBuf]) -> HashMap<PathBuf, (Option<String>, Opt
                     | Change::Deletion { location, .. }
                     | Change::Modification { location, .. } => location,
                     Change::Rewrite { .. } => {
-                        return Ok::<_, std::convert::Infallible>(Action::Continue)
+                        return Ok(ControlFlow::Continue(()))
                     }
                 };
                 let path = PathBuf::from(std::str::from_utf8(location).unwrap_or(""));
                 if wanted.contains(&path) {
                     changed.push(path);
                 }
-                Ok::<_, std::convert::Infallible>(Action::Continue)
+                Ok(ControlFlow::Continue(()))
             })
             .is_err()
         {
