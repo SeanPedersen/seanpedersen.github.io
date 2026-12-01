@@ -48,7 +48,7 @@ Weight-Space-Programming (WSP) is a promising newly discovered capability of big
 ## My Research Questions
 
 - Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix liminal learning
-- Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model?
+- Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model (without degrading retrieval performance for the transformed vectors with the new model)?
 
 ## References
 - https://seanpedersen.github.io/posts/structure-of-neural-latent-space/
