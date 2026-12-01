@@ -59,6 +59,8 @@ How your perception is manipulated.
 
 None of this makes the usual enemies good. It means the weights in your head came from a feed.
 
+What about more hidden (subconscious programming) messages? What does it do to humans that only hear about bad news and consume (fictional) crime / war / violent / stupid content?
+
 ## How to fight back
 
 You cannot switch bias off. You can build habits that catch it.
