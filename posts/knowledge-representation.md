@@ -3,14 +3,13 @@
 There are many ways to represent knowledge, the most obvious one is language (symbolic) of course. But there are other ways like in parameters of neural nets (weight matrices) or knowledge graphs that encode complex relations as a DAG. Since I first learned about neural nets (2016), I was fascinated that the knowledge to classify an image is hidden in these mysterious weight matrices (structured bags of numbers) - since then we learned a lot more about them.
 
 Properties of useful knowledge representation:
-- can be applied to solve complex problems
-- sparse
-- efficient: low storage
+- solves a problem
 - understandable / interpretable
 - robust: immune to adversarial examples and compact (atomic does not smear into other knowledge)
 - editable
 - extensible: no catastrophic forgetting
 - generalizable / disentangled: not fractured
+- sparse? efficient (low storage)
 
 Candidates:
 - regularized dense weight matrices
