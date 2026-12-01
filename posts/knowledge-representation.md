@@ -59,5 +59,6 @@ Weight-Space-Programming (WSP) is a promising newly discovered capability of big
 - https://phillipi.github.io/prh/
 - https://the-puzzler.github.io/blog/beautiful-on-the-inside/
 - [A Geometric Modeling of Occam's Razor in Deep Learning](https://arxiv.org/abs/1905.11027): Large parameter space of Neural Networks seem to defy Occam's razor but almost degenerate Fisher information explains their low complexity
+- [The Many Faces of Information Geometry](https://www.ams.org/journals/notices/202201/rnoti-p36.pdf)
 
 #AI #ML
