@@ -32,9 +32,9 @@ Problems of normal NNs weights:
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
-The Fisher Information Matrix measures how sensitive the model's probability predictions are to changes in its parameters. This can be used to heavily prune / compress large NNs (Towards Extreme Pruning of LLMs with Plug-and-Play Mixed Sparsity).
+The Fisher Information Matrix measures how sensitive the model's probability predictions are to changes in its parameters. This can be used to heavily prune / compress large NNs ([Towards Extreme Pruning of LLMs with Plug-and-Play Mixed Sparsity](https://arxiv.org/abs/2503.11164)).
 
-[How to create beautiful internal representations (and grok 6× faster)](https://the-puzzler.github.io/blog/beautiful-on-the-inside/)
+Cheap weight regularization scheme: [How to create beautiful internal representations (and grok 6× faster)](https://the-puzzler.github.io/blog/beautiful-on-the-inside/)
 
 Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.com/iamtrask/status/2127584792849830069)
 
