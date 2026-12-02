@@ -57,6 +57,9 @@ How can we estimate the knowledge representation impact of a WSP edit, without r
 
 A better neural knowledge representation should enable reliable WSP edits: localized altered / new capabiity without side-effects (unintended behavior changes).
 
+Refs:
+- [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553)
+
 ## My Research Questions
 
 - How do we measure the quality of knowledge representation?
