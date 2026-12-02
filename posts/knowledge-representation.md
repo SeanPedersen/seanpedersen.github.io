@@ -49,12 +49,14 @@ Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.
 - [Transformers learn factored representations](https://arxiv.org/abs/2602.02385): challenges the idea that gradient descent generally produces poor or unstructured representations, but it does not directly challenge the narrower hypothesis that gradient descent tends to produce fractured, redundant and entangled representations.
 - [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge for LLMs.
 
-Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid aka programmatic knowledge.
+Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic / planning / reasoning) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid (meta: how to relate other knowledge) knowledge.
 
-Weight-Space-Programming (WSP) is a promising newly discovered capability of big LLMs that can directly edit weights of other LLMs to edit facts / add new skills, this is useful but does not solve the knowledge representation problems of current LLMs (fractured entangled mess).
+Weight-Space-Programming (WSP) is a promising newly discovered capability of big LLMs that can directly edit weights of other LLMs to edit facts / add new skills, this is useful but does not solve the knowledge representation problems of current LLMs (fractured entangled mess). Allow current WSP techniques already to make localized edits that do not degrade (alter) other unrelated knowledge parts in an LLM?
 
 ## My Research Questions
 
+- How do we measure the quality of knowledge representation?
+- Can we learn reusable knowledge representations so individual knowledge chunks can be exchanged, edited and composed without retraining the entire model or degrading parts of it?
 - Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix liminal learning
 - Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model (without degrading retrieval performance for the transformed vectors with the new model)?
 
