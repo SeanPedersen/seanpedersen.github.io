@@ -8,7 +8,7 @@ Properties of useful knowledge representation:
 - robust: immune to adversarial examples and compact (atomic does not smear into other knowledge)
 - editable
 - extensible: no catastrophic forgetting
-- generalizable / disentangled: not fractured
+- generalizable / disentangled: not brittle / fractured
 - sparse? efficient (low storage)
 
 Candidates:
