@@ -53,6 +53,10 @@ Current LLMs store massive amounts of text in their weights which contains both 
 
 Weight-Space-Programming (WSP) is a promising newly discovered capability of big LLMs that can directly edit weights of other LLMs to edit facts / add new skills, this is useful but does not solve the knowledge representation problems of current LLMs (fractured entangled mess). Allow current WSP techniques already to make localized edits that do not degrade (alter) other unrelated knowledge parts in an LLM?
 
+How can we estimate the knowledge representation impact of a WSP edit, without requiring exhaustive evaluation over all possible inputs or complete access to the model's training data?
+
+A better neural knowledge representation should enable reliable WSP edits: localized altered / new capabiity without side-effects (unintended behavior changes).
+
 ## My Research Questions
 
 - How do we measure the quality of knowledge representation?
