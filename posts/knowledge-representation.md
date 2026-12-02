@@ -27,7 +27,7 @@ In standard NNs knowledge lives in the nets parameters aka weights (dense matric
 
 Problems of normal NNs (including LLMs) weights:
 - Fractured representations in gradient descent optimized neural networks
-- Brittleness: subtle adversarial image manipulations influence both human and machine perception (argues large training data reduces hallucinations -> though animals do not need many examples to identify objects reliably -> hinting at architectural limits)
+- Brittleness: subtle adversarial (image) manipulations lead to wrong predictions (animals do not need many examples to identify objects reliably -> hinting at architectural limits)
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
@@ -39,6 +39,7 @@ Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.
 
 ### LLM Knowledge
 
+- [Transformers learn factored representations](https://arxiv.org/abs/2602.02385)
 - [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge
 
 Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid aka programmatic knowledge.
