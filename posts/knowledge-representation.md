@@ -28,6 +28,13 @@ In standard NNs knowledge lives in the nets parameters aka weights (dense matric
 Problems of normal NNs (including LLMs) weights:
 - Fractured representations in gradient descent optimized neural networks
 - Brittleness: subtle adversarial (image) manipulations lead to wrong predictions (animals do not need many examples to identify objects reliably -> hinting at architectural limits)
+- Lack of confidence / familiarity score (how much is the input in vs out of training distribution)
+
+**Entangled Representation Hypothesis**: Gradient descent optimised deep neural networks tend to develop redundant and fractured features instead of unified, modular representations that can be reused and controlled separately - explaining their brittleness (like adversarial examples and hallucinations).
+
+- [The Fractured Entangled Representation Hypothesis](https://arxiv.org/abs/2505.11581) argues for fractured, redundant and entangled internal representations, but its direct evidence comes from a minimal single-image-generation setup comparing SGD-trained networks with evolved ones, so it should be treated as a speculative hypothesis rather than a general result for all deep networks.
+- [Beta-VAE](/posts/vae#beta-vae) is one route toward disentangled representations, but unsupervised disentanglement is not guaranteed: Locatello et al. show it is impossible without inductive biases on both model and data ([Challenging Common Assumptions in Unsupervised Disentanglement](https://proceedings.mlr.press/v97/locatello19a.html)).
+
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
@@ -39,8 +46,8 @@ Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.
 
 ### LLM Knowledge
 
-- [Transformers learn factored representations](https://arxiv.org/abs/2602.02385)
-- [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge
+- [Transformers learn factored representations](https://arxiv.org/abs/2602.02385): challenges the idea that gradient descent generally produces poor or unstructured representations, but it does not directly challenge the narrower hypothesis that gradient descent tends to produce fractured, redundant and entangled representations.
+- [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge for LLMs.
 
 Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid aka programmatic knowledge.
 
