@@ -38,7 +38,7 @@ Problems of normal NNs (including LLMs) weights:
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
-The Fisher Information Matrix measures how sensitive the model's probability predictions are to changes in its parameters. This can be used to heavily prune / compress large NNs ([Towards Extreme Pruning of LLMs with Plug-and-Play Mixed Sparsity](https://arxiv.org/abs/2503.11164)).
+The Fisher Information Matrix measures how sensitive the model's probability predictions are to changes in its parameters. This can be used to heavily prune / compress large NNs ([Towards Extreme Pruning of LLMs with Plug-and-Play Mixed Sparsity](https://arxiv.org/abs/2503.11164)). [Compressible Representations: Functional Spines in Deep Neural Networks](https://arxiv.org/abs/2611.31817)
 
 Cheap weight regularization scheme: [How to create beautiful internal representations (and grok 6× faster)](https://the-puzzler.github.io/blog/beautiful-on-the-inside/)
 
@@ -48,6 +48,7 @@ Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.
 
 - [Transformers learn factored representations](https://arxiv.org/abs/2602.02385): challenges the idea that gradient descent generally produces poor or unstructured representations, but it does not directly challenge the narrower hypothesis that gradient descent tends to produce fractured, redundant and entangled representations.
 - [A Language Model Architecture Whose Initial Weights an LLM Can Write as Code](https://weights-as-code.pages.dev/): Externalized editable knowledge for LLMs.
+- [Information Geometry prior speeds up training](https://arxiv.org/abs/2611.38504)
 
 Current LLMs store massive amounts of text in their weights which contains both factual and liquid (structural / programmatic / planning / reasoning) knowledge. A better architecture would store facts as editable textual facts and focus the LLM weights only on liquid / meta knowledge (how to interrelate knowledge).
 
