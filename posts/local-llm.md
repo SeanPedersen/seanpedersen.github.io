@@ -81,6 +81,7 @@ Most models are too big for consumer GPUs, so quantized versions (compressed par
 - [Bonsai 2.5 - Qwen3.8 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)
 - [Qwen3.6-35B-A3B Q4_K_XL](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF): Strong MoE (3B active) model with MTP can run even on 8GB VRAM GPU with CPU offloading (the local king)
   - [Uncensored version](https://huggingface.co/HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive)
+  - [Very small quants](https://huggingface.co/nace-ai/Qwen3.6-35B-A3B-GGUF) (fit completely in 8GB VRAM)
   - https://x.com/witcheer/status/2053809265538678789
   - https://www.reddit.com/r/LocalLLaMA/comments/1tc132c/llamacpp_docker_images_to_run_mtp_models/
   - Custom thinking grammar (limit overthinking): https://github.com/andthattoo/structured-cot
