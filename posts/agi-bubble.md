@@ -83,10 +83,12 @@ LLM (+ RL) unsolveable examples:
 - novel creative writing
 - coming up with novel funny jokes
 
-> Discovery isn't one thing. It's three. You can induce — generalize from data, which lands you at Newton plus some epicycles to explain Mercury's weird orbit. You can deduce — derive rigorously from axioms you already have, which never gives you new axioms. Or you can jump — invent the frame itself, decide that spacetime curves. That third move is the one that matters, and it's exactly the one induction and deduction can't reach.
-- [Han Xiao on X](https://x.com/hxiao/status/2075180424754757722)
-
+> Discovery isn't one thing. It's three. You can induce — generalize from data, which lands you at Newton plus some epicycles to explain Mercury's weird orbit. You can deduce — derive rigorously from axioms you already have, which never gives you new axioms. Or you can jump — invent the frame itself, decide that spacetime curves. That third move is the one that matters, and it's exactly the one induction and deduction can't reach. - [Han Xiao on X](https://x.com/hxiao/status/2075180424754757722)
 Good ref: [LLM's can't jump](https://philsci-archive.pitt.edu/28024/1/Scientific_Invention_Position_Paper%20(17).pdf)
+
+> LLMs literally cannot go outside their convex hull, by construction. The transformer architecture is defined to be a contracting (covergent) interpolator (no extrapolation). The only way they can go beyond the boundaries of their training data is when a human steers them with creativity, wisdom, and intuition.
+
+> By interpolation I mean "uses only known techniques, possibly in a new order, to get from A to B". I don't consider finding new proof paths to be extrapolation: it is just graph search through the space of possibilities, where the edges are known techniques. To show true creativity, new math (not just new paths through existing math) would need to be discovered. - [Luke Hutchison on X](https://x.com/LH/status/2127860274824962554)
 
 ## Signals for AGI
 
