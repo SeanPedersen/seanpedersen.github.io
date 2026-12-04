@@ -35,6 +35,14 @@ Problems of normal NNs (including LLMs) weights:
 - [The Fractured Entangled Representation Hypothesis](https://arxiv.org/abs/2505.11581) argues for fractured, redundant and entangled internal representations, but its direct evidence comes from a minimal single-image-generation setup comparing SGD-trained networks with evolved ones, so it should be treated as a speculative hypothesis rather than a general result for all deep networks.
 - [Beta-VAE](/posts/vae#beta-vae) is one route toward disentangled representations, but unsupervised disentanglement is not guaranteed: Locatello et al. show it is impossible without inductive biases on both model and data ([Challenging Common Assumptions in Unsupervised Disentanglement](https://proceedings.mlr.press/v97/locatello19a.html)).
 
+### Unified Factored Organizers (UFOs)
+[UFO](https://arxiv.org/abs/2611.11862v1) is a regularization technique by Stanley et al, that encourages unified factored knowledge representations in neural nets instead of fractured entangled ones.
+
+The primary network is trained with gradient descent both to achieve low loss on its task objective and to make its internal representations compressible by the UFO network. The UFO itself is trained with the intent to model and amplify regular representations from the primary network. UFO could be implemented with many different architectures, f.e. a non-linear autoencoder.
+
+The main idea of UFO regularization is to encourage a primary network fθ to fit its training data while making its internal knowledge representations (either weights or activations) compressible by a UFO autoencoder gϕ. At each training step t, fθ ’s representations are extracted and reconstructed by gϕ.
+
+### More
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
 
@@ -74,6 +82,7 @@ Refs:
 - [Harnessing the Universal Geometry of Embeddings](https://arxiv.org/abs/2505.12540)
 - [Revisiting the Platonic Representation Hypothesis: An Aristotelian View](https://arxiv.org/abs/2602.14486) -> disproves (limits): [The Platonic Representation Hypothesis](https://arxiv.org/abs/2405.07987)
 - https://phillipi.github.io/prh/
+- [Are UFOs Real? Introducing Unified Factored Organizers](https://arxiv.org/abs/2611.11862v1)
 - https://the-puzzler.github.io/blog/beautiful-on-the-inside/
 - [A Geometric Modeling of Occam's Razor in Deep Learning](https://arxiv.org/abs/1905.11027): Large parameter space of Neural Networks seem to defy Occam's razor but almost degenerate Fisher information explains their low complexity
 - [The Many Faces of Information Geometry](https://www.ams.org/journals/notices/202201/rnoti-p36.pdf)
