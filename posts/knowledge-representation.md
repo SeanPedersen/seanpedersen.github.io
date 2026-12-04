@@ -65,7 +65,7 @@ Refs:
 
 - How do we measure the quality of knowledge representation?
 - Can we learn reusable knowledge representations so individual knowledge chunks can be exchanged, edited and composed without retraining the entire model or degrading parts of it?
-- Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix liminal learning
+- Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix subliminal learning
 - Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model (without degrading retrieval performance for the transformed vectors with the new model)?
 
 ## References
