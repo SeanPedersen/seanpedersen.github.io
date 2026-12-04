@@ -44,6 +44,8 @@ The main idea of UFO regularization is to encourage a primary network fθ to fit
 
 UFO regularization leads to better knowledge representations and accelerates grokking (generalization) in neural network training (including transfomers).
 
+Question: can we make UFO much cheaper by measuring UFO regularized networks representations for statistical regularities that can serve as a cheaper proxy to enforce UFO like representations? (replacing the expensive auto-encoder) Or can we train one universal, fast UFO knowledge auto-encoder so the UFO AE only has to be run in inference mode and not be trained (to also speed things up)?
+
 ### More
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
