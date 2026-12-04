@@ -21,6 +21,7 @@ Curriculum learning is also interesting in the context of grokking. Do not learn
 ## References
 - [Nakkiran et al. (2019), “Deep Double Descent: Where Bigger Models and More Data Hurt”](https://arxiv.org/abs/1912.02292)
 - [Hastie et al. (2019), “Surprises in High-Dimensional Ridgeless Least Squares Interpolation”](https://arxiv.org/abs/1903.08560)
+- [Kumar et al. (2024) GROKKING AS THE TRANSITION FROM LAZY TO RICH TRAINING DYNAMICS](https://openreview.net/pdf?id=vt5mnLVIVo)
 - [Power et al. (2022), “Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets”](https://arxiv.org/abs/2201.02177)
 - [Liu, Michaud & Tegmark (2022), “Omnigrok: Grokking Beyond Algorithmic Data”](https://arxiv.org/abs/2210.01117)
 - [Unifying Grokking and Double Descent](https://arxiv.org/abs/2303.06173)
