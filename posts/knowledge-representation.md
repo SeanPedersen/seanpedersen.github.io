@@ -42,6 +42,8 @@ The primary network is trained with gradient descent both to achieve low loss on
 
 The main idea of UFO regularization is to encourage a primary network fθ to fit its training data while making its internal knowledge representations (either weights or activations) compressible by a UFO autoencoder gϕ. At each training step t, fθ ’s representations are extracted and reconstructed by gϕ.
 
+UFO regularization leads to better knowledge representations and accelerates grokking (generalization) in neural network training (including transfomers).
+
 ### More
 
 How can we quantify how good the learned knowledge geometry of the weight matrices is?
