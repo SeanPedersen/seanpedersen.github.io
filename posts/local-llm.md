@@ -74,22 +74,21 @@ Most models are too big for consumer GPUs, so quantized versions (compressed par
 **Curated open model list:** Qwen3.6 models are king for coding; Gemma4 models are better for general knowledge / writing. I recommend Qwen3.6 35B A3B.
 
 <16 GB VRAM (dense needs fast GPU):
-- [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): the new local AI MoE king (n-gram table lives on RAM, so -35% of model size)
+- [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): New local AI MoE king (n-gram table lives on RAM, so -35-40% of model size)
 - [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) Q3 - dense model (sota intelligence per size)
-- [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): Newest strongest MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF))
+- [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): New strong MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF))
 
 <8GB VRAM / CPU:
-- [Bonsai 2.5 - Qwen3.8 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)
+- [Bonsai 2.5 - Qwen3.8 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF): ternary quant (fits completely on 8GB VRAM cards)
 - [Qwen3.6-35B-A3B Q4_K_XL](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF): Strong MoE (3B active) model with MTP can run even on 8GB VRAM GPU with CPU offloading (the local king)
   - [Uncensored version](https://huggingface.co/HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive)
-  - [Very small quants](https://huggingface.co/nace-ai/Qwen3.6-35B-A3B-GGUF) (fit completely in <11GB VRAM)
+  - [Very small quant Q2](https://huggingface.co/nace-ai/Qwen3.6-35B-A3B-GGUF) (fits completely in 11GB VRAM)
   - https://x.com/witcheer/status/2053809265538678789
   - https://www.reddit.com/r/LocalLLaMA/comments/1tc132c/llamacpp_docker_images_to_run_mtp_models/
   - Custom thinking grammar (limit overthinking): https://github.com/andthattoo/structured-cot
     - TODO: find optimal thinking grammar using [GEPA](https://github.com/gepa-ai/gepa)
 - [Gemma4-26B-A4B](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF): MoE (4B active) model with MTP, good for general knowledge and multi-modal (image) queries
   - [Uncensored version](https://huggingface.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP)
-- [Ternary Bonsai 2 - Qwen3.8 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf) - ternary bit distilled model (~7.2 GB, 95% of FP16 intelligence retained)
 - [Qwen3.5 9B Distilled](https://huggingface.co/mradermacher/Qwen3.5-9B-GLM5.1-Distill-v1-i1-GGUF) - small but capable agentic dense model good for <8GB VRAM
   - [MoQ](https://huggingface.co/w-ahmad/Qwen3.5-9B-GGUF-MoQ/tree/main/MoQ-Quants-Latest) variant (very efficient quantization)
 - [LFM2.5-8B-A1B](https://huggingface.co/LiquidAI/LFM2.5-8B-A1B) - very fast MoE model 1.5B active + 128k context (agentic usefulness is limited though...)
