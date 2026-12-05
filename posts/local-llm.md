@@ -74,6 +74,7 @@ Most models are too big for consumer GPUs, so quantized versions (compressed par
 **Curated open model list:** Qwen3.6 models are king for coding; Gemma4 models are better for general knowledge / writing. I recommend Qwen3.6 35B A3B.
 
 <16 GB VRAM (dense needs fast GPU):
+- [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): the new local AI MoE king (n-gram table lives on RAM, so -35% of model size)
 - [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) Q3 - dense model (sota intelligence per size)
 - [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): Newest strongest MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF))
 
