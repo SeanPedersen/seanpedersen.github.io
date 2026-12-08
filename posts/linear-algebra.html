@@ -820,6 +820,15 @@ tags: [math, ML]
   when the cloud is thin. Make it wider and turn it toward upright, and they part ways: the regression line stays
   flatter than the cloud.</p>
 
+<p>Variance measures spread, not how much useful information a feature carries. Scale one feature by a factor
+  of ten and its variance grows by a factor of a hundred, even though its underlying information has not
+  changed. Standard PCA, also called covariance PCA, only centers the data, so features with larger scales
+  can dominate the principal components. Correlation PCA instead standardizes each feature to zero mean
+  and unit variance before finding the components. This puts all features on equal footing and lets their
+  linear correlations, rather than their individual scales, determine the principal directions. Neither
+  approach captures the full distribution of the data: both are limited to second-order statistics and
+  cannot generally detect nonlinear dependencies.</p>
+
 <h3 id="kmeans">k-means: Split Space by Distance</h3>
 
 <p><a href="https://en.wikipedia.org/wiki/K-means_clustering">k-means</a> looks for clumps. Pick k centers, then
