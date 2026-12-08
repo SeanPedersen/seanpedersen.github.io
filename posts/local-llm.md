@@ -75,8 +75,9 @@ Most models are too big for consumer GPUs, so quantized versions (compressed par
 
 <16 GB VRAM (dense needs fast GPU):
 - [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): New local AI MoE king (n-gram table lives on RAM, so -35-40% of model size)
+  - [very small quant](https://huggingface.co/kaitchup/Qwen4-35B-A3B-chimachima-kaiPTQ)
 - [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) Q3 - dense model (sota intelligence per size)
-- [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): New strong MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF))
+- [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): New strong MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF), [very small quant](https://huggingface.co/SyzygyResearch/Majorana-1))
 
 <8GB VRAM / CPU:
 - [Bonsai 2.5 - Qwen3.8 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF): ternary quant (fits completely on 8GB VRAM cards)
