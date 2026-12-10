@@ -1,0 +1,2107 @@
+---
+date: '2026-12-10'
+title: 'The Periodic Table and Its Orbitals'
+tags: [chemistry, visualization]
+---
+
+<!-- Render GunnarDraft’s original GLSL with the local WebGL 2 host below. -->
+<style>
+  #ptable { margin: 1.25rem 0; }
+  #ptable .pt-scroll { overflow-x: auto; padding: 0.2rem; }
+  #ptable .pt-grid {
+    display: grid;
+    min-width: 62rem;
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto) 0.5rem repeat(2, auto);
+    gap: 0.2rem;
+  }
+
+  #ptable .pt-tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid #485674;
+    border-radius: 0.3rem;
+    background: #020204;
+    color: #e8effb;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  #ptable .pt-tile:hover { border-color: #9ab9ec; }
+  #ptable .pt-tile:focus-visible { outline: 2px solid #9ab9ec; outline-offset: -2px; }
+
+  #ptable .pt-detail {
+    box-sizing: border-box;
+    width: min(38rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    padding: clamp(0.85rem, 3vw, 1.4rem);
+    border: 1px solid #485674;
+    border-radius: 0.75rem;
+    background: #101725;
+    color: #e8effb;
+    color-scheme: dark;
+    font-family: var(--font-sans, system-ui);
+  }
+
+  #ptable .pt-detail::backdrop { background: #050912c9; }
+  #ptable .pt-detail-header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+  #ptable .pt-detail h2 { margin: 0 0 0.8rem; color: inherit; }
+  #ptable .pt-detail-close {
+    border: 1px solid #485674;
+    border-radius: 0.35rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: #1c2940;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  #ptable .pt-detail-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: center;
+    gap: 1rem;
+  }
+
+  #ptable .pt-detail canvas {
+    width: min(100%, 16rem);
+    height: auto;
+    margin-inline: auto;
+    border-radius: 0.45rem;
+    background: #020204;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #ptable .pt-detail canvas[data-dragging] { cursor: grabbing; }
+
+  #ptable .pt-zoom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+  }
+
+  #ptable .pt-zoom[hidden] { display: none; }
+
+  #ptable .pt-zoom button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid #485674;
+    border-radius: 0.35rem;
+    background: #1c2940;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  #ptable .pt-zoom [data-playback] { display: grid; place-items: center; padding: 0; }
+  #ptable [data-playback][data-playing] .pt-play-icon,
+  #ptable [data-playback]:not([data-playing]) .pt-pause-icon { display: none; }
+  #ptable .pt-zoom button:disabled { opacity: 0.5; cursor: default; }
+  #ptable .pt-zoom output { min-width: 4ch; text-align: center; }
+  #ptable .pt-detail dl { margin: 0; }
+  #ptable .pt-detail dt { color: #b7c8e3; font-size: 0.8rem; }
+  #ptable .pt-detail dd { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
+  #ptable .pt-detail a { color: #a9ccff; text-decoration: underline; }
+  #ptable canvas { display: block; width: 100%; height: 100%; }
+  #ptable .pt-label {
+    position: absolute;
+    inset: 0.15rem 0.25rem auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.15rem;
+    font: 650 0.8rem / 1 var(--font-sans, system-ui);
+    text-shadow: 0 1px 3px #000;
+  }
+
+  #ptable .pt-label small { font-size: 0.63rem; }
+
+  @media (min-width: 760px) {
+    #ptable {
+      --scene-width: min(70rem, calc(100vw - 3rem));
+      width: var(--scene-width);
+      margin-inline: calc((100% - var(--scene-width)) / 2);
+    }
+  }
+</style>
+
+<p>The <a href="https://en.wikipedia.org/wiki/Periodic_table">periodic table</a> orders elements by <a href="https://en.wikipedia.org/wiki/Atomic_number">atomic number</a>, the number of protons in each atom. GunnarDraft’s interactive table shows the outer-electron <a href="https://en.wikipedia.org/wiki/Atomic_orbital">orbitals</a> in 3D. Hover over an element to spin its orbital. Select it to see element details and a larger orbital you can drag to rotate. On a narrow screen, scroll the table sideways.</p>
+
+<div id="ptable">
+  <div class="pt-scroll" role="region" aria-label="Scrollable periodic table" tabindex="0">
+    <div class="pt-grid"></div>
+  </div>
+  <dialog class="pt-detail" aria-labelledby="pt-detail-title">
+    <div class="pt-detail-header">
+      <h2 id="pt-detail-title"></h2>
+      <form method="dialog">
+        <button class="pt-detail-close" aria-label="Close element details" autofocus>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="pt-detail-content">
+      <div>
+        <canvas width="224" height="224" role="img"></canvas>
+        <div class="pt-zoom" role="group" aria-label="Orbital controls" hidden>
+          <button type="button" data-zoom-out aria-label="Zoom out">−</button>
+          <output aria-label="Orbital zoom level">100%</output>
+          <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+          <button type="button" data-playback data-playing aria-label="Pause orbital animation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path class="pt-play-icon" d="M8 5v14l11-7z"/>
+              <path class="pt-pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Atomic number</dt><dd data-field="number"></dd></div>
+        <div><dt>Atomic weight</dt><dd data-field="weight"></dd></div>
+        <div><dt>Element family</dt><dd data-field="family"></dd></div>
+        <div><dt>Standard state</dt><dd data-field="state"></dd></div>
+        <div><dt>Electron configuration</dt><dd data-field="configuration"></dd></div>
+        <div><dt>Further reading</dt><dd><a data-wikipedia></a></dd></div>
+      </dl>
+    </div>
+  </dialog>
+  <p data-error role="status" hidden>Orbital previews require WebGL 2. Element details are still available.</p>
+  <noscript><p>Enable JavaScript to run the orbital table.</p></noscript>
+</div>
+
+<p>Shader by GunnarDraft (Gunnar Ilhuicaatl Medina Sanson), adapted to render one atom per tile. ShaderToy lists it as <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://www.shadertoy.com/view/7XB3WW">View the original on ShaderToy</a>.</p>
+
+<h2 id="reading-the-table">Reading the table</h2>
+<p>An orbital describes where an electron is likely to be found. An element’s <a href="https://en.wikipedia.org/wiki/Electron_configuration">electron configuration</a> describes how its electrons occupy orbitals. The shape of an orbital depends on its <a href="https://en.wikipedia.org/wiki/Quantum_number">quantum numbers</a>.</p>
+
+<h2 id="references">References</h2>
+<ol>
+  <li><a href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/">PubChem Periodic Table</a>, with electron configurations for individual elements.</li>
+  <li><a href="https://iupac.org/what-we-do/periodic-table-of-elements/">IUPAC Periodic Table of Elements</a>.</li>
+  <li><a href="https://periodic-table.rsc.org/">Royal Society of Chemistry Periodic Table</a>.</li>
+</ol>
+
+<script type="text/plain" id="pt-glsl-common">
+// --- BASE DE DATOS DE COLORES POR NÚMERO ATÓMICO (HEX a RGB Normalizado) ---
+
+const vec3 ELEMENT_VISIBLE[119] = vec3[](
+    vec3(0.000, 0.000, 0.000), // Index 0
+    vec3(0.950, 0.980, 0.880), // H
+    vec3(0.880, 0.820, 0.980), // He
+    vec3(0.280, 0.880, 0.950), // Li
+    vec3(0.360, 0.580, 0.920), // Be
+    vec3(0.820, 0.280, 0.480), // B
+    vec3(0.120, 0.820, 0.880), // C
+    vec3(0.860, 0.820, 0.080), // N
+    vec3(0.150, 0.880, 0.920), // O
+    vec3(0.280, 0.180, 0.880), // F
+    vec3(0.820, 0.220, 0.120), // Ne
+    vec3(0.020, 0.180, 0.950), // Na
+    vec3(0.280, 0.280, 0.420), // Mg
+    vec3(0.420, 0.380, 0.300), // Al
+    vec3(0.580, 0.480, 0.280), // Si
+    vec3(0.220, 0.480, 0.880), // P
+    vec3(0.120, 0.280, 0.820), // S
+    vec3(0.780, 0.220, 0.820), // Cl
+    vec3(0.880, 0.380, 0.120), // Ar
+    vec3(0.020, 0.320, 0.920), // K
+    vec3(0.240, 0.380, 0.580), // Ca
+    vec3(0.680, 0.580, 0.240), // Sc
+    vec3(0.780, 0.580, 0.220), // Ti
+    vec3(0.820, 0.480, 0.180), // V
+    vec3(0.820, 0.380, 0.180), // Cr
+    vec3(0.780, 0.480, 0.280), // Mn
+    vec3(0.680, 0.620, 0.380), // Fe
+    vec3(0.780, 0.580, 0.380), // Co
+    vec3(0.820, 0.480, 0.420), // Ni
+    vec3(0.880, 0.280, 0.380), // Cu
+    vec3(0.820, 0.380, 0.320), // Zn
+    vec3(0.580, 0.480, 0.380), // Ga
+    vec3(0.680, 0.580, 0.480), // Ge
+    vec3(0.220, 0.580, 0.880), // As
+    vec3(0.080, 0.280, 0.820), // Se
+    vec3(0.780, 0.180, 0.780), // Br
+    vec3(0.880, 0.180, 0.080), // Kr
+    vec3(0.020, 0.380, 0.880), // Rb
+    vec3(0.280, 0.380, 0.520), // Sr
+    vec3(0.720, 0.580, 0.280), // Y
+    vec3(0.780, 0.480, 0.180), // Zr
+    vec3(0.820, 0.480, 0.080), // Nb
+    vec3(0.820, 0.380, 0.080), // Mo
+    vec3(0.780, 0.380, 0.180), // Tc
+    vec3(0.680, 0.580, 0.280), // Ru
+    vec3(0.780, 0.580, 0.280), // Rh
+    vec3(0.820, 0.480, 0.280), // Pd
+    vec3(0.880, 0.280, 0.180), // Ag
+    vec3(0.820, 0.280, 0.080), // Cd
+    vec3(0.480, 0.480, 0.380), // In
+    vec3(0.580, 0.480, 0.380), // Sn
+    vec3(0.180, 0.580, 0.880), // Sb
+    vec3(0.080, 0.280, 0.780), // Te
+    vec3(0.680, 0.180, 0.820), // I
+    vec3(0.880, 0.280, 0.080), // Xe
+    vec3(0.020, 0.420, 0.880), // Cs
+    vec3(0.280, 0.380, 0.480), // Ba
+    vec3(0.680, 0.580, 0.380), // La
+    vec3(0.720, 0.580, 0.320), // Ce
+    vec3(0.740, 0.580, 0.280), // Pr
+    vec3(0.780, 0.580, 0.240), // Nd
+    vec3(0.780, 0.620, 0.280), // Pm
+    vec3(0.820, 0.580, 0.280), // Sm
+    vec3(0.820, 0.680, 0.220), // Eu
+    vec3(0.820, 0.580, 0.180), // Gd
+    vec3(0.820, 0.480, 0.220), // Tb
+    vec3(0.780, 0.380, 0.220), // Dy
+    vec3(0.780, 0.480, 0.280), // Ho
+    vec3(0.820, 0.480, 0.320), // Er
+    vec3(0.820, 0.380, 0.320), // Tm
+    vec3(0.780, 0.280, 0.280), // Yb
+    vec3(0.680, 0.380, 0.280), // Lu
+    vec3(0.780, 0.480, 0.180), // Hf
+    vec3(0.820, 0.480, 0.080), // Ta
+    vec3(0.820, 0.380, 0.020), // W
+    vec3(0.780, 0.380, 0.080), // Re
+    vec3(0.680, 0.580, 0.180), // Os
+    vec3(0.780, 0.580, 0.180), // Ir
+    vec3(0.820, 0.480, 0.180), // Pt
+    vec3(0.880, 0.180, 0.380), // Au
+    vec3(0.820, 0.280, 0.180), // Hg
+    vec3(0.380, 0.480, 0.380), // Tl
+    vec3(0.480, 0.480, 0.380), // Pb
+    vec3(0.180, 0.580, 0.780), // Bi
+    vec3(0.080, 0.380, 0.680), // Po
+    vec3(0.680, 0.180, 0.680), // At
+    vec3(0.880, 0.280, 0.180), // Rn
+    vec3(0.020, 0.480, 0.820), // Fr
+    vec3(0.280, 0.380, 0.420), // Ra
+    vec3(0.680, 0.580, 0.280), // Ac
+    vec3(0.720, 0.580, 0.220), // Th
+    vec3(0.780, 0.580, 0.180), // Pa
+    vec3(0.820, 0.580, 0.120), // U
+    vec3(0.820, 0.680, 0.180), // Np
+    vec3(0.820, 0.580, 0.220), // Pu
+    vec3(0.780, 0.480, 0.220), // Am
+    vec3(0.780, 0.380, 0.280), // Cm
+    vec3(0.680, 0.480, 0.280), // Bk
+    vec3(0.780, 0.580, 0.280), // Cf
+    vec3(0.820, 0.480, 0.280), // Es
+    vec3(0.820, 0.380, 0.280), // Fm
+    vec3(0.780, 0.280, 0.280), // Md
+    vec3(0.680, 0.380, 0.280), // No
+    vec3(0.580, 0.380, 0.280), // Lr
+    vec3(0.780, 0.480, 0.180), // Rf
+    vec3(0.820, 0.480, 0.080), // Db
+    vec3(0.820, 0.380, 0.020), // Sg
+    vec3(0.780, 0.380, 0.080), // Bh
+    vec3(0.680, 0.580, 0.180), // Hs
+    vec3(0.780, 0.580, 0.180), // Mt
+    vec3(0.820, 0.480, 0.180), // Ds
+    vec3(0.880, 0.180, 0.280), // Rg
+    vec3(0.820, 0.280, 0.180), // Cn
+    vec3(0.380, 0.480, 0.280), // Nh
+    vec3(0.480, 0.480, 0.280), // Fl
+    vec3(0.180, 0.580, 0.680), // Mc
+    vec3(0.080, 0.380, 0.580), // Lv
+    vec3(0.680, 0.180, 0.580), // Ts
+    vec3(0.880, 0.180, 0.080)  // Og
+);
+
+const vec3 ELEMENT_ABSORPTION[119] = vec3[](
+    vec3(0.000, 0.000, 0.000), // Index 0
+    vec3(0.050, 0.020, 0.120), // H
+    vec3(0.120, 0.180, 0.020), // He
+    vec3(0.720, 0.120, 0.050), // Li
+    vec3(0.640, 0.420, 0.080), // Be
+    vec3(0.180, 0.720, 0.520), // B
+    vec3(0.920, 0.180, 0.120), // C
+    vec3(0.140, 0.180, 0.920), // N
+    vec3(0.850, 0.120, 0.080), // O
+    vec3(0.720, 0.820, 0.120), // F
+    vec3(0.180, 0.780, 0.880), // Ne
+    vec3(0.980, 0.820, 0.050), // Na
+    vec3(0.720, 0.720, 0.580), // Mg
+    vec3(0.580, 0.620, 0.700), // Al
+    vec3(0.420, 0.520, 0.720), // Si
+    vec3(0.780, 0.520, 0.120), // P
+    vec3(0.880, 0.720, 0.180), // S
+    vec3(0.220, 0.780, 0.180), // Cl
+    vec3(0.120, 0.620, 0.880), // Ar
+    vec3(0.980, 0.680, 0.080), // K
+    vec3(0.760, 0.620, 0.420), // Ca
+    vec3(0.320, 0.420, 0.760), // Sc
+    vec3(0.220, 0.420, 0.780), // Ti
+    vec3(0.180, 0.520, 0.820), // V
+    vec3(0.180, 0.620, 0.820), // Cr
+    vec3(0.220, 0.520, 0.720), // Mn
+    vec3(0.320, 0.380, 0.620), // Fe
+    vec3(0.220, 0.420, 0.620), // Co
+    vec3(0.180, 0.520, 0.580), // Ni
+    vec3(0.120, 0.720, 0.620), // Cu
+    vec3(0.180, 0.620, 0.680), // Zn
+    vec3(0.420, 0.520, 0.620), // Ga
+    vec3(0.320, 0.420, 0.520), // Ge
+    vec3(0.780, 0.420, 0.120), // As
+    vec3(0.920, 0.720, 0.180), // Se
+    vec3(0.220, 0.820, 0.220), // Br
+    vec3(0.120, 0.820, 0.920), // Kr
+    vec3(0.980, 0.620, 0.120), // Rb
+    vec3(0.720, 0.620, 0.480), // Sr
+    vec3(0.280, 0.420, 0.720), // Y
+    vec3(0.220, 0.520, 0.820), // Zr
+    vec3(0.180, 0.520, 0.920), // Nb
+    vec3(0.180, 0.620, 0.920), // Mo
+    vec3(0.220, 0.620, 0.820), // Tc
+    vec3(0.320, 0.420, 0.720), // Ru
+    vec3(0.220, 0.420, 0.720), // Rh
+    vec3(0.180, 0.520, 0.720), // Pd
+    vec3(0.120, 0.720, 0.820), // Ag
+    vec3(0.180, 0.720, 0.920), // Cd
+    vec3(0.520, 0.520, 0.620), // In
+    vec3(0.420, 0.520, 0.620), // Sn
+    vec3(0.820, 0.420, 0.120), // Sb
+    vec3(0.920, 0.720, 0.220), // Te
+    vec3(0.320, 0.820, 0.180), // I
+    vec3(0.120, 0.720, 0.920), // Xe
+    vec3(0.980, 0.580, 0.120), // Cs
+    vec3(0.720, 0.620, 0.520), // Ba
+    vec3(0.320, 0.420, 0.620), // La
+    vec3(0.280, 0.420, 0.680), // Ce
+    vec3(0.260, 0.420, 0.720), // Pr
+    vec3(0.220, 0.420, 0.760), // Nd
+    vec3(0.220, 0.380, 0.720), // Pm
+    vec3(0.180, 0.420, 0.720), // Sm
+    vec3(0.180, 0.320, 0.780), // Eu
+    vec3(0.180, 0.420, 0.820), // Gd
+    vec3(0.180, 0.520, 0.780), // Tb
+    vec3(0.220, 0.620, 0.780), // Dy
+    vec3(0.220, 0.520, 0.720), // Ho
+    vec3(0.180, 0.520, 0.680), // Er
+    vec3(0.180, 0.620, 0.680), // Tm
+    vec3(0.220, 0.720, 0.720), // Yb
+    vec3(0.320, 0.620, 0.720), // Lu
+    vec3(0.220, 0.520, 0.820), // Hf
+    vec3(0.180, 0.520, 0.920), // Ta
+    vec3(0.180, 0.620, 0.980), // W
+    vec3(0.220, 0.620, 0.920), // Re
+    vec3(0.320, 0.420, 0.820), // Os
+    vec3(0.220, 0.420, 0.820), // Ir
+    vec3(0.180, 0.520, 0.820), // Pt
+    vec3(0.120, 0.820, 0.620), // Au
+    vec3(0.180, 0.720, 0.820), // Hg
+    vec3(0.620, 0.520, 0.620), // Tl
+    vec3(0.520, 0.520, 0.620), // Pb
+    vec3(0.820, 0.420, 0.220), // Bi
+    vec3(0.920, 0.620, 0.320), // Po
+    vec3(0.320, 0.820, 0.320), // At
+    vec3(0.120, 0.720, 0.820), // Rn
+    vec3(0.980, 0.520, 0.180), // Fr
+    vec3(0.720, 0.620, 0.580), // Ra
+    vec3(0.320, 0.420, 0.720), // Ac
+    vec3(0.280, 0.420, 0.780), // Th
+    vec3(0.220, 0.420, 0.820), // Pa
+    vec3(0.180, 0.420, 0.880), // U
+    vec3(0.180, 0.320, 0.820), // Np
+    vec3(0.180, 0.420, 0.780), // Pu
+    vec3(0.220, 0.520, 0.780), // Am
+    vec3(0.220, 0.620, 0.720), // Cm
+    vec3(0.320, 0.520, 0.720), // Bk
+    vec3(0.220, 0.420, 0.720), // Cf
+    vec3(0.180, 0.520, 0.720), // Es
+    vec3(0.180, 0.620, 0.720), // Fm
+    vec3(0.220, 0.720, 0.720), // Md
+    vec3(0.320, 0.620, 0.720), // No
+    vec3(0.420, 0.620, 0.720), // Lr
+    vec3(0.220, 0.520, 0.820), // Rf
+    vec3(0.180, 0.520, 0.920), // Db
+    vec3(0.180, 0.620, 0.980), // Sg
+    vec3(0.220, 0.620, 0.920), // Bh
+    vec3(0.320, 0.420, 0.820), // Hs
+    vec3(0.220, 0.420, 0.820), // Mt
+    vec3(0.180, 0.520, 0.820), // Ds
+    vec3(0.120, 0.820, 0.720), // Rg
+    vec3(0.180, 0.720, 0.820), // Cn
+    vec3(0.620, 0.520, 0.720), // Nh
+    vec3(0.520, 0.520, 0.720), // Fl
+    vec3(0.820, 0.420, 0.320), // Mc
+    vec3(0.920, 0.620, 0.420), // Lv
+    vec3(0.320, 0.820, 0.420), // Ts
+    vec3(0.120, 0.820, 0.920)  // Og
+);
+
+const vec3 ELEMENT_REAL[119] = vec3[](
+    vec3(0.000, 0.000, 0.000), // Index 0
+    vec3(1.000, 1.000, 1.000), // H  (1)
+    vec3(0.851, 1.000, 1.000), // He (2)
+    vec3(0.800, 0.502, 1.000), // Li (3)
+    vec3(0.761, 1.000, 0.000), // Be (4)
+    vec3(1.000, 0.710, 0.710), // B  (5)
+    vec3(0.565, 0.565, 0.565), // C  (6)
+    vec3(0.188, 0.314, 0.973), // N  (7)
+    vec3(1.000, 0.051, 0.051), // O  (8)
+    vec3(0.565, 0.878, 0.314), // F  (9)
+    vec3(0.702, 0.890, 0.961), // Ne (10)
+    vec3(0.671, 0.361, 0.949), // Na (11)
+    vec3(0.541, 1.000, 0.000), // Mg (12)
+    vec3(0.749, 0.651, 0.651), // Al (13)
+    vec3(0.941, 0.784, 0.627), // Si (14)
+    vec3(1.000, 0.502, 0.000), // P  (15)
+    vec3(1.000, 1.000, 0.188), // S  (16)
+    vec3(0.122, 0.941, 0.122), // Cl (17)
+    vec3(0.502, 0.820, 0.890), // Ar (18)
+    vec3(0.561, 0.251, 0.831), // K  (19)
+    vec3(0.239, 1.000, 0.000), // Ca (20)
+    vec3(0.902, 0.902, 0.902), // Sc (21)
+    vec3(0.749, 0.761, 0.780), // Ti (22)
+    vec3(0.651, 0.651, 0.671), // V  (23)
+    vec3(0.541, 0.600, 0.780), // Cr (24)
+    vec3(0.612, 0.478, 0.780), // Mn (25)
+    vec3(0.878, 0.400, 0.200), // Fe (26)
+    vec3(0.941, 0.565, 0.627), // Co (27)
+    vec3(0.314, 0.816, 0.314), // Ni (28)
+    vec3(0.784, 0.502, 0.200), // Cu (29)
+    vec3(0.490, 0.502, 0.690), // Zn (30)
+    vec3(0.761, 0.561, 0.561), // Ga (31)
+    vec3(0.400, 0.561, 0.561), // Ge (32)
+    vec3(0.741, 0.502, 0.890), // As (33)
+    vec3(1.000, 0.631, 0.000), // Se (34)
+    vec3(0.651, 0.161, 0.161), // Br (35)
+    vec3(0.361, 0.722, 0.820), // Kr (36)
+    vec3(0.439, 0.180, 0.690), // Rb (37)
+    vec3(0.000, 1.000, 0.000), // Sr (38)
+    vec3(0.580, 1.000, 1.000), // Y  (39)
+    vec3(0.580, 0.878, 0.878), // Zr (40)
+    vec3(0.451, 0.761, 0.788), // Nb (41)
+    vec3(0.329, 0.710, 0.710), // Mo (42)
+    vec3(0.231, 0.620, 0.620), // Tc (43)
+    vec3(0.141, 0.561, 0.561), // Ru (44)
+    vec3(0.039, 0.490, 0.549), // Rh (45)
+    vec3(0.000, 0.412, 0.522), // Pd (46)
+    vec3(0.753, 0.753, 0.753), // Ag (47)
+    vec3(1.000, 0.851, 0.561), // Cd (48)
+    vec3(0.651, 0.459, 0.451), // In (49)
+    vec3(0.400, 0.502, 0.502), // Sn (50)
+    vec3(0.620, 0.388, 0.710), // Sb (51)
+    vec3(0.831, 0.478, 0.000), // Te (52)
+    vec3(0.580, 0.000, 0.580), // I  (53)
+    vec3(0.259, 0.620, 0.690), // Xe (54)
+    vec3(0.341, 0.090, 0.561), // Cs (55)
+    vec3(0.000, 0.788, 0.000), // Ba (56)
+    vec3(0.439, 0.831, 1.000), // La (57)
+    vec3(1.000, 1.000, 0.780), // Ce (58)
+    vec3(0.851, 1.000, 0.780), // Pr (59)
+    vec3(0.780, 1.000, 0.780), // Nd (60)
+    vec3(0.639, 1.000, 0.780), // Pm (61)
+    vec3(0.561, 1.000, 0.780), // Sm (62)
+    vec3(0.380, 1.000, 0.780), // Eu (63)
+    vec3(0.271, 1.000, 0.780), // Gd (64)
+    vec3(0.188, 1.000, 0.780), // Tb (65)
+    vec3(0.122, 1.000, 0.780), // Dy (66)
+    vec3(0.000, 1.000, 0.612), // Ho (67)
+    vec3(0.000, 0.902, 0.459), // Er (68)
+    vec3(0.000, 0.831, 0.322), // Tm (69)
+    vec3(0.000, 0.749, 0.220), // Yb (70)
+    vec3(0.000, 0.671, 0.141), // Lu (71)
+    vec3(0.302, 0.761, 1.000), // Hf (72)
+    vec3(0.302, 0.651, 1.000), // Ta (73)
+    vec3(0.129, 0.580, 0.839), // W  (74)
+    vec3(0.149, 0.490, 0.671), // Re (75)
+    vec3(0.149, 0.400, 0.588), // Os (76)
+    vec3(0.090, 0.329, 0.529), // Ir (77)
+    vec3(0.816, 0.816, 0.878), // Pt (78)
+    vec3(1.000, 0.820, 0.137), // Au (79)
+    vec3(0.722, 0.722, 0.816), // Hg (80)
+    vec3(0.651, 0.329, 0.302), // Tl (81)
+    vec3(0.341, 0.349, 0.380), // Pb (82)
+    vec3(0.620, 0.310, 0.710), // Bi (83)
+    vec3(0.671, 0.361, 0.000), // Po (84)
+    vec3(0.459, 0.310, 0.271), // At (85)
+    vec3(0.259, 0.510, 0.588), // Rn (86)
+    vec3(0.259, 0.000, 0.400), // Fr (87)
+    vec3(0.000, 0.490, 0.000), // Ra (88)
+    vec3(0.439, 0.671, 0.980), // Ac (89)
+    vec3(0.000, 0.729, 1.000), // Th (90)
+    vec3(0.000, 0.631, 1.000), // Pa (91)
+    vec3(0.000, 0.561, 1.000), // U  (92)
+    vec3(0.000, 0.502, 1.000), // Np (93)
+    vec3(0.000, 0.420, 1.000), // Pu (94)
+    vec3(0.329, 0.361, 0.949), // Am (95)
+    vec3(0.471, 0.361, 0.890), // Cm (96)
+    vec3(0.541, 0.310, 0.890), // Bk (97)
+    vec3(0.631, 0.212, 0.831), // Cf (98)
+    vec3(0.702, 0.122, 0.831), // Es (99)
+    vec3(0.702, 0.122, 0.729), // Fm (100)
+    vec3(0.702, 0.051, 0.651), // Md (101)
+    vec3(0.741, 0.051, 0.529), // No (102)
+    vec3(0.780, 0.000, 0.400), // Lr (103)
+    vec3(0.800, 0.000, 0.349), // Rf (104)
+    vec3(0.820, 0.000, 0.310), // Db (105)
+    vec3(0.851, 0.000, 0.271), // Sg (106)
+    vec3(0.878, 0.000, 0.220), // Bh (107)
+    vec3(0.902, 0.000, 0.180), // Hs (108)
+    vec3(0.922, 0.000, 0.141), // Mt (109)
+    vec3(0.941, 0.000, 0.122), // Ds (110)
+    vec3(0.961, 0.000, 0.090), // Rg (111)
+    vec3(0.980, 0.000, 0.051), // Cn (112)
+    vec3(1.000, 0.120, 0.120), // Nh (113)
+    vec3(1.000, 0.180, 0.180), // Fl (114)
+    vec3(1.000, 0.239, 0.239), // Mc (115)
+    vec3(1.000, 0.302, 0.302), // Lv (116)
+    vec3(1.000, 0.361, 0.361), // Ts (117)
+    vec3(1.000, 0.420, 0.420)  // Og (118)
+);</script>
+
+<script type="text/plain" id="pt-glsl-image">/*
+ * Copyright (c) 2026 Gunnar Ilhuicaatl Medina Sanson. Todos los derechos reservados.
+ *
+ * Este código es confidencial y propietario. Queda estrictamente prohibida su
+ * reproducción, distribución, modificación o uso, total o parcial, sin la
+ * autorización expresa y por escrito del autor.
+ */
+
+// =========================================================================
+// CONFIGURACIÓN GLOBAL DE RENDERIZADO Y DISTRIBUCIÓN
+// =========================================================================
+
+#define LAYOUT_MODE 0         // 0: Tabla Periódica Moderna, 1: Espacio Tetraetrico (X=m, Y=n, Z=l)
+#define FILTER_ACTIVE 0       // 0: desactiva toda la lógica de filtros, 1: activa los filtros
+#define COLOR_MODE 1          // 0: Espín 1: Aspecto Macroscópico Real, 2: Visible, 3: Absorción
+
+// =========================================================================
+// ESTADO DE FILTROS
+// =========================================================================
+
+#define ENABLE_ID_FILTER 0
+    #define FILTER_ID_START 0
+    #define FILTER_ID_END 0
+
+#define ENABLE_SPIN_FILTER 1
+    #define FILTER_SPIN_START 1
+    #define FILTER_SPIN_END 1
+
+#define ENABLE_L_FILTER 1
+    #define FILTER_L_START 0
+    #define FILTER_L_END 3
+
+#define ENABLE_N_FILTER 0
+    #define FILTER_N_START 0
+    #define FILTER_N_END -1
+
+#define ENABLE_M_FILTER 0
+    #define FILTER_M_START 0
+    #define FILTER_M_END -1
+
+
+// =========================================================================
+// CONFIGURACION EXTRA
+// =========================================================================
+#define CAM_INERTIA 0.9
+
+#define POS_COL_UP vec3(1.000, 0.000, 1.000)
+#define NEG_COL_UP vec3(0.000, 1.000, 1.000)
+#define POS_COL_DN vec3(1.000, 0.500, 0.000)
+#define NEG_COL_DN vec3(0.000, 1.000, 0.500)
+
+#define CAM_DIST_GRID 9.5
+#define CAM_DIST_QUANT 5.5
+#define CAM_AUTO_SPEED 0.005
+#define CAM_MOUSE_SENS 3.1416
+
+#define GRID_SCALE_X 0.85
+#define GRID_SCALE_Y 0.85
+#define QUANT_SCALE 0.75
+#define ATOM_BOUNDING_R 0.60
+#define ORBITAL_VISUAL_SCALE 0.65
+#define ELECTRON_DENSITY 15000000.0
+#define WAVE_STEP_SIZE 0.012
+
+#define ROTATE(p, a) p=cos(a)*p+sin(a)*vec2(p.y, -p.x)
+
+#define MAX_FILTER_ITEMS 32
+
+// =========================================================================
+// FILTROS
+// =========================================================================
+
+const int FILTER_IDS[MAX_FILTER_ITEMS] = int[](
+    1, 2, 17, 118,
+    57, 89, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0
+);
+
+const float FILTER_L_VALUES[MAX_FILTER_ITEMS] = float[](
+    0.0, 1.0, 2.0, 3.0,
+    5.0, 6.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0
+);
+
+const float FILTER_N_VALUES[MAX_FILTER_ITEMS] = float[](
+    2.0, 4.0, 5.0, 6.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0
+);
+
+const float FILTER_SPIN_VALUES[MAX_FILTER_ITEMS] = float[](
+    0.5, -0.5, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0
+);
+
+const float FILTER_M_VALUES[MAX_FILTER_ITEMS] = float[](
+    0.0, 1.0, -1.0, 2.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0
+);
+
+
+// =========================================================================
+// ESTADO CUÁNTICO GLOBAL
+// =========================================================================
+
+float a0 = 5.1;
+float n  = 5.0;
+float l  = 2.0;
+float m  = 2.0;
+float ms = 0.5;
+
+float A  = 0.0;
+float Y0 = 0.0;
+
+// Precomputados por elemento
+float INV_NA = 0.0;
+
+// Constantes de Legendre precomputadas por elemento
+float LEG_AM = 0.0;
+float LEG_MUL = 1.0;
+float LEG_INITIAL = 1.0;
+
+
+// =========================================================================
+// UTILIDADES DE FILTROS
+// =========================================================================
+
+bool containsIntValueRange(
+    const int values[MAX_FILTER_ITEMS],
+    int start,
+    int end,
+    int value
+)
+{
+    int s = max(start, 0);
+    int e = min(end, MAX_FILTER_ITEMS - 1);
+
+    for (int i = s; i <= e; i++)
+    {
+        if (values[i] == value)
+            return true;
+    }
+
+    return false;
+}
+
+
+bool containsFloatValueRange(
+    const float values[MAX_FILTER_ITEMS],
+    int start,
+    int end,
+    float value
+)
+{
+    int s = max(start, 0);
+    int e = min(end, MAX_FILTER_ITEMS - 1);
+
+    for (int i = s; i <= e; i++)
+    {
+        if (abs(values[i] - value) < 0.001)
+            return true;
+    }
+
+    return false;
+}
+
+
+// =========================================================================
+// FILTRO PRINCIPAL
+// =========================================================================
+
+bool isElementEnabled(
+    int id,
+    float q_n,
+    float q_l,
+    float q_m,
+    float q_s
+)
+{
+    if (FILTER_ACTIVE == 0)
+        return true;
+
+    if (ENABLE_ID_FILTER == 1 &&
+        FILTER_ID_END >= FILTER_ID_START)
+    {
+        if (!containsIntValueRange(
+            FILTER_IDS,
+            FILTER_ID_START,
+            FILTER_ID_END,
+            id))
+        {
+            return false;
+        }
+    }
+
+    if (ENABLE_L_FILTER == 1 &&
+        FILTER_L_END >= FILTER_L_START)
+    {
+        if (!containsFloatValueRange(
+            FILTER_L_VALUES,
+            FILTER_L_START,
+            FILTER_L_END,
+            q_l))
+        {
+            return false;
+        }
+    }
+
+    if (ENABLE_N_FILTER == 1 &&
+        FILTER_N_END >= FILTER_N_START)
+    {
+        if (!containsFloatValueRange(
+            FILTER_N_VALUES,
+            FILTER_N_START,
+            FILTER_N_END,
+            q_n))
+        {
+            return false;
+        }
+    }
+
+    if (ENABLE_SPIN_FILTER == 1 &&
+        FILTER_SPIN_END >= FILTER_SPIN_START)
+    {
+        if (!containsFloatValueRange(
+            FILTER_SPIN_VALUES,
+            FILTER_SPIN_START,
+            FILTER_SPIN_END,
+            q_s))
+        {
+            return false;
+        }
+    }
+
+    if (ENABLE_M_FILTER == 1 &&
+        FILTER_M_END >= FILTER_M_START)
+    {
+        if (!containsFloatValueRange(
+            FILTER_M_VALUES,
+            FILTER_M_START,
+            FILTER_M_END,
+            q_m))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+// =========================================================================
+// FACTORIALES
+// =========================================================================
+
+float factorial(float x)
+{
+    if (x <= 1.0)
+        return 1.0;
+
+    float res = 1.0;
+
+    for (float i = x; i > 1.0; i -= 1.0)
+        res *= i;
+
+    return res;
+}
+
+
+float doubleFactorial(float x)
+{
+    if (x <= 0.0)
+        return 1.0;
+
+    float res = 1.0;
+
+    for (float i = x; i > 1.0; i -= 2.0)
+        res *= i;
+
+    return res;
+}
+
+
+float stableFactorialRatio(float lValue, float mValue)
+{
+    float am = abs(mValue);
+
+    if (am > lValue)
+        return 0.0;
+
+    float res = 1.0;
+
+    for (
+        float i = max(lValue - am + 1.0, 2.0);
+        i <= lValue + am;
+        i += 1.0
+    )
+    {
+        res *= i;
+    }
+
+    if (mValue < 0.0)
+        return res;
+
+    return 1.0 / res;
+}
+
+
+// =========================================================================
+// POLINOMIO DE LAGUERRE
+// =========================================================================
+
+float associatedLaguerrePolynomial(
+    float x,
+    float s,
+    float k
+)
+{
+    if (s <= 0.0)
+        return 1.0;
+
+    float lp1 = 1.0;
+    float lp2 = 1.0 - x + k;
+
+    for (float i = 1.0; i < s; i += 1.0)
+    {
+        float lp =
+            (
+                (2.0 * i + k + 1.0 - x) * lp2 -
+                (i + k) * lp1
+            )
+            / (i + 1.0);
+
+        lp1 = lp2;
+        lp2 = lp;
+    }
+
+    return lp2;
+}
+
+
+// =========================================================================
+// PREPARACIÓN DE LEGENDRE
+// =========================================================================
+
+void prepareLegendre()
+{
+    LEG_AM = abs(m);
+
+    if (l < LEG_AM)
+    {
+        LEG_MUL = 1.0;
+        LEG_INITIAL = 0.0;
+        return;
+    }
+
+    if (l == 0.0)
+    {
+        LEG_MUL = 1.0;
+        LEG_INITIAL = 1.0;
+        return;
+    }
+
+    LEG_MUL =
+        (m >= 0.0)
+        ? 1.0
+        : (mod(-m, 2.0) * 2.0 - 1.0)
+          * stableFactorialRatio(l, m);
+
+    LEG_INITIAL =
+        (mod(-LEG_AM, 2.0) * 2.0 - 1.0)
+        * doubleFactorial(2.0 * LEG_AM - 1.0);
+}
+
+
+// =========================================================================
+// POLINOMIOS ASOCIADOS DE LEGENDRE
+// =========================================================================
+
+float associatedLegendrePolynomials(
+    float x,
+    float lValue
+)
+{
+    float am = LEG_AM;
+
+    if (lValue < am)
+        return 0.0;
+
+    if (lValue == 0.0)
+        return 1.0;
+
+    float lp1 = 0.0;
+
+    float lp2 =
+        LEG_INITIAL *
+        pow(
+            max(1.0 - x * x, 1e-7),
+            am * 0.5
+        );
+
+    for (
+        float i = am + 1.0;
+        i <= lValue;
+        i += 1.0
+    )
+    {
+        float lp =
+            (
+                x * (2.0 * i - 1.0) * lp2 -
+                (i + am - 1.0) * lp1
+            )
+            / (i - am);
+
+        lp1 = lp2;
+        lp2 = lp;
+    }
+
+    return lp2 / LEG_MUL;
+}
+
+
+// =========================================================================
+// PARTE RADIAL
+// =========================================================================
+
+float calcRadialPart(float r)
+{
+
+    float x = r * INV_NA;
+
+    float B =
+        pow(2.0 * x, l);
+
+    float C =
+        associatedLaguerrePolynomial(
+            2.0 * x,
+            n - l - 1.0,
+            2.0 * l + 1.0
+        );
+
+    float E =
+        exp(-x);
+
+    return A * B * C * E;
+}
+
+
+// =========================================================================
+// PARTE ANGULAR
+// =========================================================================
+
+float calcAngularPart(float cosang)
+{
+    return Y0 *
+           associatedLegendrePolynomials(
+               cosang,
+               l
+           );
+}
+
+
+// =========================================================================
+// PARTE AZIMUTAL
+// =========================================================================
+
+float calcAzimuthalPart(float fai)
+{
+    if (m == 0.0)
+        return 1.0;
+
+    if (m > 0.0)
+        return cos(m * fai);
+
+    return sin(abs(m) * fai);
+}
+
+
+// =========================================================================
+// CÁLCULO DE COLOR
+// =========================================================================
+
+bool calculateColor(
+    vec3 p,
+    inout vec3 accumulatedColor,
+    inout float accumulatedDensity,
+    int id
+)
+{
+    float r2 = dot(p, p);
+
+    if (r2 < 1e-8)
+        return false;
+
+    float r = sqrt(r2);
+
+    float invR = 1.0 / r;
+
+    vec3 v = p * invR;
+
+    vec2 xzRaw = p.xz;
+
+    float xz2 = dot(xzRaw, xzRaw);
+
+    vec2 xz = vec2(0.0);
+
+    if (xz2 > 1e-8)
+    {
+        xz = xzRaw * inversesqrt(xz2);
+    }
+
+
+    float R =
+        calcRadialPart(r);
+
+    float Y =
+        calcAngularPart(v.y);
+
+
+    float fai =
+        atan(-xz.y, xz.x);
+
+    float F =
+        calcAzimuthalPart(fai);
+
+
+    float psi =
+        R * Y * F;
+
+    float psi_magnitude_sq =
+        psi * psi;
+
+    float density =
+        psi_magnitude_sq *
+        ELECTRON_DENSITY;
+
+
+    if (density > 0.002)
+    {
+        vec3 sampleColor;
+
+        if (COLOR_MODE == 3)
+        {
+            sampleColor = ELEMENT_VISIBLE[id];
+
+            if (psi < 0.0)
+                sampleColor *= 0.5;
+        }
+
+        else if (COLOR_MODE == 2)
+        {
+            sampleColor = ELEMENT_ABSORPTION[id];
+
+            if (psi < 0.0)
+                sampleColor *= 0.5;
+        }
+
+        else if (COLOR_MODE == 1)
+        {
+            sampleColor = ELEMENT_REAL[id];
+
+            if (psi < 0.0)
+                sampleColor *= 0.5;
+        }
+        else
+        {
+            vec3 posCol =
+                (ms > 0.0)
+                ? POS_COL_UP
+                : POS_COL_DN;
+
+            vec3 negCol =
+                (ms > 0.0)
+                ? NEG_COL_UP
+                : NEG_COL_DN;
+
+            sampleColor =
+                (psi >= 0.0)
+                ? posCol
+                : negCol;
+        }
+
+        float contribution =
+            density * 0.05;
+
+        accumulatedColor +=
+            sampleColor * contribution;
+
+        accumulatedDensity +=
+            contribution;
+    }
+
+
+    if (accumulatedDensity >= 1.0)
+    {
+        accumulatedDensity = 1.0;
+        return true;
+    }
+
+    return false;
+}
+
+
+// =========================================================================
+// INTERSECCIÓN RAYO-ESFERA
+// =========================================================================
+
+bool raySphereIntersect(
+    vec3 ro,
+    vec3 rd,
+    vec3 center,
+    float radius,
+    out float t0,
+    out float t1
+)
+{
+    vec3 oc = ro - center;
+
+    float b = dot(oc, rd);
+    float c = dot(oc, oc) - radius * radius;
+
+    float h = b * b - c;
+
+    if (h < 0.0)
+        return false;
+
+    h = sqrt(h);
+
+    t0 = -b - h;
+    t1 = -b + h;
+
+    return true;
+}
+
+
+// =========================================================================
+// BASE DE DATOS PROCEDIMENTAL DE NÚMEROS CUÁNTICOS
+// =========================================================================
+
+void getElementQuantum(
+    int id,
+    out float q_n,
+    out float q_l,
+    out float q_m,
+    out float q_s
+)
+{
+    const int ORBITAL_COUNT = 19;
+
+    const int orbitN[ORBITAL_COUNT] = int[](
+        1,2,2,3,3,4,3,4,5,4,
+        5,6,4,5,6,7,5,6,7
+    );
+
+    const int orbitL[ORBITAL_COUNT] = int[](
+        0,0,1,0,1,0,2,1,0,2,
+        1,0,3,2,1,0,3,2,1
+    );
+
+    const int orbitCap[ORBITAL_COUNT] = int[](
+        2,2,6,2,6,2,10,6,2,10,
+        6,2,14,10,6,2,14,10,6
+    );
+
+
+    if (LAYOUT_MODE == 0)
+    {
+        if (id == 57)
+        {
+            q_n = 5.0;
+            q_l = 2.0;
+            q_m = -2.0;
+            q_s = 0.5;
+            return;
+        }
+
+        if (id == 89)
+        {
+            q_n = 6.0;
+            q_l = 2.0;
+            q_m = -2.0;
+            q_s = 0.5;
+            return;
+        }
+
+        if (id >= 58 && id <= 71)
+            id--;
+
+        if (id >= 90 && id <= 103)
+            id--;
+    }
+
+
+    int e = id;
+
+    q_n = 1.0;
+    q_l = 0.0;
+    q_m = 0.0;
+    q_s = 0.5;
+
+
+    for (int i = 0; i < ORBITAL_COUNT; i++)
+    {
+        if (e > orbitCap[i])
+        {
+            e -= orbitCap[i];
+            continue;
+        }
+
+        int nn = orbitN[i];
+        int ll = orbitL[i];
+
+        int orbitalCount =
+            2 * ll + 1;
+
+        int ml_index =
+            (e - 1) % orbitalCount;
+
+        int spinPhase =
+            (e - 1) / orbitalCount;
+
+        q_n = float(nn);
+        q_l = float(ll);
+        q_m = float(ml_index - ll);
+        q_s =
+            (spinPhase == 0)
+            ? 0.5
+            : -0.5;
+
+        return;
+    }
+}
+
+
+// =========================================================================
+// POSICIÓN SEGÚN DISTRIBUCIÓN
+// =========================================================================
+
+vec3 getElementCenter(
+    int id,
+    float q_n,
+    float q_l,
+    float q_m,
+    float q_s
+)
+{
+    if (LAYOUT_MODE == 0)
+    {
+        float row = 1.0;
+        float col = 1.0;
+
+        if (id == 1)
+            { row = 1.0; col = 1.0; }
+        else if (id == 2)
+            { row = 1.0; col = 18.0; }
+        else if (id <= 4)
+            { row = 2.0; col = float(id - 3 + 1); }
+        else if (id <= 10)
+            { row = 2.0; col = float(id - 5 + 13); }
+        else if (id <= 12)
+            { row = 3.0; col = float(id - 11 + 1); }
+        else if (id <= 18)
+            { row = 3.0; col = float(id - 13 + 13); }
+        else if (id <= 36)
+            { row = 4.0; col = float(id - 19 + 1); }
+        else if (id <= 54)
+            { row = 5.0; col = float(id - 37 + 1); }
+        else if (id <= 56)
+            { row = 6.0; col = float(id - 55 + 1); }
+        else if (id == 57)
+            { row = 6.0; col = 3.0; }
+        else if (id <= 71)
+            { row = 8.0; col = float(id - 58 + 4); }
+        else if (id <= 86)
+            { row = 6.0; col = float(id - 72 + 4); }
+        else if (id <= 88)
+            { row = 7.0; col = float(id - 87 + 1); }
+        else if (id == 89)
+            { row = 7.0; col = 3.0; }
+        else if (id <= 103)
+            { row = 9.0; col = float(id - 90 + 4); }
+        else if (id <= 118)
+            { row = 7.0; col = float(id - 104 + 4); }
+
+
+        float posX =
+            (col - 9.5) *
+            GRID_SCALE_X;
+
+        float posY =
+            (4.0 - row) *
+            GRID_SCALE_Y;
+
+        if (row >= 8.0)
+            posY -= 0.4;
+
+        return vec3(posX, posY, 0.0);
+    }
+    else
+    {
+        float posX =
+            q_m * QUANT_SCALE;
+
+        float posY =
+            (4.0 - q_n) *
+            QUANT_SCALE;
+
+        float posZ =
+            (q_l - 1.5) *
+            QUANT_SCALE;
+
+        posX += q_s * 0.15;
+
+        return vec3(
+            posX,
+            posY,
+            posZ
+        );
+    }
+}
+
+
+// =========================================================================
+// MAIN
+// =========================================================================
+
+void mainImage(
+    out vec4 fragColor,
+    in vec2 fragCoord
+)
+{
+    vec2 pp =
+        (-iResolution.xy +
+         2.0 * fragCoord.xy)
+        / iResolution.y;
+
+
+    // Frame the orbital at the origin and vary elevation to reveal axial shapes.
+    float eyer = ATOM_BOUNDING_R * 2.45;
+    float eyea = 2.9 + uViewRotation.x;
+    float eyef = clamp(1.35 + sin(iTime * 0.7) * 0.35 + uViewRotation.y, 0.08, 3.06);
+
+    float sinEyea = sin(eyea);
+    float cosEyea = cos(eyea);
+    float sinEyef = sin(eyef);
+    float cosEyef = cos(eyef);
+
+
+    vec3 cam =
+        vec3(
+            eyer * sinEyea * sinEyef,
+            eyer * cosEyef,
+            eyer * cosEyea * sinEyef
+        );
+
+
+    vec3 target = vec3(0.0);
+
+
+    vec3 front =
+        normalize(target - cam);
+
+    vec3 left =
+        normalize(
+            cross(
+                vec3(0.0, 1.0, 0.0),
+                front
+            )
+        );
+
+    vec3 up =
+        normalize(
+            cross(front, left)
+        );
+
+    vec3 v =
+        normalize(
+            front * (1.85 * uZoom) +
+            left * pp.x +
+            up * pp.y
+        );
+
+
+    vec3 finalColor =
+        vec3(0.0);
+
+    float densityAccum =
+        0.0;
+
+
+    // A tile traces only the selected atom.
+    for (int atom = 0; atom < 1; ++atom)
+    {
+        int id = uAtomicNumber;
+        float q_n;
+        float q_l;
+        float q_m;
+        float q_s;
+        getElementQuantum(id, q_n, q_l, q_m, q_s);
+        vec3 center = vec3(0.0);
+
+        float t0;
+        float t1;
+
+
+        if (!raySphereIntersect(
+            cam,
+            v,
+            center,
+            ATOM_BOUNDING_R,
+            t0,
+            t1
+        ))
+        {
+            continue;
+        }
+
+
+        t0 =
+            max(t0, 0.0);
+
+
+        // -----------------------------------------------------
+        // ESTADO CUÁNTICO
+        // -----------------------------------------------------
+
+        n  = q_n;
+        l  = q_l;
+        m  = q_m;
+        ms = q_s;
+
+
+        // -----------------------------------------------------
+        // PRECOMPUTACIÓN POR ELEMENTO
+        // -----------------------------------------------------
+
+        INV_NA =
+            1.0 / (n * a0);
+
+
+        A =
+            sqrt(
+                pow(
+                    2.0 * INV_NA,
+                    3.0
+                ) *
+                (
+                    factorial(n - l - 1.0) /
+                    (
+                        2.0 *
+                        n *
+                        factorial(n + l)
+                    )
+                )
+            );
+
+
+        float m_factor =
+            (m == 0.0)
+            ? 1.0
+            : 2.0;
+
+
+        Y0 =
+            sqrt(
+                (
+                    (2.0 * l + 1.0) /
+                    (4.0 * 3.14159265359)
+                ) *
+                stableFactorialRatio(l, m) *
+                m_factor
+            );
+
+
+        // -----------------------------------------------------
+        // PRECOMPUTAR LEGENDRE
+        // -----------------------------------------------------
+
+        prepareLegendre();
+
+        float mSign =
+            (q_m == 0.0)
+            ? 1.0
+            : sign(q_m);
+
+
+        float rotationAngle;
+
+        if (LAYOUT_MODE == 1)
+        {
+            rotationAngle =
+                mSign *
+                q_s *
+                2.0 *
+                iTime;
+        }
+        else
+        {
+            rotationAngle =
+                mSign *
+                sign(q_s) *
+                0.7 *
+                iTime;
+        }
+
+
+        float rotCos =
+            cos(rotationAngle);
+
+        float rotSin =
+            sin(rotationAngle);
+
+
+        // -----------------------------------------------------
+        // RAY MARCH
+        // -----------------------------------------------------
+
+        for (
+            float t = t0;
+            t < t1;
+            t += WAVE_STEP_SIZE
+        )
+        {
+            vec3 p_world =
+                cam + v * t;
+
+            vec3 p_local =
+                p_world - center;
+
+
+            float px =
+                p_local.x;
+
+            float pz =
+                p_local.z;
+
+            p_local.x =
+                rotCos * px +
+                rotSin * pz;
+
+            p_local.z =
+                rotCos * pz -
+                rotSin * px;
+
+
+            if (calculateColor(
+                p_local * 380.0 / ORBITAL_VISUAL_SCALE,
+                finalColor,
+                densityAccum,
+                id
+            ))
+            {
+                break;
+            }
+        }
+    }
+
+
+    // =========================================================
+    // POSTPROCESADO
+    // =========================================================
+
+    vec3 background =
+        vec3(
+            0.008,
+            0.008,
+            0.015
+        )
+        *
+        (1.0 - densityAccum);
+
+
+    finalColor =
+        1.0 -
+        exp(-finalColor * 1.6);
+
+
+    fragColor =
+        vec4(
+            finalColor + background,
+            1.0
+        );
+}</script>
+
+<script>
+(() => {
+  const root = document.querySelector('#ptable');
+  const grid = root.querySelector('.pt-grid');
+  const error = root.querySelector('[data-error]');
+  const dialog = root.querySelector('dialog');
+  const detailTitle = dialog.querySelector('h2');
+  const wikipediaLink = dialog.querySelector('[data-wikipedia]');
+  const detailCanvas = dialog.querySelector('canvas');
+  const detailFields = [...dialog.querySelectorAll('[data-field]')];
+  const zoomControls = dialog.querySelector('.pt-zoom');
+  const zoomOut = zoomControls.querySelector('[data-zoom-out]');
+  const zoomIn = zoomControls.querySelector('[data-zoom-in]');
+  const zoomOutput = zoomControls.querySelector('output');
+  const playback = zoomControls.querySelector('[data-playback]');
+  const zoomLevels = [0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
+  const defaultZoomIndex = zoomLevels.indexOf(1);
+  let zoomIndex = defaultZoomIndex;
+
+  function setZoom(index) {
+    zoomIndex = Math.max(0, Math.min(zoomLevels.length - 1, index));
+    zoomOut.disabled = zoomIndex === 0;
+    zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
+    zoomOutput.value = Math.round(zoomLevels[zoomIndex] * 100) + '%';
+    requestDetailPaint();
+  }
+  let detail;
+  let hovered;
+  let requestPaint;
+  function updatePlaybackButton() {
+    playback.toggleAttribute('data-playing', detail.playing);
+    playback.setAttribute('aria-label', detail.playing ? 'Pause orbital animation' : 'Play orbital animation');
+  }
+
+  function requestDetailPaint() {
+    if (!detail) return;
+    detail.dirty = true;
+    requestPaint?.();
+  }
+
+  const source = document.createElement('canvas');
+  const gl = source.getContext('webgl2', { alpha: false, antialias: false });
+  // PubChem element data in atomic-number order.
+  const elementData = [
+    ["H", "Hydrogen", "1.0080", "Nonmetal", "Gas", "1s1"],
+    ["He", "Helium", "4.00260", "Noble gas", "Gas", "1s2"],
+    ["Li", "Lithium", "7.0", "Alkali metal", "Solid", "[He]2s1"],
+    ["Be", "Beryllium", "9.012183", "Alkaline earth metal", "Solid", "[He]2s2"],
+    ["B", "Boron", "10.81", "Metalloid", "Solid", "[He]2s2 2p1"],
+    ["C", "Carbon", "12.011", "Nonmetal", "Solid", "[He]2s2 2p2"],
+    ["N", "Nitrogen", "14.007", "Nonmetal", "Gas", "[He] 2s2 2p3"],
+    ["O", "Oxygen", "15.999", "Nonmetal", "Gas", "[He]2s2 2p4"],
+    ["F", "Fluorine", "18.99840316", "Halogen", "Gas", "[He]2s2 2p5"],
+    ["Ne", "Neon", "20.180", "Noble gas", "Gas", "[He]2s2 2p6"],
+    ["Na", "Sodium", "22.9897693", "Alkali metal", "Solid", "[Ne]3s1"],
+    ["Mg", "Magnesium", "24.305", "Alkaline earth metal", "Solid", "[Ne]3s2"],
+    ["Al", "Aluminum", "26.981538", "Post-transition metal", "Solid", "[Ne]3s2 3p1"],
+    ["Si", "Silicon", "28.085", "Metalloid", "Solid", "[Ne]3s2 3p2"],
+    ["P", "Phosphorus", "30.97376200", "Nonmetal", "Solid", "[Ne]3s2 3p3"],
+    ["S", "Sulfur", "32.07", "Nonmetal", "Solid", "[Ne]3s2 3p4"],
+    ["Cl", "Chlorine", "35.45", "Halogen", "Gas", "[Ne]3s2 3p5"],
+    ["Ar", "Argon", "39.9", "Noble gas", "Gas", "[Ne]3s2 3p6"],
+    ["K", "Potassium", "39.0983", "Alkali metal", "Solid", "[Ar]4s1"],
+    ["Ca", "Calcium", "40.08", "Alkaline earth metal", "Solid", "[Ar]4s2"],
+    ["Sc", "Scandium", "44.95591", "Transition metal", "Solid", "[Ar]4s2 3d1"],
+    ["Ti", "Titanium", "47.867", "Transition metal", "Solid", "[Ar]4s2 3d2"],
+    ["V", "Vanadium", "50.9415", "Transition metal", "Solid", "[Ar]4s2 3d3"],
+    ["Cr", "Chromium", "51.996", "Transition metal", "Solid", "[Ar]3d5 4s1"],
+    ["Mn", "Manganese", "54.93804", "Transition metal", "Solid", "[Ar]4s2 3d5"],
+    ["Fe", "Iron", "55.84", "Transition metal", "Solid", "[Ar]4s2 3d6"],
+    ["Co", "Cobalt", "58.93319", "Transition metal", "Solid", "[Ar]4s2 3d7"],
+    ["Ni", "Nickel", "58.693", "Transition metal", "Solid", "[Ar]4s2 3d8"],
+    ["Cu", "Copper", "63.55", "Transition metal", "Solid", "[Ar]4s1 3d10"],
+    ["Zn", "Zinc", "65.4", "Transition metal", "Solid", "[Ar]4s2 3d10"],
+    ["Ga", "Gallium", "69.723", "Post-transition metal", "Solid", "[Ar]4s2 3d10 4p1"],
+    ["Ge", "Germanium", "72.63", "Metalloid", "Solid", "[Ar]4s2 3d10 4p2"],
+    ["As", "Arsenic", "74.92159", "Metalloid", "Solid", "[Ar]4s2 3d10 4p3"],
+    ["Se", "Selenium", "78.97", "Nonmetal", "Solid", "[Ar]4s2 3d10 4p4"],
+    ["Br", "Bromine", "79.90", "Halogen", "Liquid", "[Ar]4s2 3d10 4p5"],
+    ["Kr", "Krypton", "83.80", "Noble gas", "Gas", "[Ar]4s2 3d10 4p6"],
+    ["Rb", "Rubidium", "85.468", "Alkali metal", "Solid", "[Kr]5s1"],
+    ["Sr", "Strontium", "87.62", "Alkaline earth metal", "Solid", "[Kr]5s2"],
+    ["Y", "Yttrium", "88.90584", "Transition metal", "Solid", "[Kr]5s2 4d1"],
+    ["Zr", "Zirconium", "91.22", "Transition metal", "Solid", "[Kr]5s2 4d2"],
+    ["Nb", "Niobium", "92.90637", "Transition metal", "Solid", "[Kr]5s1 4d4"],
+    ["Mo", "Molybdenum", "95.95", "Transition metal", "Solid", "[Kr]5s1 4d5"],
+    ["Tc", "Technetium", "96.90636", "Transition metal", "Solid", "[Kr]5s2 4d5"],
+    ["Ru", "Ruthenium", "101.1", "Transition metal", "Solid", "[Kr]5s1 4d7"],
+    ["Rh", "Rhodium", "102.9055", "Transition metal", "Solid", "[Kr]5s1 4d8"],
+    ["Pd", "Palladium", "106.42", "Transition metal", "Solid", "[Kr]4d10"],
+    ["Ag", "Silver", "107.868", "Transition metal", "Solid", "[Kr]5s1 4d10"],
+    ["Cd", "Cadmium", "112.41", "Transition metal", "Solid", "[Kr]5s2 4d10"],
+    ["In", "Indium", "114.818", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p1"],
+    ["Sn", "Tin", "118.71", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p2"],
+    ["Sb", "Antimony", "121.760", "Metalloid", "Solid", "[Kr]5s2 4d10 5p3"],
+    ["Te", "Tellurium", "127.6", "Metalloid", "Solid", "[Kr]5s2 4d10 5p4"],
+    ["I", "Iodine", "126.9045", "Halogen", "Solid", "[Kr]5s2 4d10 5p5"],
+    ["Xe", "Xenon", "131.29", "Noble gas", "Gas", "[Kr]5s2 4d10 5p6"],
+    ["Cs", "Cesium", "132.9054520", "Alkali metal", "Solid", "[Xe]6s1"],
+    ["Ba", "Barium", "137.33", "Alkaline earth metal", "Solid", "[Xe]6s2"],
+    ["La", "Lanthanum", "138.9055", "Lanthanide", "Solid", "[Xe]6s2 5d1"],
+    ["Ce", "Cerium", "140.116", "Lanthanide", "Solid", "[Xe]6s2 4f1 5d1"],
+    ["Pr", "Praseodymium", "140.90766", "Lanthanide", "Solid", "[Xe]6s2 4f3"],
+    ["Nd", "Neodymium", "144.24", "Lanthanide", "Solid", "[Xe]6s2 4f4"],
+    ["Pm", "Promethium", "144.91276", "Lanthanide", "Solid", "[Xe]6s2 4f5"],
+    ["Sm", "Samarium", "150.4", "Lanthanide", "Solid", "[Xe]6s2 4f6"],
+    ["Eu", "Europium", "151.964", "Lanthanide", "Solid", "[Xe]6s2 4f7"],
+    ["Gd", "Gadolinium", "157.25", "Lanthanide", "Solid", "[Xe]6s2 4f7 5d1"],
+    ["Tb", "Terbium", "158.92535", "Lanthanide", "Solid", "[Xe]6s2 4f9"],
+    ["Dy", "Dysprosium", "162.500", "Lanthanide", "Solid", "[Xe]6s2 4f10"],
+    ["Ho", "Holmium", "164.93033", "Lanthanide", "Solid", "[Xe]6s2 4f11"],
+    ["Er", "Erbium", "167.26", "Lanthanide", "Solid", "[Xe]6s2 4f12"],
+    ["Tm", "Thulium", "168.93422", "Lanthanide", "Solid", "[Xe]6s2 4f13"],
+    ["Yb", "Ytterbium", "173.05", "Lanthanide", "Solid", "[Xe]6s2 4f14"],
+    ["Lu", "Lutetium", "174.9667", "Lanthanide", "Solid", "[Xe]6s2 4f14 5d1"],
+    ["Hf", "Hafnium", "178.49", "Transition metal", "Solid", "[Xe]6s2 4f14 5d2"],
+    ["Ta", "Tantalum", "180.9479", "Transition metal", "Solid", "[Xe]6s2 4f14 5d3"],
+    ["W", "Tungsten", "183.84", "Transition metal", "Solid", "[Xe]6s2 4f14 5d4"],
+    ["Re", "Rhenium", "186.207", "Transition metal", "Solid", "[Xe]6s2 4f14 5d5"],
+    ["Os", "Osmium", "190.2", "Transition metal", "Solid", "[Xe]6s2 4f14 5d6"],
+    ["Ir", "Iridium", "192.22", "Transition metal", "Solid", "[Xe]6s2 4f14 5d7"],
+    ["Pt", "Platinum", "195.08", "Transition metal", "Solid", "[Xe]6s1 4f14 5d9"],
+    ["Au", "Gold", "196.96657", "Transition metal", "Solid", "[Xe]6s1 4f14 5d10"],
+    ["Hg", "Mercury", "200.59", "Transition metal", "Liquid", "[Xe]6s2 4f14 5d10"],
+    ["Tl", "Thallium", "204.383", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p1"],
+    ["Pb", "Lead", "207", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p2"],
+    ["Bi", "Bismuth", "208.98040", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p3"],
+    ["Po", "Polonium", "208.98243", "Metalloid", "Solid", "[Xe]6s2 4f14 5d10 6p4"],
+    ["At", "Astatine", "209.98715", "Halogen", "Solid", "[Xe]6s2 4f14 5d10 6p5"],
+    ["Rn", "Radon", "222.01758", "Noble gas", "Gas", "[Xe]6s2 4f14 5d10 6p6"],
+    ["Fr", "Francium", "223.01973", "Alkali metal", "Solid", "[Rn]7s1"],
+    ["Ra", "Radium", "226.02541", "Alkaline earth metal", "Solid", "[Rn]7s2"],
+    ["Ac", "Actinium", "227.02775", "Actinide", "Solid", "[Rn]7s2 6d1"],
+    ["Th", "Thorium", "232.038", "Actinide", "Solid", "[Rn]7s2 6d2"],
+    ["Pa", "Protactinium", "231.03588", "Actinide", "Solid", "[Rn]7s2 5f2 6d1"],
+    ["U", "Uranium", "238.0289", "Actinide", "Solid", "[Rn]7s2 5f3 6d1"],
+    ["Np", "Neptunium", "237.048172", "Actinide", "Solid", "[Rn]7s2 5f4 6d1"],
+    ["Pu", "Plutonium", "244.06420", "Actinide", "Solid", "[Rn]7s2 5f6"],
+    ["Am", "Americium", "243.061380", "Actinide", "Solid", "[Rn]7s2 5f7"],
+    ["Cm", "Curium", "247.07035", "Actinide", "Solid", "[Rn]7s2 5f7 6d1"],
+    ["Bk", "Berkelium", "247.07031", "Actinide", "Solid", "[Rn]7s2 5f9"],
+    ["Cf", "Californium", "251.07959", "Actinide", "Solid", "[Rn]7s2 5f10"],
+    ["Es", "Einsteinium", "252.0830", "Actinide", "Solid", "[Rn]7s2 5f11"],
+    ["Fm", "Fermium", "257.09511", "Actinide", "Solid", "[Rn] 5f12 7s2"],
+    ["Md", "Mendelevium", "258.09843", "Actinide", "Solid", "[Rn]7s2 5f13"],
+    ["No", "Nobelium", "259.10100", "Actinide", "Solid", "[Rn]7s2 5f14"],
+    ["Lr", "Lawrencium", "266.120", "Actinide", "Solid", "[Rn]7s2 5f14 6d1"],
+    ["Rf", "Rutherfordium", "267.122", "Transition metal", "Solid", "[Rn]7s2 5f14 6d2"],
+    ["Db", "Dubnium", "268.126", "Transition metal", "Solid", "[Rn]7s2 5f14 6d3"],
+    ["Sg", "Seaborgium", "269.128", "Transition metal", "Solid", "[Rn]7s2 5f14 6d4"],
+    ["Bh", "Bohrium", "270.133", "Transition metal", "Solid", "[Rn]7s2 5f14 6d5"],
+    ["Hs", "Hassium", "269.1336", "Transition metal", "Solid", "[Rn]7s2 5f14 6d6"],
+    ["Mt", "Meitnerium", "277.154", "Transition metal", "Solid", "[Rn]7s2 5f14 6d7 (calculated)"],
+    ["Ds", "Darmstadtium", "282.166", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d8 (predicted)"],
+    ["Rg", "Roentgenium", "282.169", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d9 (predicted)"],
+    ["Cn", "Copernicium", "286.179", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d10 (predicted)"],
+    ["Nh", "Nihonium", "286.182", "Post-transition metal", "Expected to be a Solid", "[Rn]5f14 6d10 7s2 7p1 (predicted)"],
+    ["Fl", "Flerovium", "290.192", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p2 5f14 6d10 (predicted)"],
+    ["Mc", "Moscovium", "290.196", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p3 5f14 6d10 (predicted)"],
+    ["Lv", "Livermorium", "293.205", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p4 5f14 6d10 (predicted)"],
+    ["Ts", "Tennessine", "294.211", "Halogen", "Expected to be a Solid", "[Rn]7s2 7p5 5f14 6d10 (predicted)"],
+    ["Og", "Oganesson", "295.216", "Noble gas", "Expected to be a Gas", "[Rn]7s2 7p6 5f14 6d10 (predicted)"],
+  ];
+  const periodStarts = [1, 3, 11, 19, 37, 55, 87];
+  const wikipediaTitles = { Aluminum: 'Aluminium', Cesium: 'Caesium', Mercury: 'Mercury_(element)' };
+
+  function locate(number) {
+    if (number === 2) return [1, 18];
+    if (number >= 58 && number <= 71) return [9, number - 58 + 4];
+    if (number >= 90 && number <= 103) return [10, number - 90 + 4];
+
+    const row = periodStarts.filter(start => start <= number).length;
+    const offset = number - periodStarts[row - 1];
+    if (row <= 3 && offset >= 2) return [row, offset + 11];
+    if (row >= 6 && offset >= 17) return [row, offset - 13];
+    return [row, offset + 1];
+  }
+
+  const tiles = elementData.map(([symbol, name, weight, family, state, configuration], index) => {
+    const number = index + 1;
+    const [row, column] = locate(number);
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.setAttribute('aria-haspopup', 'dialog');
+    tile.setAttribute('aria-label', name + ', atomic number ' + number);
+    tile.className = 'pt-tile';
+    tile.style.gridArea = row + ' / ' + column;
+    tile.title = number + ' ' + name;
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'pt-label';
+    label.setAttribute('aria-hidden', 'true');
+    const atomicNumber = document.createElement('small');
+    atomicNumber.textContent = number;
+    label.append(symbol, atomicNumber);
+    tile.append(canvas, label);
+    grid.append(tile);
+    const preview = { number, canvas, time: 0, painted: false };
+    const element = { number, weight, family, state, configuration };
+    tile.addEventListener('click', () => {
+      detailTitle.textContent = name + ' (' + symbol + ')';
+      wikipediaLink.href = 'https://en.wikipedia.org/wiki/' + (wikipediaTitles[name] ?? name);
+      wikipediaLink.textContent = name + ' on Wikipedia';
+      detailCanvas.setAttribute('aria-label', name + ' orbital');
+      detailCanvas.getContext('2d').clearRect(0, 0, detailCanvas.width, detailCanvas.height);
+      for (const field of detailFields) {
+        field.textContent = element[field.dataset.field] || 'Unavailable';
+      }
+      hovered = undefined;
+      detail = { number, canvas: detailCanvas, time: preview.time, yaw: 0, tilt: 0, playing: true, painted: false };
+      updatePlaybackButton();
+      setZoom(defaultZoomIndex);
+      dialog.showModal();
+      requestPaint?.();
+    });
+    tile.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || dialog.open) return;
+      hovered = preview;
+      requestPaint?.();
+    });
+    tile.addEventListener('pointerleave', () => {
+      if (hovered === preview) hovered = undefined;
+    });
+    return preview;
+  });
+
+  function isBackdrop(event) {
+    if (event.target !== dialog) return false;
+    const bounds = dialog.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX >= bounds.right
+      || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+  }
+
+  let startedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', event => {
+    startedOnBackdrop = isBackdrop(event);
+  });
+  dialog.addEventListener('click', event => {
+    if (startedOnBackdrop && isBackdrop(event)) dialog.close();
+    startedOnBackdrop = false;
+  });
+
+  dialog.addEventListener('close', () => {
+    detail = undefined;
+    requestPaint?.();
+  });
+
+  if (!gl) {
+    error.hidden = false;
+    return;
+  }
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(shader));
+    }
+    return shader;
+  }
+
+  function createProgram() {
+    const vertex = compile(gl.VERTEX_SHADER, `#version 300 es
+      void main() {
+        vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+      }`);
+    const common = document.getElementById('pt-glsl-common').textContent;
+    const image = document.getElementById('pt-glsl-image').textContent;
+    const fragment = compile(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      precision highp int;
+      uniform vec3 iResolution;
+      uniform float iTime;
+      uniform int uAtomicNumber;
+      uniform float uZoom;
+      uniform vec2 uViewRotation;
+      out vec4 outputColor;
+      ${common}
+      ${image}
+      void main() {
+        mainImage(outputColor, gl_FragCoord.xy);
+        outputColor.a = 1.0;
+      }`);
+    const program = gl.createProgram();
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    return program;
+  }
+
+  let program;
+  try {
+    program = createProgram();
+  } catch (failure) {
+    console.error(failure);
+    error.hidden = false;
+    return;
+  }
+
+  const tileSize = 84;
+  const initialTilesPerFrame = 4;
+  const spinFrameInterval = 1000 / 30;
+  gl.useProgram(program);
+  gl.bindVertexArray(gl.createVertexArray());
+  const resolutionUniform = gl.getUniformLocation(program, 'iResolution');
+  const timeUniform = gl.getUniformLocation(program, 'iTime');
+  const atomUniform = gl.getUniformLocation(program, 'uAtomicNumber');
+  const zoomUniform = gl.getUniformLocation(program, 'uZoom');
+  const rotationUniform = gl.getUniformLocation(program, 'uViewRotation');
+
+  function paint(view, size, zoom = 1) {
+    if (source.width !== size || source.height !== size) {
+      source.width = source.height = size;
+      gl.viewport(0, 0, size, size);
+      gl.uniform3f(resolutionUniform, size, size, 1);
+    }
+    if (!view.context) {
+      view.canvas.width = view.canvas.height = size;
+      view.context = view.canvas.getContext('2d');
+    }
+    gl.uniform1i(atomUniform, view.number);
+    gl.uniform1f(timeUniform, view.time);
+    gl.uniform1f(zoomUniform, zoom);
+    gl.uniform2f(rotationUniform, view.yaw ?? 0, view.tilt ?? 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    view.context.drawImage(source, 0, 0);
+    view.painted = true;
+  }
+
+  let pending = 0;
+  let frame = 0;
+  let previousView;
+  let previousSpin;
+  let drag;
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  function render(now) {
+    frame = 0;
+    if (gl.isContextLost()) return;
+
+    const active = dialog.open ? detail : hovered;
+    const size = dialog.open ? detailCanvas.width : tileSize;
+    const zoom = dialog.open ? zoomLevels[zoomIndex] : 1;
+    const spinning = active && (!dialog.open || (detail.playing && !drag));
+    if (active !== previousView) {
+      previousView = active;
+      previousSpin = now;
+    }
+    const spinDue = spinning && now - previousSpin >= spinFrameInterval;
+    if (spinDue) {
+      active.time += (now - previousSpin) / 1000;
+      previousSpin = now;
+    }
+    if (active && (spinDue || !active.painted || active.dirty)) {
+      paint(active, size, zoom);
+      active.dirty = false;
+    }
+
+    if (!dialog.open) {
+      let initialized = 0;
+      while (pending < tiles.length && initialized < initialTilesPerFrame) {
+        const tile = tiles[pending++];
+        if (tile.painted) continue;
+        paint(tile, tileSize);
+        initialized++;
+      }
+    }
+    if (spinning || (!dialog.open && pending < tiles.length)) schedule();
+  }
+
+  detailCanvas.addEventListener('pointerdown', event => {
+    if (!detail || drag || event.button !== 0) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      yaw: detail.yaw,
+      tilt: detail.tilt,
+      scale: Math.PI / detailCanvas.clientWidth,
+    };
+    detailCanvas.setPointerCapture(event.pointerId);
+    detailCanvas.toggleAttribute('data-dragging', true);
+  });
+  detailCanvas.addEventListener('pointermove', event => {
+    if (!detail || event.pointerId !== drag?.id) return;
+    detail.yaw = drag.yaw - (event.clientX - drag.x) * drag.scale;
+    const tilt = drag.tilt - (event.clientY - drag.y) * drag.scale;
+    detail.tilt = Math.max(-1.25, Math.min(1.55, tilt));
+    requestDetailPaint();
+  });
+  function stopDragging() {
+    drag = undefined;
+    detailCanvas.removeAttribute('data-dragging');
+    previousSpin = performance.now();
+    if (detail?.playing) schedule();
+  }
+  detailCanvas.addEventListener('lostpointercapture', stopDragging);
+  dialog.addEventListener('close', stopDragging);
+
+  playback.addEventListener('click', () => {
+    if (!detail) return;
+    detail.playing = !detail.playing;
+    updatePlaybackButton();
+    previousSpin = performance.now();
+    if (detail.playing) schedule();
+  });
+  zoomControls.hidden = false;
+  zoomOut.addEventListener('click', () => setZoom(zoomIndex - 1));
+  zoomIn.addEventListener('click', () => setZoom(zoomIndex + 1));
+  detailCanvas.addEventListener('wheel', event => {
+    if (!event.deltaY) return;
+    event.preventDefault();
+    setZoom(zoomIndex - Math.sign(event.deltaY));
+  }, { passive: false });
+  source.addEventListener('webglcontextlost', () => {
+    error.hidden = false;
+    zoomControls.hidden = true;
+  });
+  requestPaint = schedule;
+  schedule();
+})();
+</script>
