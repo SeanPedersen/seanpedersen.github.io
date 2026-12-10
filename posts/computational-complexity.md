@@ -28,18 +28,13 @@ For example, an algorithm with O(n) complexity grows linearly (proportional): do
 | O(2ⁿ) | Exponential | Brute-force subset enumeration |
 | O(n!) | Factorial | Brute-force travelling salesperson |
 
-Note: Quicksort has average-case complexity O(n log n), but worst-case complexity O(n²).
-
 ## Big O vs. Real-World Execution Speed
 
-Big O notation describes how an algorithm's computational cost grows as the input size increases. However, it does not describe the actual execution time on a particular machine.
-
-Two algorithms with different Big O complexities can have very different performance characteristics in practice.
+Big O notation describes how an algorithm's computational cost grows as the input size increases. However, it does not describe the actual execution time on a particular machine. Two algorithms with different Big O complexities can have very different performance characteristics in practice.
 
 ### Constant Factors Matter
 
 Consider two algorithms:
-
 - Algorithm A: O(n²), requiring approximately 2n² operations.
 - Algorithm B: O(n log n), requiring approximately 500n log₂(n) operations.
 
@@ -71,11 +66,9 @@ Some important factors include:
 - **Parallelism:** Some algorithms can distribute work across multiple CPU cores or GPUs more effectively.
 - **Compiler optimizations:** Different implementations of the same algorithm can produce substantially different machine code.
 
-For example, an O(n²) algorithm operating on a contiguous array can sometimes outperform an O(n log n) algorithm that repeatedly allocates memory and accesses scattered data.
+For example, an O(n²) algorithm operating on a contiguous array can sometimes outperform an O(n log n) algorithm that repeatedly allocates memory and accesses scattered data. Check out this post for more [optimization tips](/posts/optimizing-algorithms).
 
 ### Practical Algorithm Selection
-
-This leads to an important distinction:
 
 | Perspective | What matters |
 |---|---|
@@ -90,9 +83,7 @@ Big O is most useful for understanding how algorithms behave as input sizes grow
 
 ## Complexity Classes
 
-Complexity classes group computational problems according to the resources needed to solve them.
-
-Unlike Big O notation, which describes an algorithm's growth rate, complexity classes describe the difficulty of entire problem families.
+Complexity classes group computational problems according to the resources needed to solve them. Unlike Big O notation, which describes an algorithm's growth rate, complexity classes describe the difficulty of entire problem families.
 
 ### Important Complexity Classes
 
