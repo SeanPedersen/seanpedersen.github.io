@@ -83,53 +83,37 @@ Big O is most useful for understanding how algorithms behave as input sizes grow
 
 ## Complexity Classes
 
-Complexity classes group computational problems according to the resources needed to solve them. Unlike Big O notation, which describes an algorithm's growth rate, complexity classes describe the difficulty of entire problem families.
+The Big O table gives us running-time bounds for individual algorithms. Complexity classes use those bounds to group problems by what algorithms can do. For example, a yes-or-no problem belongs to P if some algorithm can answer it in polynomial time in the worst case. A linear, quadratic, or cubic time bound in the input size is enough to put a problem in P.
 
 ### Important Complexity Classes
 
 | Class | Description | Example |
 |---|---|---|
-| P | Problems solvable in polynomial time | Shortest path |
-| NP | Problems whose proposed solutions can be verified in polynomial time | Hamiltonian cycle |
+| P | Decision problems solvable in polynomial time | Does a path exist between two vertices? |
+| NP | Decision problems whose yes answers have certificates that can be checked in polynomial time | Does the graph have a Hamiltonian cycle? |
 | NP-complete | Problems in NP to which every NP problem can be reduced in polynomial time | SAT, 3-SAT |
 | NP-hard | Problems at least as hard as every problem in NP | Optimization version of TSP |
 | PSPACE | Problems solvable using polynomial space | Generalized geography |
 
 ## P vs NP
 
-One of the biggest open questions in computer science is:
+**If we can check a proposed yes answer in polynomial time, can we always decide the original question in polynomial time?**
 
-**Does P = NP?**
+Consider the Hamiltonian cycle decision problem. Does a graph have a cycle that visits every vertex exactly once and returns to its starting point? Suppose the graph has n vertices and is stored as an adjacency matrix, so checking whether two vertices share an edge takes constant time.
 
-In simpler terms:
+| Task | Algorithm | Worst-case time |
+|---|---|---|
+| Check a proposed cycle | Scan the list of vertices, mark each vertex as you visit it to catch repeats, and check each edge, including the edge back to the start | O(n) |
+| Decide by brute force whether a cycle exists | Try vertex orderings and run the same check on each until one passes or the orderings run out | O(n · n!) |
 
-If a candidate solution to a problem can be verified efficiently, can a valid solution also be found efficiently?
+The input matrix has n² entries, so checking the cycle in O(n) operations is polynomial in the input size. A valid ordering is a certificate for a yes answer, which puts Hamiltonian cycle in NP. The brute-force solver has a factorial time bound, like the travelling salesperson example in the Big O table. That bound describes one algorithm. Showing that Hamiltonian cycle belongs to P would require a polynomial-time algorithm that always answers yes or no correctly.
 
-### P: Problems That Are Easy to Solve
+Every problem in P is also in NP (P ⊆ NP). If you already have a polynomial-time solver, you can check a yes claim by running the solver on the original input. The open question is whether the reverse inclusion holds.
 
-P contains decision problems that can be solved in polynomial time by a deterministic algorithm.
+- **P = NP** if every problem in NP has a polynomial-time solver.
+- **P ≠ NP** if at least one problem in NP has no polynomial-time solver.
 
-Examples include:
-- Determining whether a path exists between two vertices.
-- Determining whether a number is prime.
-- Finding whether a graph is connected.
-
-### NP: Problems That Are Easy to Verify
-
-NP contains decision problems for which a proposed solution can be verified in polynomial time.
-
-For example, given a proposed Hamiltonian cycle, we can efficiently verify that it visits every vertex exactly once and returns to its starting point.
-
-However, finding such a cycle may be much harder.
-
-### The Big Question
-
-There are two possibilities:
-
-- **P = NP:** Every efficiently verifiable problem can also be solved efficiently.
-- **P ≠ NP:** Some problems are efficiently verifiable but cannot be solved efficiently.
-
-The question remains unresolved.
+Hamiltonian cycle is NP-complete, so a polynomial-time solver for it would imply P = NP. As with the earlier performance examples, polynomial time is a statement about how the work grows. A polynomial-time algorithm can still be impractical on real inputs.
 
 ## Why Does P vs NP Matter?
 
@@ -143,7 +127,7 @@ The P vs NP problem is one of the seven Millennium Prize Problems, with a millio
 
 Computational complexity gives us a mathematical framework for understanding the scalability and limitations of algorithms.
 
-Big O notation helps us compare algorithm efficiency, while complexity classes help us understand the fundamental difficulty of computational problems.
+Big O bounds tell us how an algorithm scales. Complexity classes use those bounds to ask which problems have polynomial-time solvers and which have polynomial-time verifiers.
 
 At the heart of this field remains one of its most fascinating questions:
 
