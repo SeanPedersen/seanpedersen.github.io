@@ -6,190 +6,292 @@ tags: [science]
 
 <!-- Render GunnarDraft’s original GLSL with the local WebGL 2 host below. -->
 <style>
-  #ptable { margin: 1.25rem 0; }
-  #ptable .pt-scroll { overflow-x: auto; padding: 0.2rem; }
-  #ptable .pt-grid {
-    display: grid;
-    min-width: 62rem;
-    grid-template-columns: repeat(18, minmax(0, 1fr));
-    grid-template-rows: repeat(7, auto) 0.5rem repeat(2, auto);
-    gap: 0.2rem;
-  }
-
-  #ptable .pt-tile {
-    position: relative;
-    aspect-ratio: 1;
-    overflow: hidden;
-    margin: 0;
-    border: 1px solid #485674;
-    border-radius: 0.3rem;
-    background: #020204;
-    color: #e8effb;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  #ptable .pt-tile:hover { border-color: #9ab9ec; }
-  #ptable .pt-tile:focus-visible { outline: 2px solid #9ab9ec; outline-offset: -2px; }
-
-  #ptable .pt-detail {
-    box-sizing: border-box;
-    width: min(38rem, calc(100vw - 1.5rem));
-    max-height: calc(100dvh - 1.5rem);
-    padding: clamp(0.85rem, 3vw, 1.4rem);
-    border: 1px solid #485674;
-    border-radius: 0.75rem;
-    background: #101725;
-    color: #e8effb;
-    color-scheme: dark;
-    font-family: var(--font-sans, system-ui);
-  }
-
-  #ptable .pt-detail::backdrop { background: #050912c9; }
-  #ptable .pt-detail-header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
-  #ptable .pt-detail h2 { margin: 0 0 0.8rem; color: inherit; }
-  #ptable .pt-detail-close {
-    border: 1px solid #485674;
-    border-radius: 0.35rem;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    background: #1c2940;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  #ptable .pt-detail-content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    align-items: center;
-    gap: 1rem;
-  }
-
-  #ptable .pt-detail canvas {
-    width: min(100%, 16rem);
-    height: auto;
-    margin-inline: auto;
-    border-radius: 0.45rem;
-    background: #020204;
-    touch-action: none;
-    cursor: grab;
-  }
-
-  #ptable .pt-detail canvas[data-dragging] { cursor: grabbing; }
-
-  #ptable .pt-zoom {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.45rem;
-  }
-
-  #ptable .pt-zoom[hidden] { display: none; }
-
-  #ptable .pt-zoom button {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    border: 1px solid #485674;
-    border-radius: 0.35rem;
-    background: #1c2940;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  #ptable .pt-zoom [data-playback] { display: grid; place-items: center; padding: 0; }
-  #ptable [data-playback][data-playing] .pt-play-icon,
-  #ptable [data-playback]:not([data-playing]) .pt-pause-icon { display: none; }
-  #ptable .pt-zoom button:disabled { opacity: 0.5; cursor: default; }
-  #ptable .pt-zoom output { min-width: 4ch; text-align: center; }
-  #ptable .pt-detail dl { margin: 0; }
-  #ptable .pt-detail dt { color: #b7c8e3; font-size: 0.8rem; }
-  #ptable .pt-detail dd { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
-  #ptable .pt-detail a { color: #a9ccff; text-decoration: underline; }
-  #ptable canvas { display: block; width: 100%; height: 100%; }
-  #ptable .pt-label {
-    position: absolute;
-    inset: 0.15rem 0.25rem auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.15rem;
-    font: 650 0.8rem / 1 var(--font-sans, system-ui);
-    text-shadow: 0 1px 3px #000;
-  }
-
-  #ptable .pt-label small { font-size: 0.63rem; }
-
-  @media (min-width: 760px) {
     #ptable {
-      --scene-width: min(70rem, calc(100vw - 3rem));
-      width: var(--scene-width);
-      margin-inline: calc((100% - var(--scene-width)) / 2);
+        margin: 1.25rem 0;
     }
-  }
+
+    #ptable .pt-scroll {
+        overflow-x: auto;
+        padding: 0.2rem;
+    }
+
+    #ptable .pt-grid {
+        display: grid;
+        min-width: 62rem;
+        grid-template-columns: repeat(18, minmax(0, 1fr));
+        grid-template-rows: repeat(7, auto) 0.5rem repeat(2, auto);
+        gap: 0.2rem;
+    }
+
+    #ptable .pt-tile {
+        position: relative;
+        aspect-ratio: 1;
+        overflow: hidden;
+        margin: 0;
+        border: 1px solid #485674;
+        border-radius: 0.3rem;
+        background: #020204;
+        color: #e8effb;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    #ptable .pt-tile:hover {
+        border-color: #9ab9ec;
+    }
+
+    #ptable .pt-tile:focus-visible {
+        outline: 2px solid #9ab9ec;
+        outline-offset: -2px;
+    }
+
+    #ptable .pt-detail {
+        box-sizing: border-box;
+        width: min(38rem, calc(100vw - 1.5rem));
+        max-height: calc(100dvh - 1.5rem);
+        padding: clamp(0.85rem, 3vw, 1.4rem);
+        border: 1px solid #485674;
+        border-radius: 0.75rem;
+        background: #101725;
+        color: #e8effb;
+        color-scheme: dark;
+        font-family: var(--font-sans, system-ui);
+    }
+
+    #ptable .pt-detail::backdrop {
+        background: #050912c9;
+    }
+
+    #ptable .pt-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 1rem;
+    }
+
+    #ptable .pt-detail h2 {
+        margin: 0 0 0.8rem;
+        color: inherit;
+    }
+
+    #ptable .pt-detail-close {
+        border: 1px solid #485674;
+        border-radius: 0.35rem;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        background: #1c2940;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    #ptable .pt-detail-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        align-items: center;
+        gap: 1rem;
+    }
+
+    #ptable .pt-detail canvas {
+        width: min(100%, 16rem);
+        height: auto;
+        margin-inline: auto;
+        border-radius: 0.45rem;
+        background: #020204;
+        touch-action: none;
+        cursor: grab;
+    }
+
+    #ptable .pt-detail canvas[data-dragging] {
+        cursor: grabbing;
+    }
+
+    #ptable .pt-zoom {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.45rem;
+    }
+
+    #ptable .pt-zoom[hidden] {
+        display: none;
+    }
+
+    #ptable .pt-zoom button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        border: 1px solid #485674;
+        border-radius: 0.35rem;
+        background: #1c2940;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    #ptable .pt-zoom [data-playback] {
+        display: grid;
+        place-items: center;
+        padding: 0;
+    }
+
+    #ptable [data-playback][data-playing] .pt-play-icon,
+    #ptable [data-playback]:not([data-playing]) .pt-pause-icon {
+        display: none;
+    }
+
+    #ptable .pt-zoom button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    #ptable .pt-zoom output {
+        min-width: 4ch;
+        text-align: center;
+    }
+
+    #ptable .pt-detail dl {
+        margin: 0;
+    }
+
+    #ptable .pt-detail dt {
+        color: #b7c8e3;
+        font-size: 0.8rem;
+    }
+
+    #ptable .pt-detail dd {
+        margin: 0 0 0.45rem;
+        overflow-wrap: anywhere;
+    }
+
+    #ptable .pt-detail a {
+        color: #a9ccff;
+        text-decoration: underline;
+    }
+
+    #ptable canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    #ptable .pt-label {
+        position: absolute;
+        inset: 0.15rem 0.25rem auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.15rem;
+        font: 650 0.8rem / 1 var(--font-sans, system-ui);
+        text-shadow: 0 1px 3px #000;
+    }
+
+    #ptable .pt-label small {
+        font-size: 0.63rem;
+    }
+
+    @media (min-width: 760px) {
+        #ptable {
+            --scene-width: min(70rem, calc(100vw - 3rem));
+            width: var(--scene-width);
+            margin-inline: calc((100% - var(--scene-width)) / 2);
+        }
+    }
 </style>
 
-<p>The <a href="https://en.wikipedia.org/wiki/Periodic_table">periodic table</a> orders elements by <a href="https://en.wikipedia.org/wiki/Atomic_number">atomic number</a>, the number of protons in each atom. GunnarDraft’s interactive table shows the outer-electron <a href="https://en.wikipedia.org/wiki/Atomic_orbital">orbitals</a> in 3D. Hover over an element to spin its orbital. Select it to see element details and a larger orbital you can drag to rotate. On a narrow screen, scroll the table sideways.</p>
+<p>The <a href="https://en.wikipedia.org/wiki/Periodic_table">periodic table</a> orders elements by <a
+        href="https://en.wikipedia.org/wiki/Atomic_number">atomic number</a>, the number of protons in each atom. The
+    interactive table shows the outer-electron <a href="https://en.wikipedia.org/wiki/Atomic_orbital">orbitals</a> in 3D
+    (computed using the <a href="https://en.wikipedia.org/wiki/Schr%C3%B6dinger_equation">Schrödinger equation</a>).
+    Hover over an element to spin its orbital. Select it to see element details and a larger orbital you can drag to
+    rotate.</p>
 
 <div id="ptable">
-  <div class="pt-scroll" role="region" aria-label="Scrollable periodic table" tabindex="0">
-    <div class="pt-grid"></div>
-  </div>
-  <dialog class="pt-detail" aria-labelledby="pt-detail-title">
-    <div class="pt-detail-header">
-      <h2 id="pt-detail-title"></h2>
-      <form method="dialog">
-        <button class="pt-detail-close" aria-label="Close element details" autofocus>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18"/>
-          </svg>
-        </button>
-      </form>
+    <div class="pt-scroll" role="region" aria-label="Scrollable periodic table" tabindex="0">
+        <div class="pt-grid"></div>
     </div>
-    <div class="pt-detail-content">
-      <div>
-        <canvas width="224" height="224" role="img"></canvas>
-        <div class="pt-zoom" role="group" aria-label="Orbital controls" hidden>
-          <button type="button" data-zoom-out aria-label="Zoom out">−</button>
-          <output aria-label="Orbital zoom level">100%</output>
-          <button type="button" data-zoom-in aria-label="Zoom in">+</button>
-          <button type="button" data-playback data-playing aria-label="Pause orbital animation">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path class="pt-play-icon" d="M8 5v14l11-7z"/>
-              <path class="pt-pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/>
-            </svg>
-          </button>
+    <dialog class="pt-detail" aria-labelledby="pt-detail-title">
+        <div class="pt-detail-header">
+            <h2 id="pt-detail-title"></h2>
+            <form method="dialog">
+                <button class="pt-detail-close" aria-label="Close element details" autofocus>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </form>
         </div>
-      </div>
-      <dl>
-        <div><dt>Atomic number</dt><dd data-field="number"></dd></div>
-        <div><dt>Atomic weight</dt><dd data-field="weight"></dd></div>
-        <div><dt>Element family</dt><dd data-field="family"></dd></div>
-        <div><dt>Standard state</dt><dd data-field="state"></dd></div>
-        <div><dt>Electron configuration</dt><dd data-field="configuration"></dd></div>
-        <div><dt>Further reading</dt><dd><a data-wikipedia></a></dd></div>
-      </dl>
-    </div>
-  </dialog>
-  <p data-error role="status" hidden>Orbital previews require WebGL 2. Element details are still available.</p>
-  <noscript><p>Enable JavaScript to run the orbital table.</p></noscript>
+        <div class="pt-detail-content">
+            <div>
+                <canvas width="224" height="224" role="img"></canvas>
+                <div class="pt-zoom" role="group" aria-label="Orbital controls" hidden>
+                    <button type="button" data-zoom-out aria-label="Zoom out">−</button>
+                    <output aria-label="Orbital zoom level">100%</output>
+                    <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+                    <button type="button" data-playback data-playing aria-label="Pause orbital animation">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path class="pt-play-icon" d="M8 5v14l11-7z" />
+                            <path class="pt-pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <dl>
+                <div>
+                    <dt>Atomic number</dt>
+                    <dd data-field="number"></dd>
+                </div>
+                <div>
+                    <dt>Atomic weight</dt>
+                    <dd data-field="weight"></dd>
+                </div>
+                <div>
+                    <dt>Element family</dt>
+                    <dd data-field="family"></dd>
+                </div>
+                <div>
+                    <dt>Standard state</dt>
+                    <dd data-field="state"></dd>
+                </div>
+                <div>
+                    <dt>Electron configuration</dt>
+                    <dd data-field="configuration"></dd>
+                </div>
+                <div>
+                    <dt>Further reading</dt>
+                    <dd><a data-wikipedia></a></dd>
+                </div>
+            </dl>
+        </div>
+    </dialog>
+    <p data-error role="status" hidden>Orbital previews require WebGL 2. Element details are still available.</p>
+    <noscript>
+        <p>Enable JavaScript to run the orbital table.</p>
+    </noscript>
 </div>
 
-<p>Shader by GunnarDraft (Gunnar Ilhuicaatl Medina Sanson), adapted to render one atom per tile. ShaderToy lists it as <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://www.shadertoy.com/view/7XB3WW">View the original on ShaderToy</a>.</p>
+<p>Shader by GunnarDraft (Gunnar Ilhuicaatl Medina Sanson), adapted to render one atom per tile. ShaderToy lists it as
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a
+        href="https://www.shadertoy.com/view/7XB3WW">View the original on ShaderToy</a>.
+</p>
 
 <h2 id="reading-the-table">Reading the table</h2>
-<p>An orbital describes where an electron is likely to be found. An element’s <a href="https://en.wikipedia.org/wiki/Electron_configuration">electron configuration</a> describes how its electrons occupy orbitals. The shape of an orbital depends on its <a href="https://en.wikipedia.org/wiki/Quantum_number">quantum numbers</a>.</p>
+<p>An orbital describes where an electron is likely to be found (probability distribution in 3D given by the Schrödinger
+    equation). An element’s <a href="https://en.wikipedia.org/wiki/Electron_configuration">electron configuration</a>
+    describes how its
+    electrons occupy orbitals. The shape of an orbital depends on its <a
+        href="https://en.wikipedia.org/wiki/Quantum_number">quantum numbers</a>.</p>
 
 <h2 id="references">References</h2>
 <ol>
-  <li><a href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/">PubChem Periodic Table</a>, with electron configurations for individual elements.</li>
-  <li><a href="https://iupac.org/what-we-do/periodic-table-of-elements/">IUPAC Periodic Table of Elements</a>.</li>
-  <li><a href="https://periodic-table.rsc.org/">Royal Society of Chemistry Periodic Table</a>.</li>
+    <li><a href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/">PubChem Periodic Table</a>, with electron
+        configurations for individual elements.</li>
+    <li><a href="https://iupac.org/what-we-do/periodic-table-of-elements/">IUPAC Periodic Table of Elements</a>.</li>
+    <li><a href="https://periodic-table.rsc.org/">Royal Society of Chemistry Periodic Table</a>.</li>
 </ol>
 
 <script type="text/plain" id="pt-glsl-common">
@@ -1673,277 +1775,277 @@ void mainImage(
 }</script>
 
 <script>
-(() => {
-  const root = document.querySelector('#ptable');
-  const grid = root.querySelector('.pt-grid');
-  const error = root.querySelector('[data-error]');
-  const dialog = root.querySelector('dialog');
-  const detailTitle = dialog.querySelector('h2');
-  const wikipediaLink = dialog.querySelector('[data-wikipedia]');
-  const detailCanvas = dialog.querySelector('canvas');
-  const detailFields = [...dialog.querySelectorAll('[data-field]')];
-  const zoomControls = dialog.querySelector('.pt-zoom');
-  const zoomOut = zoomControls.querySelector('[data-zoom-out]');
-  const zoomIn = zoomControls.querySelector('[data-zoom-in]');
-  const zoomOutput = zoomControls.querySelector('output');
-  const playback = zoomControls.querySelector('[data-playback]');
-  const zoomLevels = [0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
-  const defaultZoomIndex = zoomLevels.indexOf(1);
-  let zoomIndex = defaultZoomIndex;
+    (() => {
+        const root = document.querySelector('#ptable');
+        const grid = root.querySelector('.pt-grid');
+        const error = root.querySelector('[data-error]');
+        const dialog = root.querySelector('dialog');
+        const detailTitle = dialog.querySelector('h2');
+        const wikipediaLink = dialog.querySelector('[data-wikipedia]');
+        const detailCanvas = dialog.querySelector('canvas');
+        const detailFields = [...dialog.querySelectorAll('[data-field]')];
+        const zoomControls = dialog.querySelector('.pt-zoom');
+        const zoomOut = zoomControls.querySelector('[data-zoom-out]');
+        const zoomIn = zoomControls.querySelector('[data-zoom-in]');
+        const zoomOutput = zoomControls.querySelector('output');
+        const playback = zoomControls.querySelector('[data-playback]');
+        const zoomLevels = [0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
+        const defaultZoomIndex = zoomLevels.indexOf(1);
+        let zoomIndex = defaultZoomIndex;
 
-  function setZoom(index) {
-    zoomIndex = Math.max(0, Math.min(zoomLevels.length - 1, index));
-    zoomOut.disabled = zoomIndex === 0;
-    zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
-    zoomOutput.value = Math.round(zoomLevels[zoomIndex] * 100) + '%';
-    requestDetailPaint();
-  }
-  let detail;
-  let hovered;
-  let requestPaint;
-  function updatePlaybackButton() {
-    playback.toggleAttribute('data-playing', detail.playing);
-    playback.setAttribute('aria-label', detail.playing ? 'Pause orbital animation' : 'Play orbital animation');
-  }
+        function setZoom(index) {
+            zoomIndex = Math.max(0, Math.min(zoomLevels.length - 1, index));
+            zoomOut.disabled = zoomIndex === 0;
+            zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
+            zoomOutput.value = Math.round(zoomLevels[zoomIndex] * 100) + '%';
+            requestDetailPaint();
+        }
+        let detail;
+        let hovered;
+        let requestPaint;
+        function updatePlaybackButton() {
+            playback.toggleAttribute('data-playing', detail.playing);
+            playback.setAttribute('aria-label', detail.playing ? 'Pause orbital animation' : 'Play orbital animation');
+        }
 
-  function requestDetailPaint() {
-    if (!detail) return;
-    detail.dirty = true;
-    requestPaint?.();
-  }
+        function requestDetailPaint() {
+            if (!detail) return;
+            detail.dirty = true;
+            requestPaint?.();
+        }
 
-  const source = document.createElement('canvas');
-  const gl = source.getContext('webgl2', { alpha: false, antialias: false });
-  // PubChem element data in atomic-number order.
-  const elementData = [
-    ["H", "Hydrogen", "1.0080", "Nonmetal", "Gas", "1s1"],
-    ["He", "Helium", "4.00260", "Noble gas", "Gas", "1s2"],
-    ["Li", "Lithium", "7.0", "Alkali metal", "Solid", "[He]2s1"],
-    ["Be", "Beryllium", "9.012183", "Alkaline earth metal", "Solid", "[He]2s2"],
-    ["B", "Boron", "10.81", "Metalloid", "Solid", "[He]2s2 2p1"],
-    ["C", "Carbon", "12.011", "Nonmetal", "Solid", "[He]2s2 2p2"],
-    ["N", "Nitrogen", "14.007", "Nonmetal", "Gas", "[He] 2s2 2p3"],
-    ["O", "Oxygen", "15.999", "Nonmetal", "Gas", "[He]2s2 2p4"],
-    ["F", "Fluorine", "18.99840316", "Halogen", "Gas", "[He]2s2 2p5"],
-    ["Ne", "Neon", "20.180", "Noble gas", "Gas", "[He]2s2 2p6"],
-    ["Na", "Sodium", "22.9897693", "Alkali metal", "Solid", "[Ne]3s1"],
-    ["Mg", "Magnesium", "24.305", "Alkaline earth metal", "Solid", "[Ne]3s2"],
-    ["Al", "Aluminum", "26.981538", "Post-transition metal", "Solid", "[Ne]3s2 3p1"],
-    ["Si", "Silicon", "28.085", "Metalloid", "Solid", "[Ne]3s2 3p2"],
-    ["P", "Phosphorus", "30.97376200", "Nonmetal", "Solid", "[Ne]3s2 3p3"],
-    ["S", "Sulfur", "32.07", "Nonmetal", "Solid", "[Ne]3s2 3p4"],
-    ["Cl", "Chlorine", "35.45", "Halogen", "Gas", "[Ne]3s2 3p5"],
-    ["Ar", "Argon", "39.9", "Noble gas", "Gas", "[Ne]3s2 3p6"],
-    ["K", "Potassium", "39.0983", "Alkali metal", "Solid", "[Ar]4s1"],
-    ["Ca", "Calcium", "40.08", "Alkaline earth metal", "Solid", "[Ar]4s2"],
-    ["Sc", "Scandium", "44.95591", "Transition metal", "Solid", "[Ar]4s2 3d1"],
-    ["Ti", "Titanium", "47.867", "Transition metal", "Solid", "[Ar]4s2 3d2"],
-    ["V", "Vanadium", "50.9415", "Transition metal", "Solid", "[Ar]4s2 3d3"],
-    ["Cr", "Chromium", "51.996", "Transition metal", "Solid", "[Ar]3d5 4s1"],
-    ["Mn", "Manganese", "54.93804", "Transition metal", "Solid", "[Ar]4s2 3d5"],
-    ["Fe", "Iron", "55.84", "Transition metal", "Solid", "[Ar]4s2 3d6"],
-    ["Co", "Cobalt", "58.93319", "Transition metal", "Solid", "[Ar]4s2 3d7"],
-    ["Ni", "Nickel", "58.693", "Transition metal", "Solid", "[Ar]4s2 3d8"],
-    ["Cu", "Copper", "63.55", "Transition metal", "Solid", "[Ar]4s1 3d10"],
-    ["Zn", "Zinc", "65.4", "Transition metal", "Solid", "[Ar]4s2 3d10"],
-    ["Ga", "Gallium", "69.723", "Post-transition metal", "Solid", "[Ar]4s2 3d10 4p1"],
-    ["Ge", "Germanium", "72.63", "Metalloid", "Solid", "[Ar]4s2 3d10 4p2"],
-    ["As", "Arsenic", "74.92159", "Metalloid", "Solid", "[Ar]4s2 3d10 4p3"],
-    ["Se", "Selenium", "78.97", "Nonmetal", "Solid", "[Ar]4s2 3d10 4p4"],
-    ["Br", "Bromine", "79.90", "Halogen", "Liquid", "[Ar]4s2 3d10 4p5"],
-    ["Kr", "Krypton", "83.80", "Noble gas", "Gas", "[Ar]4s2 3d10 4p6"],
-    ["Rb", "Rubidium", "85.468", "Alkali metal", "Solid", "[Kr]5s1"],
-    ["Sr", "Strontium", "87.62", "Alkaline earth metal", "Solid", "[Kr]5s2"],
-    ["Y", "Yttrium", "88.90584", "Transition metal", "Solid", "[Kr]5s2 4d1"],
-    ["Zr", "Zirconium", "91.22", "Transition metal", "Solid", "[Kr]5s2 4d2"],
-    ["Nb", "Niobium", "92.90637", "Transition metal", "Solid", "[Kr]5s1 4d4"],
-    ["Mo", "Molybdenum", "95.95", "Transition metal", "Solid", "[Kr]5s1 4d5"],
-    ["Tc", "Technetium", "96.90636", "Transition metal", "Solid", "[Kr]5s2 4d5"],
-    ["Ru", "Ruthenium", "101.1", "Transition metal", "Solid", "[Kr]5s1 4d7"],
-    ["Rh", "Rhodium", "102.9055", "Transition metal", "Solid", "[Kr]5s1 4d8"],
-    ["Pd", "Palladium", "106.42", "Transition metal", "Solid", "[Kr]4d10"],
-    ["Ag", "Silver", "107.868", "Transition metal", "Solid", "[Kr]5s1 4d10"],
-    ["Cd", "Cadmium", "112.41", "Transition metal", "Solid", "[Kr]5s2 4d10"],
-    ["In", "Indium", "114.818", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p1"],
-    ["Sn", "Tin", "118.71", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p2"],
-    ["Sb", "Antimony", "121.760", "Metalloid", "Solid", "[Kr]5s2 4d10 5p3"],
-    ["Te", "Tellurium", "127.6", "Metalloid", "Solid", "[Kr]5s2 4d10 5p4"],
-    ["I", "Iodine", "126.9045", "Halogen", "Solid", "[Kr]5s2 4d10 5p5"],
-    ["Xe", "Xenon", "131.29", "Noble gas", "Gas", "[Kr]5s2 4d10 5p6"],
-    ["Cs", "Cesium", "132.9054520", "Alkali metal", "Solid", "[Xe]6s1"],
-    ["Ba", "Barium", "137.33", "Alkaline earth metal", "Solid", "[Xe]6s2"],
-    ["La", "Lanthanum", "138.9055", "Lanthanide", "Solid", "[Xe]6s2 5d1"],
-    ["Ce", "Cerium", "140.116", "Lanthanide", "Solid", "[Xe]6s2 4f1 5d1"],
-    ["Pr", "Praseodymium", "140.90766", "Lanthanide", "Solid", "[Xe]6s2 4f3"],
-    ["Nd", "Neodymium", "144.24", "Lanthanide", "Solid", "[Xe]6s2 4f4"],
-    ["Pm", "Promethium", "144.91276", "Lanthanide", "Solid", "[Xe]6s2 4f5"],
-    ["Sm", "Samarium", "150.4", "Lanthanide", "Solid", "[Xe]6s2 4f6"],
-    ["Eu", "Europium", "151.964", "Lanthanide", "Solid", "[Xe]6s2 4f7"],
-    ["Gd", "Gadolinium", "157.25", "Lanthanide", "Solid", "[Xe]6s2 4f7 5d1"],
-    ["Tb", "Terbium", "158.92535", "Lanthanide", "Solid", "[Xe]6s2 4f9"],
-    ["Dy", "Dysprosium", "162.500", "Lanthanide", "Solid", "[Xe]6s2 4f10"],
-    ["Ho", "Holmium", "164.93033", "Lanthanide", "Solid", "[Xe]6s2 4f11"],
-    ["Er", "Erbium", "167.26", "Lanthanide", "Solid", "[Xe]6s2 4f12"],
-    ["Tm", "Thulium", "168.93422", "Lanthanide", "Solid", "[Xe]6s2 4f13"],
-    ["Yb", "Ytterbium", "173.05", "Lanthanide", "Solid", "[Xe]6s2 4f14"],
-    ["Lu", "Lutetium", "174.9667", "Lanthanide", "Solid", "[Xe]6s2 4f14 5d1"],
-    ["Hf", "Hafnium", "178.49", "Transition metal", "Solid", "[Xe]6s2 4f14 5d2"],
-    ["Ta", "Tantalum", "180.9479", "Transition metal", "Solid", "[Xe]6s2 4f14 5d3"],
-    ["W", "Tungsten", "183.84", "Transition metal", "Solid", "[Xe]6s2 4f14 5d4"],
-    ["Re", "Rhenium", "186.207", "Transition metal", "Solid", "[Xe]6s2 4f14 5d5"],
-    ["Os", "Osmium", "190.2", "Transition metal", "Solid", "[Xe]6s2 4f14 5d6"],
-    ["Ir", "Iridium", "192.22", "Transition metal", "Solid", "[Xe]6s2 4f14 5d7"],
-    ["Pt", "Platinum", "195.08", "Transition metal", "Solid", "[Xe]6s1 4f14 5d9"],
-    ["Au", "Gold", "196.96657", "Transition metal", "Solid", "[Xe]6s1 4f14 5d10"],
-    ["Hg", "Mercury", "200.59", "Transition metal", "Liquid", "[Xe]6s2 4f14 5d10"],
-    ["Tl", "Thallium", "204.383", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p1"],
-    ["Pb", "Lead", "207", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p2"],
-    ["Bi", "Bismuth", "208.98040", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p3"],
-    ["Po", "Polonium", "208.98243", "Metalloid", "Solid", "[Xe]6s2 4f14 5d10 6p4"],
-    ["At", "Astatine", "209.98715", "Halogen", "Solid", "[Xe]6s2 4f14 5d10 6p5"],
-    ["Rn", "Radon", "222.01758", "Noble gas", "Gas", "[Xe]6s2 4f14 5d10 6p6"],
-    ["Fr", "Francium", "223.01973", "Alkali metal", "Solid", "[Rn]7s1"],
-    ["Ra", "Radium", "226.02541", "Alkaline earth metal", "Solid", "[Rn]7s2"],
-    ["Ac", "Actinium", "227.02775", "Actinide", "Solid", "[Rn]7s2 6d1"],
-    ["Th", "Thorium", "232.038", "Actinide", "Solid", "[Rn]7s2 6d2"],
-    ["Pa", "Protactinium", "231.03588", "Actinide", "Solid", "[Rn]7s2 5f2 6d1"],
-    ["U", "Uranium", "238.0289", "Actinide", "Solid", "[Rn]7s2 5f3 6d1"],
-    ["Np", "Neptunium", "237.048172", "Actinide", "Solid", "[Rn]7s2 5f4 6d1"],
-    ["Pu", "Plutonium", "244.06420", "Actinide", "Solid", "[Rn]7s2 5f6"],
-    ["Am", "Americium", "243.061380", "Actinide", "Solid", "[Rn]7s2 5f7"],
-    ["Cm", "Curium", "247.07035", "Actinide", "Solid", "[Rn]7s2 5f7 6d1"],
-    ["Bk", "Berkelium", "247.07031", "Actinide", "Solid", "[Rn]7s2 5f9"],
-    ["Cf", "Californium", "251.07959", "Actinide", "Solid", "[Rn]7s2 5f10"],
-    ["Es", "Einsteinium", "252.0830", "Actinide", "Solid", "[Rn]7s2 5f11"],
-    ["Fm", "Fermium", "257.09511", "Actinide", "Solid", "[Rn] 5f12 7s2"],
-    ["Md", "Mendelevium", "258.09843", "Actinide", "Solid", "[Rn]7s2 5f13"],
-    ["No", "Nobelium", "259.10100", "Actinide", "Solid", "[Rn]7s2 5f14"],
-    ["Lr", "Lawrencium", "266.120", "Actinide", "Solid", "[Rn]7s2 5f14 6d1"],
-    ["Rf", "Rutherfordium", "267.122", "Transition metal", "Solid", "[Rn]7s2 5f14 6d2"],
-    ["Db", "Dubnium", "268.126", "Transition metal", "Solid", "[Rn]7s2 5f14 6d3"],
-    ["Sg", "Seaborgium", "269.128", "Transition metal", "Solid", "[Rn]7s2 5f14 6d4"],
-    ["Bh", "Bohrium", "270.133", "Transition metal", "Solid", "[Rn]7s2 5f14 6d5"],
-    ["Hs", "Hassium", "269.1336", "Transition metal", "Solid", "[Rn]7s2 5f14 6d6"],
-    ["Mt", "Meitnerium", "277.154", "Transition metal", "Solid", "[Rn]7s2 5f14 6d7 (calculated)"],
-    ["Ds", "Darmstadtium", "282.166", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d8 (predicted)"],
-    ["Rg", "Roentgenium", "282.169", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d9 (predicted)"],
-    ["Cn", "Copernicium", "286.179", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d10 (predicted)"],
-    ["Nh", "Nihonium", "286.182", "Post-transition metal", "Expected to be a Solid", "[Rn]5f14 6d10 7s2 7p1 (predicted)"],
-    ["Fl", "Flerovium", "290.192", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p2 5f14 6d10 (predicted)"],
-    ["Mc", "Moscovium", "290.196", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p3 5f14 6d10 (predicted)"],
-    ["Lv", "Livermorium", "293.205", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p4 5f14 6d10 (predicted)"],
-    ["Ts", "Tennessine", "294.211", "Halogen", "Expected to be a Solid", "[Rn]7s2 7p5 5f14 6d10 (predicted)"],
-    ["Og", "Oganesson", "295.216", "Noble gas", "Expected to be a Gas", "[Rn]7s2 7p6 5f14 6d10 (predicted)"],
-  ];
-  const periodStarts = [1, 3, 11, 19, 37, 55, 87];
-  const wikipediaTitles = { Aluminum: 'Aluminium', Cesium: 'Caesium', Mercury: 'Mercury_(element)' };
+        const source = document.createElement('canvas');
+        const gl = source.getContext('webgl2', { alpha: false, antialias: false });
+        // PubChem element data in atomic-number order.
+        const elementData = [
+            ["H", "Hydrogen", "1.0080", "Nonmetal", "Gas", "1s1"],
+            ["He", "Helium", "4.00260", "Noble gas", "Gas", "1s2"],
+            ["Li", "Lithium", "7.0", "Alkali metal", "Solid", "[He]2s1"],
+            ["Be", "Beryllium", "9.012183", "Alkaline earth metal", "Solid", "[He]2s2"],
+            ["B", "Boron", "10.81", "Metalloid", "Solid", "[He]2s2 2p1"],
+            ["C", "Carbon", "12.011", "Nonmetal", "Solid", "[He]2s2 2p2"],
+            ["N", "Nitrogen", "14.007", "Nonmetal", "Gas", "[He] 2s2 2p3"],
+            ["O", "Oxygen", "15.999", "Nonmetal", "Gas", "[He]2s2 2p4"],
+            ["F", "Fluorine", "18.99840316", "Halogen", "Gas", "[He]2s2 2p5"],
+            ["Ne", "Neon", "20.180", "Noble gas", "Gas", "[He]2s2 2p6"],
+            ["Na", "Sodium", "22.9897693", "Alkali metal", "Solid", "[Ne]3s1"],
+            ["Mg", "Magnesium", "24.305", "Alkaline earth metal", "Solid", "[Ne]3s2"],
+            ["Al", "Aluminum", "26.981538", "Post-transition metal", "Solid", "[Ne]3s2 3p1"],
+            ["Si", "Silicon", "28.085", "Metalloid", "Solid", "[Ne]3s2 3p2"],
+            ["P", "Phosphorus", "30.97376200", "Nonmetal", "Solid", "[Ne]3s2 3p3"],
+            ["S", "Sulfur", "32.07", "Nonmetal", "Solid", "[Ne]3s2 3p4"],
+            ["Cl", "Chlorine", "35.45", "Halogen", "Gas", "[Ne]3s2 3p5"],
+            ["Ar", "Argon", "39.9", "Noble gas", "Gas", "[Ne]3s2 3p6"],
+            ["K", "Potassium", "39.0983", "Alkali metal", "Solid", "[Ar]4s1"],
+            ["Ca", "Calcium", "40.08", "Alkaline earth metal", "Solid", "[Ar]4s2"],
+            ["Sc", "Scandium", "44.95591", "Transition metal", "Solid", "[Ar]4s2 3d1"],
+            ["Ti", "Titanium", "47.867", "Transition metal", "Solid", "[Ar]4s2 3d2"],
+            ["V", "Vanadium", "50.9415", "Transition metal", "Solid", "[Ar]4s2 3d3"],
+            ["Cr", "Chromium", "51.996", "Transition metal", "Solid", "[Ar]3d5 4s1"],
+            ["Mn", "Manganese", "54.93804", "Transition metal", "Solid", "[Ar]4s2 3d5"],
+            ["Fe", "Iron", "55.84", "Transition metal", "Solid", "[Ar]4s2 3d6"],
+            ["Co", "Cobalt", "58.93319", "Transition metal", "Solid", "[Ar]4s2 3d7"],
+            ["Ni", "Nickel", "58.693", "Transition metal", "Solid", "[Ar]4s2 3d8"],
+            ["Cu", "Copper", "63.55", "Transition metal", "Solid", "[Ar]4s1 3d10"],
+            ["Zn", "Zinc", "65.4", "Transition metal", "Solid", "[Ar]4s2 3d10"],
+            ["Ga", "Gallium", "69.723", "Post-transition metal", "Solid", "[Ar]4s2 3d10 4p1"],
+            ["Ge", "Germanium", "72.63", "Metalloid", "Solid", "[Ar]4s2 3d10 4p2"],
+            ["As", "Arsenic", "74.92159", "Metalloid", "Solid", "[Ar]4s2 3d10 4p3"],
+            ["Se", "Selenium", "78.97", "Nonmetal", "Solid", "[Ar]4s2 3d10 4p4"],
+            ["Br", "Bromine", "79.90", "Halogen", "Liquid", "[Ar]4s2 3d10 4p5"],
+            ["Kr", "Krypton", "83.80", "Noble gas", "Gas", "[Ar]4s2 3d10 4p6"],
+            ["Rb", "Rubidium", "85.468", "Alkali metal", "Solid", "[Kr]5s1"],
+            ["Sr", "Strontium", "87.62", "Alkaline earth metal", "Solid", "[Kr]5s2"],
+            ["Y", "Yttrium", "88.90584", "Transition metal", "Solid", "[Kr]5s2 4d1"],
+            ["Zr", "Zirconium", "91.22", "Transition metal", "Solid", "[Kr]5s2 4d2"],
+            ["Nb", "Niobium", "92.90637", "Transition metal", "Solid", "[Kr]5s1 4d4"],
+            ["Mo", "Molybdenum", "95.95", "Transition metal", "Solid", "[Kr]5s1 4d5"],
+            ["Tc", "Technetium", "96.90636", "Transition metal", "Solid", "[Kr]5s2 4d5"],
+            ["Ru", "Ruthenium", "101.1", "Transition metal", "Solid", "[Kr]5s1 4d7"],
+            ["Rh", "Rhodium", "102.9055", "Transition metal", "Solid", "[Kr]5s1 4d8"],
+            ["Pd", "Palladium", "106.42", "Transition metal", "Solid", "[Kr]4d10"],
+            ["Ag", "Silver", "107.868", "Transition metal", "Solid", "[Kr]5s1 4d10"],
+            ["Cd", "Cadmium", "112.41", "Transition metal", "Solid", "[Kr]5s2 4d10"],
+            ["In", "Indium", "114.818", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p1"],
+            ["Sn", "Tin", "118.71", "Post-transition metal", "Solid", "[Kr]5s2 4d10 5p2"],
+            ["Sb", "Antimony", "121.760", "Metalloid", "Solid", "[Kr]5s2 4d10 5p3"],
+            ["Te", "Tellurium", "127.6", "Metalloid", "Solid", "[Kr]5s2 4d10 5p4"],
+            ["I", "Iodine", "126.9045", "Halogen", "Solid", "[Kr]5s2 4d10 5p5"],
+            ["Xe", "Xenon", "131.29", "Noble gas", "Gas", "[Kr]5s2 4d10 5p6"],
+            ["Cs", "Cesium", "132.9054520", "Alkali metal", "Solid", "[Xe]6s1"],
+            ["Ba", "Barium", "137.33", "Alkaline earth metal", "Solid", "[Xe]6s2"],
+            ["La", "Lanthanum", "138.9055", "Lanthanide", "Solid", "[Xe]6s2 5d1"],
+            ["Ce", "Cerium", "140.116", "Lanthanide", "Solid", "[Xe]6s2 4f1 5d1"],
+            ["Pr", "Praseodymium", "140.90766", "Lanthanide", "Solid", "[Xe]6s2 4f3"],
+            ["Nd", "Neodymium", "144.24", "Lanthanide", "Solid", "[Xe]6s2 4f4"],
+            ["Pm", "Promethium", "144.91276", "Lanthanide", "Solid", "[Xe]6s2 4f5"],
+            ["Sm", "Samarium", "150.4", "Lanthanide", "Solid", "[Xe]6s2 4f6"],
+            ["Eu", "Europium", "151.964", "Lanthanide", "Solid", "[Xe]6s2 4f7"],
+            ["Gd", "Gadolinium", "157.25", "Lanthanide", "Solid", "[Xe]6s2 4f7 5d1"],
+            ["Tb", "Terbium", "158.92535", "Lanthanide", "Solid", "[Xe]6s2 4f9"],
+            ["Dy", "Dysprosium", "162.500", "Lanthanide", "Solid", "[Xe]6s2 4f10"],
+            ["Ho", "Holmium", "164.93033", "Lanthanide", "Solid", "[Xe]6s2 4f11"],
+            ["Er", "Erbium", "167.26", "Lanthanide", "Solid", "[Xe]6s2 4f12"],
+            ["Tm", "Thulium", "168.93422", "Lanthanide", "Solid", "[Xe]6s2 4f13"],
+            ["Yb", "Ytterbium", "173.05", "Lanthanide", "Solid", "[Xe]6s2 4f14"],
+            ["Lu", "Lutetium", "174.9667", "Lanthanide", "Solid", "[Xe]6s2 4f14 5d1"],
+            ["Hf", "Hafnium", "178.49", "Transition metal", "Solid", "[Xe]6s2 4f14 5d2"],
+            ["Ta", "Tantalum", "180.9479", "Transition metal", "Solid", "[Xe]6s2 4f14 5d3"],
+            ["W", "Tungsten", "183.84", "Transition metal", "Solid", "[Xe]6s2 4f14 5d4"],
+            ["Re", "Rhenium", "186.207", "Transition metal", "Solid", "[Xe]6s2 4f14 5d5"],
+            ["Os", "Osmium", "190.2", "Transition metal", "Solid", "[Xe]6s2 4f14 5d6"],
+            ["Ir", "Iridium", "192.22", "Transition metal", "Solid", "[Xe]6s2 4f14 5d7"],
+            ["Pt", "Platinum", "195.08", "Transition metal", "Solid", "[Xe]6s1 4f14 5d9"],
+            ["Au", "Gold", "196.96657", "Transition metal", "Solid", "[Xe]6s1 4f14 5d10"],
+            ["Hg", "Mercury", "200.59", "Transition metal", "Liquid", "[Xe]6s2 4f14 5d10"],
+            ["Tl", "Thallium", "204.383", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p1"],
+            ["Pb", "Lead", "207", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p2"],
+            ["Bi", "Bismuth", "208.98040", "Post-transition metal", "Solid", "[Xe]6s2 4f14 5d10 6p3"],
+            ["Po", "Polonium", "208.98243", "Metalloid", "Solid", "[Xe]6s2 4f14 5d10 6p4"],
+            ["At", "Astatine", "209.98715", "Halogen", "Solid", "[Xe]6s2 4f14 5d10 6p5"],
+            ["Rn", "Radon", "222.01758", "Noble gas", "Gas", "[Xe]6s2 4f14 5d10 6p6"],
+            ["Fr", "Francium", "223.01973", "Alkali metal", "Solid", "[Rn]7s1"],
+            ["Ra", "Radium", "226.02541", "Alkaline earth metal", "Solid", "[Rn]7s2"],
+            ["Ac", "Actinium", "227.02775", "Actinide", "Solid", "[Rn]7s2 6d1"],
+            ["Th", "Thorium", "232.038", "Actinide", "Solid", "[Rn]7s2 6d2"],
+            ["Pa", "Protactinium", "231.03588", "Actinide", "Solid", "[Rn]7s2 5f2 6d1"],
+            ["U", "Uranium", "238.0289", "Actinide", "Solid", "[Rn]7s2 5f3 6d1"],
+            ["Np", "Neptunium", "237.048172", "Actinide", "Solid", "[Rn]7s2 5f4 6d1"],
+            ["Pu", "Plutonium", "244.06420", "Actinide", "Solid", "[Rn]7s2 5f6"],
+            ["Am", "Americium", "243.061380", "Actinide", "Solid", "[Rn]7s2 5f7"],
+            ["Cm", "Curium", "247.07035", "Actinide", "Solid", "[Rn]7s2 5f7 6d1"],
+            ["Bk", "Berkelium", "247.07031", "Actinide", "Solid", "[Rn]7s2 5f9"],
+            ["Cf", "Californium", "251.07959", "Actinide", "Solid", "[Rn]7s2 5f10"],
+            ["Es", "Einsteinium", "252.0830", "Actinide", "Solid", "[Rn]7s2 5f11"],
+            ["Fm", "Fermium", "257.09511", "Actinide", "Solid", "[Rn] 5f12 7s2"],
+            ["Md", "Mendelevium", "258.09843", "Actinide", "Solid", "[Rn]7s2 5f13"],
+            ["No", "Nobelium", "259.10100", "Actinide", "Solid", "[Rn]7s2 5f14"],
+            ["Lr", "Lawrencium", "266.120", "Actinide", "Solid", "[Rn]7s2 5f14 6d1"],
+            ["Rf", "Rutherfordium", "267.122", "Transition metal", "Solid", "[Rn]7s2 5f14 6d2"],
+            ["Db", "Dubnium", "268.126", "Transition metal", "Solid", "[Rn]7s2 5f14 6d3"],
+            ["Sg", "Seaborgium", "269.128", "Transition metal", "Solid", "[Rn]7s2 5f14 6d4"],
+            ["Bh", "Bohrium", "270.133", "Transition metal", "Solid", "[Rn]7s2 5f14 6d5"],
+            ["Hs", "Hassium", "269.1336", "Transition metal", "Solid", "[Rn]7s2 5f14 6d6"],
+            ["Mt", "Meitnerium", "277.154", "Transition metal", "Solid", "[Rn]7s2 5f14 6d7 (calculated)"],
+            ["Ds", "Darmstadtium", "282.166", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d8 (predicted)"],
+            ["Rg", "Roentgenium", "282.169", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d9 (predicted)"],
+            ["Cn", "Copernicium", "286.179", "Transition metal", "Expected to be a Solid", "[Rn]7s2 5f14 6d10 (predicted)"],
+            ["Nh", "Nihonium", "286.182", "Post-transition metal", "Expected to be a Solid", "[Rn]5f14 6d10 7s2 7p1 (predicted)"],
+            ["Fl", "Flerovium", "290.192", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p2 5f14 6d10 (predicted)"],
+            ["Mc", "Moscovium", "290.196", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p3 5f14 6d10 (predicted)"],
+            ["Lv", "Livermorium", "293.205", "Post-transition metal", "Expected to be a Solid", "[Rn]7s2 7p4 5f14 6d10 (predicted)"],
+            ["Ts", "Tennessine", "294.211", "Halogen", "Expected to be a Solid", "[Rn]7s2 7p5 5f14 6d10 (predicted)"],
+            ["Og", "Oganesson", "295.216", "Noble gas", "Expected to be a Gas", "[Rn]7s2 7p6 5f14 6d10 (predicted)"],
+        ];
+        const periodStarts = [1, 3, 11, 19, 37, 55, 87];
+        const wikipediaTitles = { Aluminum: 'Aluminium', Cesium: 'Caesium', Mercury: 'Mercury_(element)' };
 
-  function locate(number) {
-    if (number === 2) return [1, 18];
-    if (number >= 58 && number <= 71) return [9, number - 58 + 4];
-    if (number >= 90 && number <= 103) return [10, number - 90 + 4];
+        function locate(number) {
+            if (number === 2) return [1, 18];
+            if (number >= 58 && number <= 71) return [9, number - 58 + 4];
+            if (number >= 90 && number <= 103) return [10, number - 90 + 4];
 
-    const row = periodStarts.filter(start => start <= number).length;
-    const offset = number - periodStarts[row - 1];
-    if (row <= 3 && offset >= 2) return [row, offset + 11];
-    if (row >= 6 && offset >= 17) return [row, offset - 13];
-    return [row, offset + 1];
-  }
+            const row = periodStarts.filter(start => start <= number).length;
+            const offset = number - periodStarts[row - 1];
+            if (row <= 3 && offset >= 2) return [row, offset + 11];
+            if (row >= 6 && offset >= 17) return [row, offset - 13];
+            return [row, offset + 1];
+        }
 
-  const tiles = elementData.map(([symbol, name, weight, family, state, configuration], index) => {
-    const number = index + 1;
-    const [row, column] = locate(number);
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.setAttribute('aria-haspopup', 'dialog');
-    tile.setAttribute('aria-label', name + ', atomic number ' + number);
-    tile.className = 'pt-tile';
-    tile.style.gridArea = row + ' / ' + column;
-    tile.title = number + ' ' + name;
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.className = 'pt-label';
-    label.setAttribute('aria-hidden', 'true');
-    const atomicNumber = document.createElement('small');
-    atomicNumber.textContent = number;
-    label.append(symbol, atomicNumber);
-    tile.append(canvas, label);
-    grid.append(tile);
-    const preview = { number, canvas, time: 0, painted: false };
-    const element = { number, weight, family, state, configuration };
-    tile.addEventListener('click', () => {
-      detailTitle.textContent = name + ' (' + symbol + ')';
-      wikipediaLink.href = 'https://en.wikipedia.org/wiki/' + (wikipediaTitles[name] ?? name);
-      wikipediaLink.textContent = name + ' on Wikipedia';
-      detailCanvas.setAttribute('aria-label', name + ' orbital');
-      detailCanvas.getContext('2d').clearRect(0, 0, detailCanvas.width, detailCanvas.height);
-      for (const field of detailFields) {
-        field.textContent = element[field.dataset.field] || 'Unavailable';
-      }
-      hovered = undefined;
-      detail = { number, canvas: detailCanvas, time: preview.time, yaw: 0, tilt: 0, playing: true, painted: false };
-      updatePlaybackButton();
-      setZoom(defaultZoomIndex);
-      dialog.showModal();
-      requestPaint?.();
-    });
-    tile.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || dialog.open) return;
-      hovered = preview;
-      requestPaint?.();
-    });
-    tile.addEventListener('pointerleave', () => {
-      if (hovered === preview) hovered = undefined;
-    });
-    return preview;
-  });
+        const tiles = elementData.map(([symbol, name, weight, family, state, configuration], index) => {
+            const number = index + 1;
+            const [row, column] = locate(number);
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.setAttribute('aria-haspopup', 'dialog');
+            tile.setAttribute('aria-label', name + ', atomic number ' + number);
+            tile.className = 'pt-tile';
+            tile.style.gridArea = row + ' / ' + column;
+            tile.title = number + ' ' + name;
+            const canvas = document.createElement('canvas');
+            canvas.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.className = 'pt-label';
+            label.setAttribute('aria-hidden', 'true');
+            const atomicNumber = document.createElement('small');
+            atomicNumber.textContent = number;
+            label.append(symbol, atomicNumber);
+            tile.append(canvas, label);
+            grid.append(tile);
+            const preview = { number, canvas, time: 0, painted: false };
+            const element = { number, weight, family, state, configuration };
+            tile.addEventListener('click', () => {
+                detailTitle.textContent = name + ' (' + symbol + ')';
+                wikipediaLink.href = 'https://en.wikipedia.org/wiki/' + (wikipediaTitles[name] ?? name);
+                wikipediaLink.textContent = name + ' on Wikipedia';
+                detailCanvas.setAttribute('aria-label', name + ' orbital');
+                detailCanvas.getContext('2d').clearRect(0, 0, detailCanvas.width, detailCanvas.height);
+                for (const field of detailFields) {
+                    field.textContent = element[field.dataset.field] || 'Unavailable';
+                }
+                hovered = undefined;
+                detail = { number, canvas: detailCanvas, time: preview.time, yaw: 0, tilt: 0, playing: true, painted: false };
+                updatePlaybackButton();
+                setZoom(defaultZoomIndex);
+                dialog.showModal();
+                requestPaint?.();
+            });
+            tile.addEventListener('pointerenter', event => {
+                if (event.pointerType !== 'mouse' || dialog.open) return;
+                hovered = preview;
+                requestPaint?.();
+            });
+            tile.addEventListener('pointerleave', () => {
+                if (hovered === preview) hovered = undefined;
+            });
+            return preview;
+        });
 
-  function isBackdrop(event) {
-    if (event.target !== dialog) return false;
-    const bounds = dialog.getBoundingClientRect();
-    return event.clientX < bounds.left || event.clientX >= bounds.right
-      || event.clientY < bounds.top || event.clientY >= bounds.bottom;
-  }
+        function isBackdrop(event) {
+            if (event.target !== dialog) return false;
+            const bounds = dialog.getBoundingClientRect();
+            return event.clientX < bounds.left || event.clientX >= bounds.right
+                || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+        }
 
-  let startedOnBackdrop = false;
-  dialog.addEventListener('pointerdown', event => {
-    startedOnBackdrop = isBackdrop(event);
-  });
-  dialog.addEventListener('click', event => {
-    if (startedOnBackdrop && isBackdrop(event)) dialog.close();
-    startedOnBackdrop = false;
-  });
+        let startedOnBackdrop = false;
+        dialog.addEventListener('pointerdown', event => {
+            startedOnBackdrop = isBackdrop(event);
+        });
+        dialog.addEventListener('click', event => {
+            if (startedOnBackdrop && isBackdrop(event)) dialog.close();
+            startedOnBackdrop = false;
+        });
 
-  dialog.addEventListener('close', () => {
-    detail = undefined;
-    requestPaint?.();
-  });
+        dialog.addEventListener('close', () => {
+            detail = undefined;
+            requestPaint?.();
+        });
 
-  if (!gl) {
-    error.hidden = false;
-    return;
-  }
+        if (!gl) {
+            error.hidden = false;
+            return;
+        }
 
-  function compile(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader));
-    }
-    return shader;
-  }
+        function compile(type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                throw new Error(gl.getShaderInfoLog(shader));
+            }
+            return shader;
+        }
 
-  function createProgram() {
-    const vertex = compile(gl.VERTEX_SHADER, `#version 300 es
+        function createProgram() {
+            const vertex = compile(gl.VERTEX_SHADER, `#version 300 es
       void main() {
         vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
         gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
       }`);
-    const common = document.getElementById('pt-glsl-common').textContent;
-    const image = document.getElementById('pt-glsl-image').textContent;
-    const fragment = compile(gl.FRAGMENT_SHADER, `#version 300 es
+            const common = document.getElementById('pt-glsl-common').textContent;
+            const image = document.getElementById('pt-glsl-image').textContent;
+            const fragment = compile(gl.FRAGMENT_SHADER, `#version 300 es
       precision highp float;
       precision highp int;
       uniform vec3 iResolution;
@@ -1958,150 +2060,150 @@ void mainImage(
         mainImage(outputColor, gl_FragCoord.xy);
         outputColor.a = 1.0;
       }`);
-    const program = gl.createProgram();
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program));
-    }
-    gl.deleteShader(vertex);
-    gl.deleteShader(fragment);
-    return program;
-  }
+            const program = gl.createProgram();
+            gl.attachShader(program, vertex);
+            gl.attachShader(program, fragment);
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                throw new Error(gl.getProgramInfoLog(program));
+            }
+            gl.deleteShader(vertex);
+            gl.deleteShader(fragment);
+            return program;
+        }
 
-  let program;
-  try {
-    program = createProgram();
-  } catch (failure) {
-    console.error(failure);
-    error.hidden = false;
-    return;
-  }
+        let program;
+        try {
+            program = createProgram();
+        } catch (failure) {
+            console.error(failure);
+            error.hidden = false;
+            return;
+        }
 
-  const tileSize = 84;
-  const initialTilesPerFrame = 4;
-  const spinFrameInterval = 1000 / 30;
-  gl.useProgram(program);
-  gl.bindVertexArray(gl.createVertexArray());
-  const resolutionUniform = gl.getUniformLocation(program, 'iResolution');
-  const timeUniform = gl.getUniformLocation(program, 'iTime');
-  const atomUniform = gl.getUniformLocation(program, 'uAtomicNumber');
-  const zoomUniform = gl.getUniformLocation(program, 'uZoom');
-  const rotationUniform = gl.getUniformLocation(program, 'uViewRotation');
+        const tileSize = 84;
+        const initialTilesPerFrame = 4;
+        const spinFrameInterval = 1000 / 30;
+        gl.useProgram(program);
+        gl.bindVertexArray(gl.createVertexArray());
+        const resolutionUniform = gl.getUniformLocation(program, 'iResolution');
+        const timeUniform = gl.getUniformLocation(program, 'iTime');
+        const atomUniform = gl.getUniformLocation(program, 'uAtomicNumber');
+        const zoomUniform = gl.getUniformLocation(program, 'uZoom');
+        const rotationUniform = gl.getUniformLocation(program, 'uViewRotation');
 
-  function paint(view, size, zoom = 1) {
-    if (source.width !== size || source.height !== size) {
-      source.width = source.height = size;
-      gl.viewport(0, 0, size, size);
-      gl.uniform3f(resolutionUniform, size, size, 1);
-    }
-    if (!view.context) {
-      view.canvas.width = view.canvas.height = size;
-      view.context = view.canvas.getContext('2d');
-    }
-    gl.uniform1i(atomUniform, view.number);
-    gl.uniform1f(timeUniform, view.time);
-    gl.uniform1f(zoomUniform, zoom);
-    gl.uniform2f(rotationUniform, view.yaw ?? 0, view.tilt ?? 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    view.context.drawImage(source, 0, 0);
-    view.painted = true;
-  }
+        function paint(view, size, zoom = 1) {
+            if (source.width !== size || source.height !== size) {
+                source.width = source.height = size;
+                gl.viewport(0, 0, size, size);
+                gl.uniform3f(resolutionUniform, size, size, 1);
+            }
+            if (!view.context) {
+                view.canvas.width = view.canvas.height = size;
+                view.context = view.canvas.getContext('2d');
+            }
+            gl.uniform1i(atomUniform, view.number);
+            gl.uniform1f(timeUniform, view.time);
+            gl.uniform1f(zoomUniform, zoom);
+            gl.uniform2f(rotationUniform, view.yaw ?? 0, view.tilt ?? 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            view.context.drawImage(source, 0, 0);
+            view.painted = true;
+        }
 
-  let pending = 0;
-  let frame = 0;
-  let previousView;
-  let previousSpin;
-  let drag;
+        let pending = 0;
+        let frame = 0;
+        let previousView;
+        let previousSpin;
+        let drag;
 
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(render);
-  }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(render);
+        }
 
-  function render(now) {
-    frame = 0;
-    if (gl.isContextLost()) return;
+        function render(now) {
+            frame = 0;
+            if (gl.isContextLost()) return;
 
-    const active = dialog.open ? detail : hovered;
-    const size = dialog.open ? detailCanvas.width : tileSize;
-    const zoom = dialog.open ? zoomLevels[zoomIndex] : 1;
-    const spinning = active && (!dialog.open || (detail.playing && !drag));
-    if (active !== previousView) {
-      previousView = active;
-      previousSpin = now;
-    }
-    const spinDue = spinning && now - previousSpin >= spinFrameInterval;
-    if (spinDue) {
-      active.time += (now - previousSpin) / 1000;
-      previousSpin = now;
-    }
-    if (active && (spinDue || !active.painted || active.dirty)) {
-      paint(active, size, zoom);
-      active.dirty = false;
-    }
+            const active = dialog.open ? detail : hovered;
+            const size = dialog.open ? detailCanvas.width : tileSize;
+            const zoom = dialog.open ? zoomLevels[zoomIndex] : 1;
+            const spinning = active && (!dialog.open || (detail.playing && !drag));
+            if (active !== previousView) {
+                previousView = active;
+                previousSpin = now;
+            }
+            const spinDue = spinning && now - previousSpin >= spinFrameInterval;
+            if (spinDue) {
+                active.time += (now - previousSpin) / 1000;
+                previousSpin = now;
+            }
+            if (active && (spinDue || !active.painted || active.dirty)) {
+                paint(active, size, zoom);
+                active.dirty = false;
+            }
 
-    if (!dialog.open) {
-      let initialized = 0;
-      while (pending < tiles.length && initialized < initialTilesPerFrame) {
-        const tile = tiles[pending++];
-        if (tile.painted) continue;
-        paint(tile, tileSize);
-        initialized++;
-      }
-    }
-    if (spinning || (!dialog.open && pending < tiles.length)) schedule();
-  }
+            if (!dialog.open) {
+                let initialized = 0;
+                while (pending < tiles.length && initialized < initialTilesPerFrame) {
+                    const tile = tiles[pending++];
+                    if (tile.painted) continue;
+                    paint(tile, tileSize);
+                    initialized++;
+                }
+            }
+            if (spinning || (!dialog.open && pending < tiles.length)) schedule();
+        }
 
-  detailCanvas.addEventListener('pointerdown', event => {
-    if (!detail || drag || event.button !== 0) return;
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      yaw: detail.yaw,
-      tilt: detail.tilt,
-      scale: Math.PI / detailCanvas.clientWidth,
-    };
-    detailCanvas.setPointerCapture(event.pointerId);
-    detailCanvas.toggleAttribute('data-dragging', true);
-  });
-  detailCanvas.addEventListener('pointermove', event => {
-    if (!detail || event.pointerId !== drag?.id) return;
-    detail.yaw = drag.yaw - (event.clientX - drag.x) * drag.scale;
-    const tilt = drag.tilt - (event.clientY - drag.y) * drag.scale;
-    detail.tilt = Math.max(-1.25, Math.min(1.55, tilt));
-    requestDetailPaint();
-  });
-  function stopDragging() {
-    drag = undefined;
-    detailCanvas.removeAttribute('data-dragging');
-    previousSpin = performance.now();
-    if (detail?.playing) schedule();
-  }
-  detailCanvas.addEventListener('lostpointercapture', stopDragging);
-  dialog.addEventListener('close', stopDragging);
+        detailCanvas.addEventListener('pointerdown', event => {
+            if (!detail || drag || event.button !== 0) return;
+            drag = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                yaw: detail.yaw,
+                tilt: detail.tilt,
+                scale: Math.PI / detailCanvas.clientWidth,
+            };
+            detailCanvas.setPointerCapture(event.pointerId);
+            detailCanvas.toggleAttribute('data-dragging', true);
+        });
+        detailCanvas.addEventListener('pointermove', event => {
+            if (!detail || event.pointerId !== drag?.id) return;
+            detail.yaw = drag.yaw - (event.clientX - drag.x) * drag.scale;
+            const tilt = drag.tilt - (event.clientY - drag.y) * drag.scale;
+            detail.tilt = Math.max(-1.25, Math.min(1.55, tilt));
+            requestDetailPaint();
+        });
+        function stopDragging() {
+            drag = undefined;
+            detailCanvas.removeAttribute('data-dragging');
+            previousSpin = performance.now();
+            if (detail?.playing) schedule();
+        }
+        detailCanvas.addEventListener('lostpointercapture', stopDragging);
+        dialog.addEventListener('close', stopDragging);
 
-  playback.addEventListener('click', () => {
-    if (!detail) return;
-    detail.playing = !detail.playing;
-    updatePlaybackButton();
-    previousSpin = performance.now();
-    if (detail.playing) schedule();
-  });
-  zoomControls.hidden = false;
-  zoomOut.addEventListener('click', () => setZoom(zoomIndex - 1));
-  zoomIn.addEventListener('click', () => setZoom(zoomIndex + 1));
-  detailCanvas.addEventListener('wheel', event => {
-    if (!event.deltaY) return;
-    event.preventDefault();
-    setZoom(zoomIndex - Math.sign(event.deltaY));
-  }, { passive: false });
-  source.addEventListener('webglcontextlost', () => {
-    error.hidden = false;
-    zoomControls.hidden = true;
-  });
-  requestPaint = schedule;
-  schedule();
-})();
+        playback.addEventListener('click', () => {
+            if (!detail) return;
+            detail.playing = !detail.playing;
+            updatePlaybackButton();
+            previousSpin = performance.now();
+            if (detail.playing) schedule();
+        });
+        zoomControls.hidden = false;
+        zoomOut.addEventListener('click', () => setZoom(zoomIndex - 1));
+        zoomIn.addEventListener('click', () => setZoom(zoomIndex + 1));
+        detailCanvas.addEventListener('wheel', event => {
+            if (!event.deltaY) return;
+            event.preventDefault();
+            setZoom(zoomIndex - Math.sign(event.deltaY));
+        }, { passive: false });
+        source.addEventListener('webglcontextlost', () => {
+            error.hidden = false;
+            zoomControls.hidden = true;
+        });
+        requestPaint = schedule;
+        schedule();
+    })();
 </script>
