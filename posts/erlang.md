@@ -52,8 +52,9 @@ Just message passing (with functions)
 -module(uniserver).
 -author("Joe Armstrong").
 
-% mailbox of the universal server waits for a {become, F} message and then it becomes an F server
+% mailbox of the universal server
 universal_server() ->
+    % waits for a {become, F} message and then it becomes an F server
     receive
        {become, F} ->
            F()
@@ -71,11 +72,14 @@ factorial_server() ->
 factorial(0) -> 1;
 factorial(N) -> N * factorial(N-1).
 
-% create a universal server, send it a “become a factorial server” message, then send an integer, wait for the response and print the response
 test() ->
+    % create a universal server
     Pid = spawn(fun universal_server/0),
+    % send it a “become a factorial server” message
     Pid ! {become, fun factorial_server/0},
+    % send it an integer
     Pid ! {self(), 42},
+    % wait for the response and print the response
     receive
         X -> X
     end.
