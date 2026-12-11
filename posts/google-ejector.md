@@ -25,8 +25,7 @@ Web Browser:
 Firefox, Brave etc. also track their users (with default settings). Test [here](https://coveryourtracks.eff.org/) or [here](https://glassbox.codecanary.org/) how trackable your browser is. (latest technique is to playout changed favicons to track you)
 
 - [LibreWolf](https://librewolf.net/) - Privacy focused Firefox fork with strong anti-fingerprinting and good UX
-- [Mullvad](https://mullvad.net/en/browser) - Privacy focused Firefox fork (basically Tor browser without Tor network)
-- [Cromite](https://github.com/uazo/cromite) - Chromium without Google and with strong anti-fingerprinting (outdated)
+- [Helium](https://github.com/imputnet/helium) - Chromium without Google and with good anti-fingerprinting
 - [Ungoogled Chromium](https://github.com/ungoogled-software/ungoogled-chromium) - Chromium without Google (spy ware)
   - needs some [more tweaks](https://github.com/ungoogled-software/ungoogled-chromium/issues/3912) to beat https://coveryourtracks.eff.org
 - [Browser Comparison](https://digdeeper.club/articles/browsers.xhtml#fullsummary)
