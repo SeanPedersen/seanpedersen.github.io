@@ -64,8 +64,6 @@ Avoid [oh-my-zsh](https://ohmyz.sh/) it is bloated and slow.
 - [NixOS](https://nixos.org/)
 - [Omarchy](https://omarchy.org/): new polished linux distro
 
-Low RAM macOS config (<600MB): [Arch](https://archlinux.org/) → [Labwc](https://labwc.github.io/) → [lxqt-panel](https://github.com/lxqt/lxqt-panel) → [PCManFM-Qt](https://github.com/lxqt/pcmanfm-qt) → [mako](https://github.com/emersion/mako) → [swaybg](https://github.com/swaywm/swaybg) → dock → macOS theme.
-
 ## Tweaks & more
 - [ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp): prevents system slow down on high disk usage (CachyOS ships with it)
 - [OpenZFS](https://openzfs.org/wiki/Main_Page): durable file system with useful features
