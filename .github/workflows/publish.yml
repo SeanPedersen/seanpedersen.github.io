@@ -68,6 +68,9 @@ jobs:
       - name: Build static site 🏗️
         run: ./target/release/blog-builder --smart-similar
 
+      - name: Stage DARE preprint redirect
+        run: install -D website/redirects/dare-knowledge-representation/index.html out/dare-knowledge-representation/index.html
+
       - name: Upload artifact 📡
         uses: actions/upload-pages-artifact@v5
         with:
