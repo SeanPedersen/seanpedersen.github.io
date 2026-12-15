@@ -21,6 +21,13 @@ Develop robust, interpretable, editable and extendable knowledge file format for
 
 This also unlocks continuous learning: turning new learnings from experience into new useful knowledge chunks.
 
+## Optimal Knowledge Representations
+perfect factorized image embedding: one vector for object positions and one for content of objects
+
+factored representations: measure position vs content by using geometric tranformations (change only position) vs content swaps (change only content)
+
+general principle: represent atomic semantic units (complex input should result in complex representation)
+
 ## Neural Net Knowledge
 
 In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors).
