@@ -14,14 +14,14 @@ So a clear win recall compression ratio wise - but not always throughput QPS and
 
 The core algorithm works in four steps.
 
-1. Partition vectors into coarse k-means clusters (manifolds).
-2. Learn residual centroids and fit PCA within each manifold.
-3. Allocate bits per principal component according to variance (0–12 bits).
-4. Rotate within equal-precision tiers and scalar-quantize the coordinates.
+1. Partition vectors into coarse k-means clusters (manifolds)
+2. Learn residual centroids and fit PCA within each manifold
+3. Allocate bits per principal component according to variance (0–12 bits)
+4. Rotate within equal-precision tiers and scalar-quantize the coordinates
 
 The allocation depends on the PCA eigenvalues and the expected distortion of each bit width. For reconstruction MSE, a dimension with variance $\lambda_j$ and precision $b_j$ contributes approximately $\lambda_j E(b_j)$ to the expected error, where $E$ is the normalized distortion of the scalar quantizer. TieredQ can also weight the eigenvalues by a power to optimize for retrieval quality.
 
-TieredQ exploits the skewed eigenvalue spectrum found in many embeddings. A small number of principal components can account for much of the variance, allowing more bits to be spent on those directions and fewer on the tail.
+TieredQ exploits the non-uniform eigenvalue spectrum (anisotropic) found in many embeddings. A small number of principal components can account for much of the variance, allowing more bits to be spent on those directions and fewer on the tail. Another advantage of TieredQ it supports a granular bit budget and not just fixed nominal bit widths like RaBitQ / TurboQuant (1,2,4,8 bit widths). 
 
 ### Multi-manifold PCA (December 2026)
 
