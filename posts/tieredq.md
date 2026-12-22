@@ -12,14 +12,50 @@ So a clear win recall compression ratio wise - but not always throughput QPS and
 
 ## How it works
 
-TieredQ core algorithm:
-1. PCA
-2. Variance-aware greedy bit allocation per dimension (principal component)
-3. Scalar quantization per dimension with allocated bit budget
+The core algorithm works in four steps.
 
-TieredQ first subtracts a learned centroid from each vector, rotates the residual with PCA, and then hands out bits greedily to each dimension (0-12 bits per dim based on variance), wherever each extra bit reduces the expected error most.
+1. Partition vectors into coarse k-means clusters (manifolds).
+2. Learn residual centroids and fit PCA within each manifold.
+3. Allocate bits per principal component according to variance (0–12 bits).
+4. Rotate within equal-precision tiers and scalar-quantize the coordinates.
 
-So TieredQ exploits the skewed eigenvalue spectrum found in most embeddings. Where the variance of embeddings is concentrated in the leading PCA directions rather than spread evenly.
+The allocation depends on the PCA eigenvalues and the expected distortion of each bit width. For reconstruction MSE, a dimension with variance $\lambda_j$ and precision $b_j$ contributes approximately $\lambda_j E(b_j)$ to the expected error, where $E$ is the normalized distortion of the scalar quantizer. TieredQ can also weight the eigenvalues by a power to optimize for retrieval quality.
+
+TieredQ exploits the skewed eigenvalue spectrum found in many embeddings. A small number of principal components can account for much of the variance, allowing more bits to be spent on those directions and fewer on the tail.
+
+### Multi-manifold PCA (December 2026)
+
+One weakness of the original algorithm was datasets with relatively flat eigenvalue spectra. There is little opportunity for variance-aware bit allocation when the variance is distributed evenly across the PCA dimensions.
+
+But a flat global spectrum can hide considerable local structure. Suppose a 128-dimensional dataset consists of four equally populated regions, each with 32 dominant directions pointing along a different subspace. Global PCA might see 128 equally important dimensions, while PCA within each region sees only 32 dominant ones. With a budget of 128 bits per vector, global PCA would allocate roughly one bit per dimension. Local PCA could allocate four bits to each of the 32 important dimensions in this idealized example.
+
+The multi-manifold extension of TieredQ exploits exactly this property. A manifold here is a k-means cluster with its own independently trained residual PCA quantizer.
+
+1. Partition the training vectors into $M$ coarse k-means clusters.
+2. Train a complete TieredQ codec within each cluster, including its own residual centroids, PCA basis, variance-aware bit allocation and quantization statistics.
+3. Assign each vector to its nearest coarse cluster and encode it with that cluster's codec using the configured bit budget.
+
+This gives TieredQ a piecewise-linear approximation of the embedding space. Locally concentrated variance becomes available to the bit allocator even when the global residual covariance has a flat spectrum.
+
+The manifold ID and local residual centroid ID fit into the existing one-byte centroid field. For example, four manifolds with 64 residual centroids each use all 256 possible identifiers. The additional PCA bases and quantizer parameters are shared model state amortized across the dataset.
+
+At search time, queries are projected into the relevant local bases, and the compressed vectors are scored using the same SIMD lookup-based scanning kernels. In IVF, each inverted list is assigned to the manifold nearest its centroid, so query preparation is needed only for manifolds whose lists are probed. Scores from different manifolds are mapped to a common metric scale before merging the results.
+
+#### Automatic selection of the number of manifolds
+
+TieredQ automatically considers $M$ in the set of 2, 4 and 8. It first selects the largest candidate that satisfies a training-sample requirement of at least 1,024 vectors per manifold and an estimated additional shared model RAM budget of 2.5 bytes per dataset vector. Automatic selection also requires at least 32,768 estimated dataset vectors.
+
+It then estimates the rate-distortion gain on a sample of up to 2,048 vectors. It learns a shared set of 32 residual centroids, groups them into $M$ manifolds and computes the covariance eigenvalues of the same residuals globally and within each group. The approximate distortion at bit budget $B$ is
+
+$$
+D(\lambda,B) = \sum_j \lambda_j 4^{-b_j}, \quad \sum_j b_j \leq B.
+$$
+
+The bits are allocated greedily for this estimate. If the population-weighted local distortion is at least 12% lower than the global distortion, TieredQ trains the multi-manifold model. Otherwise it falls back to one global residual PCA basis. Using the same residual centroids in both estimates helps isolate the gain from local PCA.
+
+This also handles genuinely isotropic datasets, where partitioning may offer little improvement. The current automatic selector evaluates only the largest affordable candidate. The manifold count can also be explicitly set from 1 to 16 (`manifolds=0` is automatic).
+
+[Multi-manifold implementation](https://github.com/SeanPedersen/TieredQ/blob/f792517af77c0e114f2b229ef2b61cb4e5e83def/src/tieredq_manifolds.cpp)
 
 ## Benchmark
 
@@ -52,13 +88,13 @@ At **Recall@10 ≥ 0.95**, the smallest evaluated TieredQ configurations used ab
 
 Speed depends on the comparison. At equal recall, **eight-thread, batch-32 throughput was 0.76–3.36× RaBitQ and 3.32–13.36× Qdrant TQ+**, using each reference's fastest evaluated budget reaching the target. At equal 4-bit steady RAM budgets, RaBitQ was faster on all six datasets, while TieredQ delivered higher recall. Build speed was also mixed: RaBitQ's 1-bit builds were especially fast; TieredQ was competitive at higher budgets.
 
-The benchmark ran on an Intel i9-7980XE with 64 GiB RAM, using library revision [`c74b4e3`](https://github.com/SeanPedersen/TieredQ/commit/c74b4e354b92d848a004e0f50199c3f7db7e0ca4). Timing covers query preparation, scanning, fine-tier rescoring and top-k, with matching thread/batch settings and three repeats. Full recall, storage, serving RAM, build cost, QPS and p50/p95 latency measurements are in the [benchmark report](https://github.com/SeanPedersen/TieredQ/blob/main/docs/benchmark-report.md), with raw measurements and provenance in the [results bundle](https://github.com/SeanPedersen/TieredQ/tree/main/benchmark/results/issue4-current-20261105).
+The benchmark ran on an Intel i9-7980XE with 64 GiB RAM, using library revision [`c74b4e3`](https://github.com/SeanPedersen/TieredQ/commit/c74b4e354b92d848a004e0f50199c3f7db7e0ca4), predating the multi-manifold extension. Timing covers query preparation, scanning, fine-tier rescoring and top-k, with matching thread/batch settings and three repeats. Full recall, storage, serving RAM, build cost, QPS and p50/p95 latency measurements are in the [benchmark report](https://github.com/SeanPedersen/TieredQ/blob/main/docs/benchmark-report.md), with raw measurements and provenance in the [results bundle](https://github.com/SeanPedersen/TieredQ/tree/main/benchmark/results/issue4-current-20261105).
 
 ## Limits
 - Training and drift: PCA requires representative training data; its allocation can become less suitable as the distribution changes.
 - Execution cost: initial compression is more costly; variable bit widths complicate packing and fast distance kernels.
 - Objective mismatch: minimizing reconstruction MSE does not always maximize nearest-neighbor recall.
-- Dataset dependence: a flat PCA spectrum offers less opportunity for variance-aware allocation.
+- Dataset dependence: variance-aware allocation offers little benefit when even the local residual spectra are flat. Multiple manifolds also increase model memory, training effort and query projection costs.
 
 ## Previous Work
 
@@ -96,12 +132,13 @@ What it shares with TieredQ:
 - PCA rotation to concentrate variance in the leading dimensions.
 - A total bit quota per vector, spent unevenly: more bits for high-variance dimensions, fewer (or none) for the tail.
 - Per-dimension scalar quantization of the PCA-projected values.
-- The same weak spot: with a flat eigenvalue spectrum there is little to gain. In that case SAQ falls back to one segment, which matches its uniform base method (CAQ).
+- Both exploit anisotropic PCA spectra. With a flat eigenvalue spectrum, SAQ falls back to one segment, which matches its uniform base method (CAQ).
 
 Where it differs:
 - **Granularity:** SAQ groups neighboring dimensions into segments, and every dimension in a segment gets the same bits. Segment sizes are multiples of 64 to fit cache lines and SIMD. TieredQ picks bits per dimension (0-12), so its allocation is finer. The SAQ authors note that this coarse step hurts on low-dimensional data like DEEP.
+- **Local covariance:** TieredQ's multi-manifold extension learns separate PCA bases and bit allocations within k-means clusters, allowing it to exploit locally concentrated variance in datasets with flat global spectra.
 - **Allocation search:** SAQ models the error of a plan (relative error shrinks by about half per extra bit) and finds the best plan with dynamic programming in O(D² · quota), under one second on their datasets. TieredQ uses a greedy search: give the next bit to the dimension where it cuts the expected error most.
-- **Encoding:** SAQ quantizes each segment after a random orthonormal rotation (as RaBitQ does), then refines the codes with a coordinate-descent-like step ("code adjustment"). This keeps RaBitQ's accuracy while cutting encoding cost from O(2^B · D log D) to O(D) per vector. TieredQ rounds each PCA coordinate directly and has no refinement step.
+- **Encoding:** SAQ quantizes each segment after a random orthonormal rotation (as RaBitQ does), then refines the codes with a coordinate-descent-like step ("code adjustment"). This keeps RaBitQ's accuracy while cutting encoding cost from O(2^B · D log D) to O(D) per vector. TieredQ rotates within its equal-precision tiers and scalar-quantizes the resulting coordinates, optimizing a shared scale for each vector.
 - **Search-time tricks:** SAQ has a multi-stage distance estimator. It scores the high-variance segments first and prunes candidates early using distance bounds. It also ships SIMD kernels. TieredQ's query path is simpler (fast flat scan plus fine-tier rescoring).
 - **Evaluation:** SAQ measures quantization error and graph-based ANN throughput against LVQ, PCA, PQ-style methods and Extended RaBitQ. My main benchmark is a flat scan against RaBitQ and Qdrant TQ+, so I ran a separate head-to-head with SAQ (see below).
 
@@ -131,7 +168,7 @@ Compared with earlier transform coding methods, TieredQ is less a fundamentally 
 
 ## Conclusion
 
-Modern embeddings can have highly non-uniform variance distributions. That creates an opportunity for techniques that allocate their precision unevenly instead of treating all dimensions equally.
+Modern embeddings can have highly non-uniform variance distributions, either globally or within local regions of the embedding space. TieredQ learns where that variance is concentrated and allocates its bit budget accordingly. Multi-manifold PCA extends this approach to datasets whose global eigenvalue spectra hide their local structure.
 
 **On these six datasets, TieredQ achieves higher recall at matched storage and serving RAM budgets than RaBitQ and Qdrant TQ+.** At the 0.95 recall target, its serialized storage savings are about 36–52% on OpenAI, Gemini and MS MARCO, relative to the smallest evaluated qualifying reference configurations.
 
