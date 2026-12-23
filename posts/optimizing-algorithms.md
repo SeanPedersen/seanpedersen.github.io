@@ -2,7 +2,7 @@
 Insights from optimizing projection (dimensionality reduction algorithms) with the goal of high speed and low RAM usage on CPU. Understand the problem conceptually first. And then trade compute vs space to match your requirements.
 
 ## Understand what you need
-Before getting lost in low-level software / hardware optimizations, spend time with pen and paper and get really clear about what it is you are tring to solve, because any time spent optimizing the wrong solution is wasted.
+Before getting lost in low-level software / hardware optimizations, spend time with pen and paper and get really clear about what it is you are tring to solve, because any time spent optimizing the wrong solution is wasted. Think hard about how you define and measure success (mean vs P50/95/99 etc).
 
 Design your algorithm with computational complexity (time and space) in mind, be aware that til certain input sizes a worse (higher complexity) algorhtm can in practice still be faster.
 
