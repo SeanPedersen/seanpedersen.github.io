@@ -68,7 +68,7 @@ The slowest TieredQ file I checked spent only 18% of its compile time on parsing
 
 ### FTLC
 
-[FTLC](https://rysana.com/ftlc) (Faster Than Light Compiler) by Rysana is a new C and C++ compiler. It goes from source to executable in one process, without separate assembler and linker steps. Rysana claims 405x faster builds than GCC 16 at `-O3`, as a geometric mean over its benchmarks.
+[FTLC](https://github.com/rysana-os/ftlc) (Faster Than Light Compiler) by Rysana is a new C and C++ compiler. It goes from source to executable in one process, without separate assembler and linker steps. Rysana claims 405x faster builds than GCC 16 at `-O3`, as a geometric mean over its benchmarks.
 
 I tried version 0.4.22 in a container on an old laptop CPU (i7-8550U), with `-O3 -march=haswell` for every compiler. These are the best build times of two or three runs, from a single compiler command:
 

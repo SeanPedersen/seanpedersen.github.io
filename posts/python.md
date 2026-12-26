@@ -4,7 +4,7 @@ icon: "/images/icons/python.svg"
 ---
 # Python
 
-Just some notes on how to use Python effectively. Python strives to be simple and concise and is a good choice for rapid software development. The average execution speed is rather slow, which is ok because it nicely interacts with C, C++, Rust and [Mojo](https://mojolang.org/) which are fast. Another major selling point is the rich ecosystem of useful packages, spanning web development, data science and much more.
+Just some notes on how to use Python effectively. Python strives to be simple and concise and is a good choice for rapid software development. The average execution speed is rather slow, which is ok because it nicely interacts with C, [C++](/posts/c-plus-plus), Rust and [Mojo](https://mojolang.org/) which are fast. Another major selling point is the rich ecosystem of useful packages, spanning web development, data science and much more.
 
 ## General Tips
 
