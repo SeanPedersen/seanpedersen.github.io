@@ -2,7 +2,7 @@
 date: '2026-12-26'
 icon: "/images/icons/robot.webp"
 ---
-# Agentic Coding: Delete Your Dependencies
+# Agentic Coding: Keep it fast and lean
 
 Two weeks ago I deleted [ONNX Runtime](https://github.com/microsoft/onnxruntime) and [OpenVINO](https://github.com/openvinotoolkit/openvino) from [Digger Solo](https://digger.so/o), my file explorer with semantic search. They kept 500 MB of RAM busy after the first use. The replacement is about 3,000 lines, written with an agent. It returns the same vectors and keeps nothing in memory between calls. A text query takes 50 to 60 ms instead of 63 to 70 ms.
 
