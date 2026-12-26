@@ -6,11 +6,9 @@ icon: "/images/icons/robot.webp"
 
 Two weeks ago I deleted [ONNX Runtime](https://github.com/microsoft/onnxruntime) and [OpenVINO](https://github.com/openvinotoolkit/openvino) from [Digger Solo](https://digger.so/o), my file explorer with semantic search. They kept 500 MB of RAM busy after the first use. The replacement is about 3,000 lines, written with an agent. It returns the same vectors and keeps nothing in memory between calls. A text query takes 50 to 60 ms instead of 63 to 70 ms.
 
-A year ago this would have been a stupid idea. Nobody writes their own inference engine to save some RAM in a file explorer.
+A year ago this would have been a stupid idea. Nobody writes their own inference engine to save some RAM in a file explorer. But I did not need an inference engine. I needed to run two models. ONNX Runtime has to run every model on every machine for everyone, and I was paying for all of that. This complex tasks now only takes few hours ( and soon only minutes / seconds).
 
-But I did not need an inference engine. I needed to run two models. ONNX Runtime has to run every model on every machine for everyone, and I was paying for all of that.
-
-That is what a dependency is: a foreign mind's abstraction, built for a problem that is not quite yours. We accepted the bad fit because writing our own took months. Now it often takes days, and the bad fit is still there. So is the security risk: every package you pull in can run its code on your machine, and so can whoever steals its maintainer's password.
+That is what a dependency is: a foreign mind's abstraction, built for a (class of) problem that is not quite yours. We accepted the bad fit because writing our own by hand took months. So is the security risk: every package you pull in can run its code on your machine and so can whoever steals its maintainer's password.
 
 ## How to Delete a Library
 
