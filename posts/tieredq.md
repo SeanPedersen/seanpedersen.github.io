@@ -4,7 +4,7 @@ While building my own ANN index for [digger.so](https://digger.so/), I was evalu
 
 Why compress all dimensions of a vector uniformly (lowering all dimensions to the same number of bits)? My intuition was that using a custom amount of bits per dimension based on its importance (variance) could improve retrieval performance (with respect to compressed vector data size).
 
-After some experiments my vector quantization technique TieredQ was born. In my latest six-dataset benchmark, it achieves higher recall than RaBitQ and Qdrant's TurboQuant implementation (TQ+) at matched storage and serving RAM budgets. At a Recall@10 target of 0.95, it uses about 36–52% less serialized storage on the OpenAI, Gemini and MS MARCO datasets than the smallest evaluated reference configurations reaching that target.
+After some experiments my vector quantization technique TieredQ was born. In my latest six-dataset benchmark (December 2026), it achieves higher recall than RaBitQ and Qdrant's TurboQuant implementation (TQ+) at the same index size. At a Recall@10 target of 0.95, its index is about 33–50% smaller on the OpenAI, Gemini, MS MARCO and Landmark datasets than the smallest evaluated reference configurations reaching that target. An earlier version also led at matched serving RAM.
 
 So a clear win recall compression ratio wise - but not always throughput QPS and index build time.
 
@@ -59,36 +59,58 @@ This also handles genuinely isotropic datasets, where partitioning may offer lit
 
 ## Benchmark
 
-The [refreshed benchmark for issue #4](https://github.com/SeanPedersen/TieredQ/issues/4#issuecomment-6677173430) compares TieredQ against the official RaBitQ library and Qdrant TQ+ across six datasets. It measures flat compressed top-10 search against exact FP32 ground truth, without an ANN index or FP32 reranking. TieredQ uses its default flat fast index with fine tiers enabled, including their query-time rescoring costs.
+The December 2026 benchmark compares TieredQ against the official RaBitQ library and Qdrant TQ+ across six datasets. It measures flat compressed top-10 search against exact FP32 ground truth, without an ANN index or FP32 reranking. TieredQ uses its default flat fast index with fine tiers and automatic manifold selection enabled.
 
 | Dataset | Dimensions | Base vectors | Metric |
 | --- | ---: | ---: | --- |
 | SIFT1M | 128 | 1,000,000 | L2 |
 | GloVe-200 | 200 | 1,000,000 | Cosine |
-| OpenAI-1536 100K | 1,536 | 100,000 | Cosine |
+| Landmark-Nomic-768 | 768 | 760,757 | Cosine |
 | Gemini-768 | 768 | 99,000 | Cosine |
-| OpenAI-1536 1M | 1,536 | 999,000 | Cosine |
-| MS MARCO-1M | 1,024 | 1,000,000 | Cosine |
+| OpenAI-1536 | 1,536 | 999,000 | Cosine |
+| MS MARCO (Cohere) | 1,024 | 1,000,000 | Cosine |
 
-Each dataset uses 1,000 queries; MS MARCO uses real dev questions, while Gemini uses held-out document vectors. Recall is reported as the mean over three seeds. The reference configurations use 1, 2 and 4 nominal bits per dimension; comparisons account for actual storage or measured RAM rather than nominal bit widths alone.
+Each dataset uses 1,000 queries; MS MARCO uses real dev questions, while Gemini uses held-out document vectors. Recall is reported as the mean over three seeds. The reference configurations use 1, 2 and 4 nominal bits per dimension; comparisons use the actual size of the saved index rather than nominal bit widths.
 
-[![Recall@10 versus serialized bits per original dimension for TieredQ, RaBitQ and Qdrant TQ+ across six datasets](/images/tieredq-recall-storage.png)](/images/tieredq-recall-storage.png)
+[![Recall@10 versus index size in bits per original dimension for TieredQ, RaBitQ and Qdrant TQ+ across six datasets](/images/tieredq-recall-storage.png)](/images/tieredq-recall-storage.png)
 
-The horizontal axis includes the complete serialized index: vector codes, metadata, padding and shared model state, amortized over the base vectors. Lower is smaller; higher Recall@10 is better. Error bars show standard deviation across seeds, and the dotted line marks 0.95 recall. Click the image to view it at full size.
+The horizontal axis includes the complete saved index: vector codes, metadata, padding and shared model state, amortized over the base vectors. Lower is smaller; higher Recall@10 is better. Error bars show standard deviation across seeds, and the dotted line marks 0.95 recall. Click the image to view it at full size.
 
-**TieredQ achieved higher mean Recall@10 in all 108 resource-matched comparisons.** Disk, steady serving RAM and peak serving RAM were matched independently:
+**At equal index size, TieredQ achieved higher mean Recall@10 in all 32 comparisons within its measured size range, by 1.5–47.3 percentage points.** The other four reference configurations (RaBitQ at 4 bits) are larger than the largest TieredQ index tested, which still had higher recall.
+
+**At equal recall, the TieredQ index was 8–64% smaller, with a median of about 39%:**
+
+| Dataset | vs RaBitQ | vs Qdrant TQ+ |
+| --- | ---: | ---: |
+| SIFT1M | 50–64% | 43–56% |
+| Landmark-Nomic-768 | 48–57% | 46–60% |
+| MS MARCO | 39–45% | 37–43% |
+| OpenAI-1536 | 35–42% | 31–40% |
+| Gemini-768 | 34–41% | 35–43% |
+| GloVe-200 | 33–37% | 8–24% |
+
+Ranges span the reference's 1, 2 and 4-bit configurations, with TieredQ interpolated between its measured budgets. The 1-bit references on SIFT and Landmark are left out because their recall is below that of the smallest TieredQ index. GloVe against TQ+ is the weakest case, with only 8% saved at 4 bits.
+
+At **Recall@10 ≥ 0.95**, the smallest evaluated TieredQ configurations were about **33–50% smaller** than the smallest evaluated qualifying reference configurations on Gemini, Landmark, MS MARCO and OpenAI. TieredQ also reached 0.95 on SIFT and GloVe, where neither reference reached it within the evaluated 1/2/4-bit configurations.
+
+Compared with the November version of TieredQ, recall at equal index size improved clearly on SIFT (about +9 points at 1.75 bits per dimension and +3 at 3.25) and by about 2–3 points on GloVe at small sizes. Gemini, OpenAI and MS MARCO stayed within about one point.
+
+These runs used library revision [`390131b`](https://github.com/SeanPedersen/TieredQ/commit/390131b) on Google Colab CPU VMs. The RaBitQ and TQ+ points come from the November run below, except on Landmark, where all three codecs are new. Raw measurements and provenance are in the [results bundle](https://github.com/SeanPedersen/TieredQ/tree/main/benchmark/results/recall-storage-20261226).
+
+### Serving RAM and speed (November 2026)
+
+The December run measured only recall and index size. The RAM and speed numbers here come from the [November benchmark](https://github.com/SeanPedersen/TieredQ/issues/4#issuecomment-6677173430) of an older TieredQ version ([`c74b4e3`](https://github.com/SeanPedersen/TieredQ/commit/c74b4e354b92d848a004e0f50199c3f7db7e0ca4), before multi-manifold). It had a 100K subset of OpenAI-1536 in place of Landmark. [Updated measurements](https://github.com/SeanPedersen/TieredQ/issues/90) are planned.
+
+At matched RAM budgets, that version had higher recall in all 72 comparisons:
 
 | Matched resource | Higher recall | Recall advantage |
 | --- | ---: | ---: |
-| Serialized storage | 36/36 | +1.42–34.37 percentage points |
 | Steady serving RAM | 36/36 | +1.41–34.37 percentage points |
 | Peak serving RAM | 36/36 | +1.01–27.46 percentage points |
 
-At **Recall@10 ≥ 0.95**, the smallest evaluated TieredQ configurations used about **36–52% less serialized storage** than the smallest evaluated qualifying reference configurations on OpenAI, Gemini and MS MARCO. TieredQ also reached 0.95 on SIFT and GloVe, where neither reference reached it within the evaluated 1/2/4-bit configurations. These are savings at a common recall threshold: reference recall can overshoot 0.95. They do not establish a universal 40% saving in RAM or disk usage.
-
 Speed depends on the comparison. At equal recall, **eight-thread, batch-32 throughput was 0.76–3.36× RaBitQ and 3.32–13.36× Qdrant TQ+**, using each reference's fastest evaluated budget reaching the target. At equal 4-bit steady RAM budgets, RaBitQ was faster on all six datasets, while TieredQ delivered higher recall. Build speed was also mixed: RaBitQ's 1-bit builds were especially fast; TieredQ was competitive at higher budgets.
 
-The benchmark ran on an Intel i9-7980XE with 64 GiB RAM, using library revision [`c74b4e3`](https://github.com/SeanPedersen/TieredQ/commit/c74b4e354b92d848a004e0f50199c3f7db7e0ca4), predating the multi-manifold extension. Timing covers query preparation, scanning, fine-tier rescoring and top-k, with matching thread/batch settings and three repeats. Full recall, storage, serving RAM, build cost, QPS and p50/p95 latency measurements are in the [benchmark report](https://github.com/SeanPedersen/TieredQ/blob/main/docs/benchmark-report.md), with raw measurements and provenance in the [results bundle](https://github.com/SeanPedersen/TieredQ/tree/main/benchmark/results/issue4-current-20261105).
+The November benchmark ran on an Intel i9-7980XE with 64 GiB RAM. Timing covers query preparation, scanning, fine-tier rescoring and top-k, with matching thread/batch settings and three repeats. Full serving RAM, build cost, QPS and p50/p95 latency measurements are in the [benchmark report](https://github.com/SeanPedersen/TieredQ/blob/main/docs/benchmark-report.md), with raw data in its [results bundle](https://github.com/SeanPedersen/TieredQ/tree/main/benchmark/results/issue4-current-20261105).
 
 ## Limits
 - Training and drift: PCA requires representative training data; its allocation can become less suitable as the distribution changes.
@@ -170,7 +192,7 @@ Compared with earlier transform coding methods, TieredQ is less a fundamentally 
 
 Modern embeddings can have highly non-uniform variance distributions, either globally or within local regions of the embedding space. TieredQ learns where that variance is concentrated and allocates its bit budget accordingly. Multi-manifold PCA extends this approach to datasets whose global eigenvalue spectra hide their local structure.
 
-**On these six datasets, TieredQ achieves higher recall at matched storage and serving RAM budgets than RaBitQ and Qdrant TQ+.** At the 0.95 recall target, its serialized storage savings are about 36–52% on OpenAI, Gemini and MS MARCO, relative to the smallest evaluated qualifying reference configurations.
+**On these six datasets, TieredQ achieves higher recall at the same index size than RaBitQ and Qdrant TQ+.** At the 0.95 recall target, its index is about 33–50% smaller on OpenAI, Gemini, MS MARCO and Landmark, relative to the smallest evaluated qualifying reference configurations.
 
 That doesn't mean TieredQ is universally better. PCA requires dataset-specific training and the learned transform introduces additional costs. So TieredQ is a good choice in RAM limited use cases.
 
