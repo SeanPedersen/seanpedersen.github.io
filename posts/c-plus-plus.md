@@ -96,6 +96,10 @@ FTLC was not always the winner. A plain loop over 8-bit vectors took 1.7 ms, aga
 
 FTLC also works with ccache and [sccache](https://github.com/mozilla/sccache) when you compile file by file (`-c`), and it has its own cache (`--cache`). With builds this fast, a cache saves little: about 0.02 s on the TieredQ file I tried.
 
+FTLC also has [plugins](https://github.com/rysana-os/ftlc/blob/master/docs/plugins.md): C++ files that run inside the compiler and add to the language. The included ones load JSON, CSV and TOML files into typed constants, turn SQL tables into structs and compile regex patterns at build time. A plugin can also add its own attributes, much like a derive macro in [Rust](/posts/rust). To test this I wrote a 12-line plugin for version 0.4.25: put `[[layout::soa]]` on a struct `Item` and it generates `ItemSoa`, a [struct of arrays](https://en.wikipedia.org/wiki/AoS_and_SoA) with one `std::vector` per field. It worked, but attributes are not in the docs yet, so I had to read the source. Plugins are experimental, you must build your own copy of the compiler to use them (about 30 seconds), and code that relies on them no longer compiles with GCC or Clang.
+
+Rysana has also shown [Adder](https://vimeo.com/1257948037), a tool that compiles unmodified [Python](/posts/python) and is claimed to run eight real packages 11x to 37x faster than CPython. So far I have only found a demo video and no public code, so I could not test it.
+
 The catch is [what it leaves out](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md): no OpenMP, no shared libraries and no linking against prebuilt ones. Every dependency must be compiled from source. That rules out my own TieredQ library, which needs OpenMP and OpenBLAS. For self-contained programs it is well worth a try.
 
 ## Memory Safety
