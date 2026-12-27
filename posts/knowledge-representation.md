@@ -79,6 +79,7 @@ A better neural knowledge representation should enable reliable WSP edits: local
 
 Refs:
 - [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553)
+- [Extract (prune) small specialist from big LLM](https://github.com/ParkingSoman/Cale_Experimentation) 
 
 ## My Research Questions
 
