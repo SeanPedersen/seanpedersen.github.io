@@ -57,79 +57,49 @@ cmake -S . -B build/dev -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build/dev
 ```
 
-On one [TieredQ](/posts/tieredq) source file, ccache cut a repeated compile from 1.3 s to 0.008 s. It only helps when the input has not changed, for example after a clean build or a branch switch. The file you just edited still needs a full compile.
+On one [TieredQ](/posts/tieredq) source file, ccache cut a repeated compile from 1.3 s to 0.008 s. It only helps when the input has not changed, for example after a clean build or a branch switch.
 
 Measure before you try anything else. Compare `-fsyntax-only` with a full compile:
 
 - **Parsing takes most of the time:** include fewer headers, or try a [precompiled header](https://en.wikipedia.org/wiki/Precompiled_header).
 - **Optimization takes most of the time:** faster parsing will not save you. Split the file or cut repeated template and inlined code.
 
-The slowest TieredQ file I checked spent only 18% of its compile time on parsing, so a precompiled header would do little there. [ClangBuildAnalyzer](https://github.com/aras-p/ClangBuildAnalyzer) shows which headers and templates cost the most.
+[ClangBuildAnalyzer](https://github.com/aras-p/ClangBuildAnalyzer) shows which headers and templates cost the most.
 
 ### FTLC
 
-[FTLC](https://github.com/rysana-os/ftlc) (Faster Than Light Compiler) by Rysana is a new C and C++ compiler. It goes from source to executable in one process, without separate assembler and linker steps. Rysana claims 405x faster builds than GCC 16 at `-O3`, as a geometric mean over its benchmarks.
-
-My advice so far:
+[FTLC](https://github.com/rysana-os/ftlc) (Faster Than Light Compiler) by Rysana is a new C and C++ compiler, released on December 25, 2026. It goes from source to executable in one process, without separate assembler and linker steps.
 
 - **Use it** for small, self-contained programs on Linux, where a full build takes about a second.
-- **Stay with GCC or Clang** if you need OpenMP or prebuilt libraries, or if the program is so large that every small edit would be slow.
-- **Pin the version**, and keep the code building with GCC or Clang too. You need them for AddressSanitizer and as a fallback.
+- **Stay with GCC or Clang** for large programs, or if you need OpenMP, shared libraries or prebuilt ones. FTLC [supports none of these](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md) and compiles every dependency from source.
+- **Pin the version**, and keep the code building with GCC or Clang too. You need them for AddressSanitizer and as a fallback: version 0.5.5 broke the build of [Marko](https://github.com/SeanPedersen/Marko), my Markdown editor, with a [known bug](https://github.com/rysana-os/ftlc/issues/1082).
 
-I tried version 0.4.22 in a container on an old laptop CPU (i7-8550U), with `-O3 -march=haswell` for every compiler. These are the best build times of two or three runs, from a single compiler command:
+I tried version 0.4.22 on an old laptop CPU (i7-8550U), with `-O3 -march=haswell` for every compiler. These are the best build times of two or three runs:
 
-| Program | GCC 16.2 | Clang 23.1 | FTLC | FTLC (1 thread) |
-|---|---|---|---|---|
-| SQLite | 68 s | 23 s | 1.0 s | - |
-| LZ4 | 18.5 s | 4.3 s | 0.15 s | 0.32 s |
-| Lua 5.4 | 10.5 s | 4.0 s | 0.26 s | 0.49 s |
-| TieredQ id lists | 2.8 s | 2.5 s | 0.04 s | - |
-| smallpt | 0.61 s | 0.33 s | 0.03 s | 0.03 s |
-
-That is 23x to 128x faster than GCC and 13x to 58x faster than Clang. GCC and Clang used one thread, so a parallel build would narrow the gap for programs with many files.
-
-The programs also run at about the same speed (best of two rounds):
-
-| Benchmark | GCC | Clang | FTLC |
+| Program | GCC 16.2 | Clang 23.1 | FTLC |
 |---|---|---|---|
-| Lua: recursive Fibonacci | 69 ms | 64 ms | 64 ms |
-| Lua: fill and sort a table | 439 ms | 474 ms | 381 ms |
-| Lua: string work | 208 ms | 225 ms | 144 ms |
-| LZ4: compress | 406 MB/s | 410 MB/s | 412 MB/s |
-| smallpt: render | 4.2 s | 4.5 s | 4.4 s |
+| SQLite | 68 s | 23 s | 1.0 s |
+| LZ4 | 18.5 s | 4.3 s | 0.15 s |
+| Lua 5.4 | 10.5 s | 4.0 s | 0.26 s |
+| TieredQ id lists | 2.8 s | 2.5 s | 0.04 s |
+| smallpt | 0.61 s | 0.33 s | 0.03 s |
 
-FTLC was not always the winner. A plain loop over 8-bit vectors took 1.7 ms, against 1.2 ms with GCC. Its `std::sort` was 8x faster on a million integers.
+GCC and Clang used one thread, while FTLC used several. Limited to one thread, it took about twice as long for LZ4 and Lua. The Lua, LZ4 and smallpt builds ran about as fast as with GCC, from 5% slower to 31% faster. A plain loop over 8-bit vectors was slower: 1.7 ms, against 1.2 ms with GCC.
 
-**Skip ccache and Ninja with FTLC.** They run, but they save the wrong part. An FTLC object file (`-c`) [holds the source text](https://github.com/rysana-os/ftlc/blob/master/docs/command-line.md), not machine code. The real work happens at the link, which ccache does not cache. I measured this with FTLC 0.5.5 on [Marko](https://github.com/SeanPedersen/Marko), my Markdown editor (77 files, 25k lines, median of three runs on a busy laptop):
+**Skip ccache and Ninja with FTLC.** Its object files [hold the source text](https://github.com/rysana-os/ftlc/blob/master/docs/command-line.md), so the real work happens at the link, which ccache does not cache. Pass all source files to one command and add `--cache` instead. With version 0.5.5, Marko (77 files, 25k lines) builds in 1.2 s, and in 0.8 s after editing one file.
 
-| Build | Time |
-|---|---|
-| All files in one command | 1.2 s |
-| ccache, nothing changed | 0.6 s + 1.2 s link |
-| ccache, one file edited | 0.06 s + 1.6 s link |
-| `--cache`, nothing changed | 0.005 s |
-| `--cache`, one file edited | 0.8 s |
+So a small edit costs almost as much as a full build, which hurts in large programs. In a [draft pull request for Bitcoin Core](https://github.com/bitcoin/bitcoin/pull/37351), a clean build took 5 minutes with FTLC and 18 with GCC. After a change to one `.cpp` file, FTLC needed 4 minutes and GCC 37 seconds. FTLC also used 7 GB of RAM, against 1.5 GB per GCC process.
 
-So pass all source files to one command and add FTLC's own `--cache`. Marko's build script is a single compiler call.
+#### Plugins
 
-This also means that a small edit costs almost as much as a full build. That is fine for Marko, but not for large programs. In a [draft pull request for Bitcoin Core](https://github.com/bitcoin/bitcoin/pull/37351), a clean build took 5 minutes with FTLC and 18 with GCC. After a change to one `.cpp` file, FTLC needed 4 minutes and GCC 37 seconds. FTLC also used 7 GB of RAM, against 1.5 GB per GCC process.
+FTLC [plugins](https://github.com/rysana-os/ftlc/blob/master/docs/plugins.md) are C++ files that run inside the compiler. They are experimental, and you must build your own copy of the compiler to use them (about 30 seconds).
 
-FTLC also has [plugins](https://github.com/rysana-os/ftlc/blob/master/docs/plugins.md): C++ files that run inside the compiler and add to the language. The included ones load JSON, CSV and TOML files into typed constants, turn SQL tables into structs and compile regex patterns at build time. Plugins can also add attributes, much like a derive macro in [Rust](/posts/rust): put `[[soa::layout]]` on a struct and you get a vector that stores it as a [struct of arrays](https://en.wikipedia.org/wiki/AoS_and_SoA). Plugins are experimental, you must build your own copy of the compiler to use them (about 30 seconds), and code that uses these language additions no longer compiles with GCC or Clang.
+- **Extend the language:** the included plugins load JSON, CSV and TOML files into typed constants, turn SQL tables into structs and compile regex patterns at build time. Code that uses them no longer compiles with GCC or Clang.
+- **Inspect your code:** a plugin can also just read the program and report what it finds, so your code still compiles everywhere. A coding agent can write such a check for a single problem.
 
-**Tip: let a coding agent write plugins that inspect your code.** A plugin can also just read the whole program and report what it finds, so your code still compiles everywhere. One developer had an agent write FTLC plugins that inspect memory allocations. It found 2x to 6x speedups in one shot, in hot code they had already profiled and improved dozens of times. I could not check those numbers, but the idea is good: when a custom compiler check costs one prompt, you can build one for a single problem and throw it away.
+[KRAMPUS](https://github.com/chadbrewbaker/krampus) is a good example of the second kind. It warns about copies without a limit (`strcpy`), stack memory of a computed size (`alloca`), recursion and ignored results of calls like `fclose`. It can also check assembly, where the [z3](https://github.com/Z3Prover/z3) solver tries to prove that each function's memory use is bounded. According to its author, it found places where GCC's `gcov`, zsh and Lean silently lose data on a full disk. Expect to sort through many warnings: GCC had 681, with one confirmed bug so far. It does not find buffer overruns or use after free, so you still need AddressSanitizer. I have not tested it yet.
 
-You can start without a plugin. `ftlc --facts=facts.json` lists for every function whether it may allocate, which calls were not inlined and which loops were not vectorized, and why. It also counts allocations in called functions, so on Marko it flagged 743 of 1,014 functions. Profile first, then give the agent only the entries for your hot path. Measure every change it suggests.
-
-Rysana has also shown [Adder](https://vimeo.com/1257948037), a tool that compiles unmodified [Python](/posts/python) and is claimed to run eight real packages 11x to 37x faster than CPython. So far I have only found a demo video and no public code, so I could not test it.
-
-The catch is [what it leaves out](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md): no OpenMP, no AddressSanitizer, no shared libraries and no linking against prebuilt ones. Every dependency must be compiled from source. I see that as a nudge: replace big dependencies with the small part you need, and vendor the rest as source. Just don't write your own crypto. It does rule out my own TieredQ library, which needs OpenMP and OpenBLAS.
-
-FTLC was released on December 25, 2026, so most projects are still experiments:
-
-- [Marko](https://github.com/SeanPedersen/Marko): my Markdown editor uses FTLC for its Linux build. Version 0.5.5 broke that build with a [known bug](https://github.com/rysana-os/ftlc/issues/1082), and I had to rename a struct to get around it.
-- [TachyonVM](https://github.com/ashleyrudland/TachyonVM): a small virtual machine monitor, built with FTLC on Linux.
-- [Daniel Lemire's libraries](https://github.com/lemire/Code-used-on-Daniel-Lemire-s-blog/blob/master/2026/12/ftlc/post.md) (simdjson, CRoaring and others): built 41x faster than with GCC on one core, and the code ran 8% slower on average. Many tests did not compile, and he would not ship software built with it yet.
-- [Qt 6 application](https://github.com/tomholz/ftlc-qt-report): the released compiler still stops with errors. It only builds with patches.
+You can start without a plugin: `ftlc --facts=facts.json` lists for every function whether it may allocate, which calls were not inlined and which loops were not vectorized, and why. Profile first and only look at the entries for your hot path, since it flagged 743 of Marko's 1,014 functions for allocations.
 
 ## Memory Safety
 
@@ -147,9 +117,9 @@ You can adopt it one file at a time:
 - **As a checker:** run it next to your normal compiler. It writes no files.
 - **As a compiler:** it also adds bounds checks at run time where it cannot prove an index is safe. The project reports 0% to 9% overhead in its own ports.
 
-It is still in alpha, but it could be a cheaper way to a safer codebase than a full rewrite in Rust. I have not tested it yet.
+It is still in alpha and I have not tested it yet, but it could be cheaper than a full rewrite in Rust.
 
-[Fil-C](https://github.com/pizlonator/fil-c) takes the other route and checks every memory access at run time, often with no code changes. But its [manifesto](https://github.com/pizlonator/fil-c/blob/deluge/Manifesto.md) reports programs running about 1.5x to 4x slower than normal C. That is too much overhead for me, so Safe C looks like the much better pick.
+[Fil-C](https://github.com/pizlonator/fil-c) takes the other route and checks every memory access at run time, often with no code changes. But its [manifesto](https://github.com/pizlonator/fil-c/blob/deluge/Manifesto.md) reports programs running about 1.5x to 4x slower than normal C. That is too much overhead for me.
 
 ## Performance
 
@@ -202,7 +172,7 @@ Compiler flags:
 2. [Agner Fog: Software optimization resources](https://www.agner.org/optimize/)
 3. [Google: Retrofitting spatial safety to hundreds of millions of lines of C++](https://security.googleblog.com/2024/11/retrofitting-spatial-safety-to-hundreds.html)
 4. [FTLC: C and C++ compiler by Rysana](https://rysana.com/ftlc)
-5. [How FTLC differs from GCC and Clang](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md)
+5. [KRAMPUS: Software analysis plugin for FTLC](https://github.com/chadbrewbaker/krampus)
 6. [Safe C: Memory safe C and C++](https://github.com/safe-c-project/safe-c)
 
 #coding
