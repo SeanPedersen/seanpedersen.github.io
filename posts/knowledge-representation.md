@@ -30,7 +30,17 @@ general principle: represent atomic semantic units (complex input should result 
 
 ## Neural Net Knowledge
 
-In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors).
+In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors). Normal dense weight matrices (optimized by gradient descent) are susceptible to adversarial examples (in classifiers) and hallucinations (in generators).
+
+>a neural network is just a very intricate arrangement of (nested) if-then-else statements. It is just an effect of the hardware lottery [1], that we've found a very efficient way of encoding and running those if-then-else statements as large matrices and activation functions because GPUs, designed primarily for spitting out pixels on the screen very fast, had (most of) the necessary ingredients in place.
+
+>The irreplaceable part, as far as I can tell, is not the neural-network as a structure for the model but optimization algorithms and objective (loss) functions as a way to find these heuristics / model parameters.
+>
+from [HN comment](https://news.ycombinator.com/item?id=51115880)
+
+
+
+Ref: https://trinkle23897.github.io/beating-neural-nets/
 
 Problems of normal NNs (including LLMs) weights:
 - Fractured representations in gradient descent optimized neural networks
@@ -61,6 +71,8 @@ The Fisher Information Matrix measures how sensitive the model's probability pre
 
 Cheap weight regularization scheme: [How to create beautiful internal representations (and grok 6× faster)](https://the-puzzler.github.io/blog/beautiful-on-the-inside/)
 
+Another weight regeularizer by me: [DREGA](https://seanpedersen.github.io/drega-knowledge-representation/)
+
 Plato's key (transfer knowledge between neural nets): [Good X thread](https://x.com/iamtrask/status/2127584792849830069)
 
 ### LLM Knowledge
@@ -90,6 +102,7 @@ Refs:
 
 ## References
 - https://seanpedersen.github.io/posts/structure-of-neural-latent-space/
+- https://seanpedersen.github.io/drega-knowledge-representation/
 - https://blog.jxmo.io/p/there-is-only-one-model
 - [Harnessing the Universal Geometry of Embeddings](https://arxiv.org/abs/2505.12540)
 - [Revisiting the Platonic Representation Hypothesis: An Aristotelian View](https://arxiv.org/abs/2602.14486) -> disproves (limits): [The Platonic Representation Hypothesis](https://arxiv.org/abs/2405.07987)
