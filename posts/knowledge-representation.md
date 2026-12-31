@@ -40,7 +40,11 @@ from [HN comment](https://news.ycombinator.com/item?id=51115880)
 
 
 
-Ref: https://trinkle23897.github.io/beating-neural-nets/
+Relevant refs:
+
+- https://blog.janestreet.com/visualizing-piecewise-linear-neural-networks/
+- https://leonardbereska.github.io/blog/2025/superposition/
+-  https://trinkle23897.github.io/beating-neural-nets/
 
 Problems of normal NNs (including LLMs) weights:
 - Fractured representations in gradient descent optimized neural networks
