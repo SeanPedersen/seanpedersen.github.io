@@ -16,15 +16,15 @@ Knowing the Kolmogorov complexity of a sequence means knowing every algorithmic 
 
 So how do we compute it?
 
-Sadly it is incomputable in praxis. What a bummer.
+Sadly it is incomputable, not just in practice but in principle: no algorithm can compute it for every sequence, even with unlimited time and memory. What a bummer.
 
 Computing the Kolmogorov complexity for an arbitrary sequence X of N bits length is a really tough nut to crack, since the search space of possible programs producing X is growing exponentially with respect to the input size N. And the real deal breaker: it entails the notorious halting problem, which is incomputable. The most obvious upper bound for K(X) is obviously the length N of X itself.
 
 We can still implement a program that generates 2^N different programs and filter out all invalid programs for the chosen programming language. We are left with an enormous list of valid programs with a length below N.
 
-Sadly we can not just execute this at least finite amount of programs, filter their outputs for the given sequence and be done by sorting the valid leftover programs by length. Some programs will take ages to terminate and some may even never - we could analyze this finite set of programs using formal verification techniques to determine if each programs halts or not but this endeavor would be impractical since the set grows exponentially.
+Sadly we can not just execute this at least finite amount of programs, filter their outputs for the given sequence and be done by sorting the valid leftover programs by length. Some programs will take ages to terminate and some may even never - we could try to determine for each program in this finite set if it halts using formal verification techniques, but the set grows exponentially and for some programs we would never find a proof.
 
-(Previously I wrote: "and we can not tell them apart, as Alan Turing proved with his infamous halting problem" -> which is wrong! Turing proved that there exists no algorithm that can determine if an **arbitrary** program halts or not. While the halting problem is undecidable in general, for a small, fixed set of programs, we can manually prove (or disprove) halting using mathematical reasoning or formal methods. However, this requires a separate proof per program and the number of programs up to length n grows as ~2^N - making it impractical beyond toy sizes (N ≲ 15). For real approximation, we must use timeouts.)
+(Previously I wrote: "and we can not tell them apart, as Alan Turing proved with his infamous halting problem" -> which is wrong! Turing proved that there exists no algorithm that can determine if an **arbitrary** program halts or not. For any finite set of programs a correct list of which ones halt does exist, the hard part is finding it. For very small programs we can manually prove (or disprove) halting using mathematical reasoning or formal methods, but this does not scale: any fixed consistent formal system (like ZFC) fails to settle the question for some specific programs. Chaitin showed the same limit for Kolmogorov complexity itself: beyond some constant c, such a system can not prove K(X) > c for any specific X. For real approximation, we must use timeouts.)
 
 ## Kolmogorov complexity extensions
 
@@ -54,7 +54,7 @@ This seemingly dirty trick is actually quite useful, it filters out programs tha
 
 Another nice fact is that lazily searching for the shortest programs is still optimal (within our approximating limits) since we are done when we find the first (thus shortest) program producing the input sequence X within our time limit, unless we want to continue searching for a potentially faster program (although it becomes less likely to find faster executing programs as their size grows).
 
-So have I just described a computable version of K(X)? No but a practical approximation. We search for the shortest program K(X, T=<42) that produces X within a predefined time / computational resource limit. Start with the shortest program and complexify it iteratively spanning a tree of all possible programs. Programs that do not halt or simply execute too long are simply discarded which is nice since we want efficient programs anyway.
+So have I just described a computable version of K(X)? Not of K(X) itself, but of its time-bounded variant, often written K^t(X), which is computable if we limit the number of execution steps instead of wall-clock seconds. It is an upper bound of the true K(X), but in general we can not know how close it is. We search for the shortest program K(X, T=<42) that produces X within a predefined time / computational resource limit. Start with the shortest program and complexify it iteratively spanning a tree of all possible programs. Programs that do not halt or simply execute too long are simply discarded which is nice since we want efficient programs anyway.
 
 ## Computing data complexities in the wild
 
