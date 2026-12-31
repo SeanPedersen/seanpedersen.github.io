@@ -105,6 +105,10 @@ Refs:
 - Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix subliminal learning
 - Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model (without degrading retrieval performance for the transformed vectors with the new model)?
 
+Ideas:
+
+- to solve vision perception (real rgb images) adv ex free we need 3D info (depth and video) to create a 3D prototype of the class and not just a compositional surface stats flat feature set classifier (inspired by SDR HTM theory)
+
 ## References
 - https://seanpedersen.github.io/posts/structure-of-neural-latent-space/
 - https://seanpedersen.github.io/drega-knowledge-representation/
