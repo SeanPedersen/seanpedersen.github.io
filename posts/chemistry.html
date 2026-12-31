@@ -1,0 +1,1708 @@
+---
+date: '2026-12-31'
+title: 'Chemistry: How Electrons Hold Atoms Together'
+tags: [science]
+---
+
+<style>
+    .chem {
+        --scene-width: 100%;
+        margin: 1.5rem 0;
+        background: var(--background-color); /* hides the article border behind wide rows */
+    }
+
+    @media (min-width: 760px) {
+        .chem {
+            --scene-width: min(62rem, calc(100vw - 3rem));
+            width: var(--scene-width);
+            margin-inline: calc((100% - var(--scene-width)) / 2);
+        }
+    }
+
+    /* From this width on the table of contents sits left of the article. */
+    @media (min-width: 1400px) {
+        .chem {
+            --scene-width: 48rem;
+        }
+    }
+
+    @media (min-width: 760px) {
+        #chem-bond {
+            --scene-width: 40rem;
+        }
+    }
+
+    .chem canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        background: #020204;
+    }
+
+    .chem [data-turn] {
+        cursor: grab;
+        touch-action: pan-y;
+    }
+
+    .chem [data-turn]:active {
+        cursor: grabbing;
+    }
+
+    .chem button {
+        padding: 0;
+        border: 1px solid #485674;
+        border-radius: 0.35rem;
+        background: #1c2940;
+        color: #e8effb;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .chem button:hover {
+        border-color: #9ab9ec;
+    }
+
+    .chem button:focus-visible,
+    .chem input:focus-visible {
+        outline: 2px solid #9ab9ec;
+        outline-offset: 1px;
+    }
+
+    .chem-gallery {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    .chem .chem-tile {
+        position: relative;
+        overflow: hidden;
+        background: #020204;
+    }
+
+    .chem-label {
+        position: absolute;
+        inset: 0.4rem 0.45rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font: 650 1rem / 1.1 var(--font-sans);
+        text-shadow: 0 1px 3px #000;
+        pointer-events: none;
+    }
+
+    .chem-label small {
+        font-size: 0.7rem;
+        font-weight: 400;
+    }
+
+    .chem-row {
+        display: grid;
+        grid-template-columns: repeat(var(--chem-columns, 3), minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    .chem-row canvas {
+        border-radius: 0.35rem;
+    }
+
+    .chem figure {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .chem figcaption {
+        margin: 0.5rem 0.2rem 0;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    .chem-wide {
+        grid-column: 1 / -1;
+    }
+
+    .chem-slider {
+        display: grid;
+        gap: 0.2rem;
+        margin-top: 0.8rem;
+    }
+
+    .chem-slider input {
+        width: 100%;
+        height: 2.2rem;
+        margin: 0;
+        accent-color: var(--primary-color);
+    }
+
+    .chem svg[data-curve] {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .chem svg text {
+        fill: currentColor;
+        font: 13px var(--font-sans);
+    }
+
+    .chem-detail {
+        box-sizing: border-box;
+        width: min(60rem, calc(100vw - 1.5rem));
+        max-height: calc(100dvh - 1.5rem);
+        padding: clamp(0.85rem, 2vw, 1.4rem);
+        border: 1px solid #485674;
+        border-radius: 0.75rem;
+        background: #101725;
+        color: #e8effb;
+        color-scheme: dark;
+        font-family: var(--font-sans);
+    }
+
+    .chem-detail::backdrop {
+        background: #050912c9;
+    }
+
+    .chem-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 1rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .chem-header h2,
+    .chem-header p {
+        margin: 0;
+        color: inherit;
+    }
+
+    .chem-header p {
+        margin-top: 0.3rem;
+        color: #b7c8e3;
+        font-size: 0.9rem;
+    }
+
+    .chem-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .chem-content [data-turn] {
+        width: min(100%, calc(100dvh - 15rem));
+        margin-inline: auto;
+        border-radius: 0.45rem;
+        touch-action: none;
+    }
+
+    .chem-content > * {
+        min-width: 0;
+    }
+
+    .chem-status {
+        min-height: 2.6em;
+        margin: 0.6rem 0;
+        font-size: 0.9rem;
+        line-height: 1.3;
+        text-align: center;
+    }
+
+    .chem-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .chem-controls button,
+    .chem-header button {
+        display: grid;
+        flex: none;
+        place-items: center;
+        min-width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .chem-controls [data-nuclei] {
+        padding: 0 0.8rem;
+    }
+
+    .chem-controls output {
+        min-width: 4ch;
+        text-align: center;
+    }
+
+    .chem button[aria-pressed="true"] {
+        border-color: #9ab9ec;
+        box-shadow: 0 0 0 1px #9ab9ec;
+    }
+
+    .chem [data-playback][data-playing] [data-play],
+    .chem [data-playback]:not([data-playing]) [data-pause] {
+        display: none;
+    }
+
+    .chem-orbitals {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+        gap: 0.5rem;
+        grid-auto-rows: max-content;
+        align-content: start;
+        max-height: calc(100dvh - 10rem);
+        overflow-y: auto;
+        padding: 0.15rem;
+    }
+
+    .chem .chem-orbital {
+        overflow: hidden;
+        background: #020204;
+        font-size: 0.75rem;
+        line-height: 1.25;
+        text-align: left;
+    }
+
+    .chem-orbital span {
+        display: block;
+        padding: 0.35rem 0.45rem;
+    }
+
+    .chem-orbital small {
+        display: block;
+        margin-top: 0.15rem;
+        color: #b7c8e3;
+        font-size: inherit;
+    }
+
+    .chem-orbital strong {
+        display: inline-block;
+        margin-top: 0.3rem;
+        padding: 0.05rem 0.35rem;
+        border-radius: 0.2rem;
+        background: #9ab9ec;
+        color: #101725;
+        font-weight: 600;
+    }
+
+    .chem-orbital strong[data-quiet] {
+        background: #1c2940;
+        color: #b7c8e3;
+        font-weight: 400;
+    }
+
+    .chem .chem-gap {
+        display: grid;
+        grid-template-columns: 3.9rem minmax(0, 1fr) minmax(0, 1.15fr);
+        align-items: center;
+        gap: 0.2rem 0.8rem;
+        width: 100%;
+        padding: 0.4rem 0.5rem;
+        border: 0;
+        border-bottom: 1px solid var(--related-posts-border);
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font-size: 0.85rem;
+        line-height: 1.35;
+        text-align: left;
+    }
+
+    .chem button.chem-gap:hover {
+        background: var(--list-item-hover-bg);
+    }
+
+    .chem .chem-axis {
+        border: 0;
+    }
+
+    .chem-track {
+        position: relative;
+        height: 1.5rem;
+    }
+
+    .chem-track > * {
+        position: absolute;
+        top: 50%;
+        font-style: normal;
+    }
+
+    .chem-track em {
+        transform: translate(-50%, -50%);
+        color: var(--light-text-color);
+        white-space: nowrap;
+    }
+
+    .chem-legend {
+        font-size: 0.85rem;
+    }
+
+    .chem-track [data-mark="gap"] {
+        transform: translateY(-50%);
+        background: var(--tag-bg);
+        font-size: 0.75rem;
+        line-height: 1.2rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .chem-track [data-mark]:not([data-mark="gap"]),
+    .chem-key {
+        box-sizing: border-box;
+        width: 0.8rem;
+        height: 0.8rem;
+        border: 2px solid var(--primary-color);
+        border-radius: 50%;
+        background: var(--background-color);
+    }
+
+    .chem-track [data-mark]:not([data-mark="gap"]) {
+        transform: translate(-50%, -50%);
+    }
+
+    .chem-key {
+        display: inline-block;
+        vertical-align: -0.1em;
+    }
+
+    .chem [data-mark="filled"] {
+        background: var(--primary-color) !important;
+    }
+
+    .chem [data-mark="half"] {
+        background: linear-gradient(90deg, var(--primary-color) 50%, transparent 50%) !important;
+    }
+
+    .chem-swatch {
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+    }
+
+    .chem-equation {
+        text-align: center;
+        font-size: 1.3rem;
+    }
+
+    @media (max-width: 700px) {
+        .chem-gallery {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .chem-label small {
+            display: none;
+        }
+
+        .chem .chem-gap {
+            grid-template-columns: 3.9rem minmax(0, 1fr);
+        }
+
+        .chem-verdict {
+            grid-column: 2;
+        }
+
+        .chem svg text {
+            font-size: 21px;
+        }
+
+        .chem-content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .chem-content [data-turn] {
+            width: min(100%, 45dvh);
+        }
+
+        .chem-orbitals {
+            display: flex;
+            max-height: none;
+            overflow-x: auto;
+        }
+
+        .chem .chem-orbital {
+            flex: 0 0 6.4rem;
+        }
+    }
+</style>
+
+<p>Chemistry is what electrons do when more than one nucleus is around. They settle into <a
+        href="https://en.wikipedia.org/wiki/Molecular_orbital">molecular orbitals</a>, waves that spread over the whole
+    molecule. The <a href="/posts/periodic-table">periodic table post</a> shows the orbitals of single atoms. Here are
+    the orbitals of molecules, also computed from the <a
+        href="https://en.wikipedia.org/wiki/Schr%C3%B6dinger_equation">Schrödinger equation</a>. Hover over a molecule to
+    spin it. Select it to see its outer orbitals.</p>
+
+<div class="chem" id="chem-molecules" hidden>
+    <div class="chem-gallery" data-gallery></div>
+    <dialog class="chem-detail" aria-labelledby="chem-detail-title">
+        <div class="chem-header">
+            <div>
+                <h2 id="chem-detail-title"></h2>
+                <p data-about></p>
+                <p data-behavior></p>
+            </div>
+            <form method="dialog">
+                <button aria-label="Close molecule" autofocus>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+        <div class="chem-content">
+            <div>
+                <canvas role="img" data-turn></canvas>
+                <p class="chem-status" data-status aria-live="polite"></p>
+                <div class="chem-controls" role="group" aria-label="View controls">
+                    <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
+                    <output data-zoom-level aria-label="Zoom level"></output>
+                    <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+                    <button type="button" data-playback>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path data-play d="M8 5v14l11-7z" />
+                            <path data-pause d="M7 5h4v14H7zm6 0h4v14h-4z" />
+                        </svg>
+                    </button>
+                    <button type="button" data-nuclei aria-pressed="true">Nuclei</button>
+                </div>
+            </div>
+            <div class="chem-orbitals" role="group" aria-label="Orbitals, lowest energy first" data-orbitals></div>
+        </div>
+    </dialog>
+</div>
+<p data-chem-error role="status" hidden>The orbital views need WebGL 2, which this browser does not offer.</p>
+<noscript>
+    <p>Enable JavaScript to see the orbitals.</p>
+</noscript>
+
+<h2 id="reading-the-pictures">Reading the pictures</h2>
+<p>An electron has no path you can draw. It has a <a href="https://en.wikipedia.org/wiki/Wave_function">wave
+        function</a> ψ, a number at every point in space. The Schrödinger equation says which waves can exist and what
+    energy E each one has:</p>
+<p class="chem-equation"><i>Ĥψ</i> = <i>Eψ</i></p>
+<p>Ĥ adds up the energy of motion and the electric pull and push between all charges. The glow is ψ², the chance of
+    finding the electron at that point (the <a href="https://en.wikipedia.org/wiki/Born_rule">Born rule</a>). The
+    brighter the spot, the more likely the electron. Black means almost never. The letters
+    mark the nuclei, one element symbol per atom. A nucleus is far too small to see at this scale.</p>
+<p>The colors show the sign of ψ: <span class="chem-swatch" style="background:#ff8a2b"></span> plus and <span
+        class="chem-swatch" style="background:#3d8bff"></span> minus. They are not electric charges. The sign matters
+    only when waves meet. Equal signs add up. Opposite signs cancel, which leaves a dark gap where the electron is never
+    found.</p>
+<p>Most pictures show one orbital, so at most two electrons. In a large molecule that lights up only a few atoms. The
+    others are not empty, their electrons sit in other orbitals. Pictures in <span class="chem-swatch"
+        style="background:#5fe0a0"></span> green add up all outer electrons. That is the full cloud of the molecule. It
+    has no sign.</p>
+
+<h2 id="why-atoms-bond">Why atoms bond</h2>
+<p>Take two hydrogen atoms, each with one electron. Bring them close and their waves overlap. Two waves in means two
+    waves out:</p>
+<ul>
+    <li><b>Bonding:</b> the waves add up. The electron spends more time between the nuclei and feels the pull of both.
+    </li>
+    <li><b>Antibonding:</b> the waves cancel in the middle. The electron is pushed to the outside.</li>
+</ul>
+<p>Move the slider to change the distance.</p>
+
+<div class="chem" id="chem-bond" hidden>
+    <div class="chem-row" style="--chem-columns:2">
+        <figure>
+            <canvas role="img" aria-label="Bonding orbital of two hydrogen atoms" data-bonding data-turn></canvas>
+            <figcaption>Bonding: one cloud around both nuclei</figcaption>
+        </figure>
+        <figure>
+            <canvas role="img" aria-label="Antibonding orbital of two hydrogen atoms" data-antibonding data-turn></canvas>
+            <figcaption>Antibonding: a gap in the middle</figcaption>
+        </figure>
+        <label class="chem-slider chem-wide">
+            <span>Distance between the nuclei: <output data-distance></output></span>
+            <input type="range" min="0" step="1" data-slider>
+        </label>
+        <figure class="chem-wide">
+            <svg viewBox="0 0 640 300" role="img"
+                aria-label="Energy of two hydrogen atoms against distance. With both electrons in the bonding orbital the energy has a minimum of minus 457 kilojoules per mole at 0.74 ångström. With one electron in each orbital the energy only rises as the atoms approach."
+                data-curve></svg>
+            <figcaption data-energy></figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>Both electrons fit into the bonding orbital, and the energy drops. That drop is the <a
+        href="https://en.wikipedia.org/wiki/Covalent_bond">covalent bond</a>. The lowest point is at 0.74 Å (one ångström
+    is a ten-billionth of a meter). That is the bond length. Push closer and the nuclei repel each other. Pull apart and
+    you must pay the energy back.</p>
+<p>The curve bottoms out at 457 kJ/mol. The measured cost of splitting H<sub>2</sub> is 436 kJ/mol. Most of the gap is
+    there because the nuclei never sit still, so a real molecule starts a little above the bottom.</p>
+
+<h2 id="counting-electrons">Counting electrons</h2>
+<p>An orbital holds at most two electrons, and they must have opposite spin. This is the <a
+        href="https://en.wikipedia.org/wiki/Pauli_exclusion_principle">Pauli exclusion principle</a> (more in the <a
+        href="/posts/physics">physics post</a>). Electrons fill the levels from the bottom up. So you can count how
+    strong a bond is:</p>
+<p style="text-align:center"><a href="https://en.wikipedia.org/wiki/Bond_order">bond order</a> = (bonding electrons −
+    antibonding electrons) / 2</p>
+<ul>
+    <li><b>Hydrogen, H<sub>2</sub>:</b> (2 − 0) / 2 = 1, a single bond.</li>
+    <li><b>Helium, He<sub>2</sub>:</b> (2 − 2) / 2 = 0. The antibonding pair undoes the bond, so helium stays single.
+    </li>
+    <li><b>Nitrogen, N<sub>2</sub>:</b> (8 − 2) / 2 = 3, a triple bond. It takes 946 kJ/mol to break, which is why the
+        nitrogen in air hardly reacts.</li>
+    <li><b>Oxygen, O<sub>2</sub>:</b> (8 − 4) / 2 = 2, a double bond that breaks at 498 kJ/mol.</li>
+</ul>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="N2:3">
+            <figcaption>N<sub>2</sub> bonding π, full</figcaption>
+        </figure>
+        <figure data-view="O2:5">
+            <figcaption>O<sub>2</sub> antibonding π*, one electron</figcaption>
+        </figure>
+        <figure data-view="O2:6">
+            <figcaption>O<sub>2</sub> the other π*, one electron</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>Oxygen has a twist. Its last two electrons find two antibonding levels of equal energy. They take one each, with
+    their spins in the same direction (<a
+        href="https://en.wikipedia.org/wiki/Hund's_rule_of_maximum_multiplicity">Hund's rule</a>). Two unpaired spins
+    make oxygen <a href="https://en.wikipedia.org/wiki/Paramagnetism">magnetic</a>. Liquid oxygen sticks to a strong
+    magnet. A drawing of O=O with paired electrons cannot explain that. The orbitals can.</p>
+
+<h2 id="unequal-sharing">Unequal sharing</h2>
+<p>Atoms differ in how hard they pull on shared electrons. This pull is called <a
+        href="https://en.wikipedia.org/wiki/Electronegativity">electronegativity</a>. On the Pauling scale sodium has
+    0.93, hydrogen 2.20, chlorine 3.16 and fluorine 3.98. The bigger the difference, the more the cloud leans to one
+    side.</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="H2:0">
+            <figcaption>H<sub>2</sub>: equal pull, equal share</figcaption>
+        </figure>
+        <figure data-view="HF:1">
+            <figcaption>HF: the cloud leans to fluorine (right)</figcaption>
+        </figure>
+        <figure data-view="NaCl:1">
+            <figcaption>NaCl: almost all on chlorine (right)</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>In HF the fluorine end becomes slightly negative and the hydrogen end slightly positive. The bond is polar. In NaCl
+    the outer electron of sodium has in effect moved over to chlorine. What is left is Na<sup>+</sup> next to
+    Cl<sup>−</sup>, held by plain electric attraction. This is an <a
+        href="https://en.wikipedia.org/wiki/Ionic_bonding">ionic bond</a>. Table salt is a huge grid of such ions. There
+    is no sharp line between the two kinds of bond, only more or less leaning.</p>
+
+<h2 id="shape">Molecules have shape</h2>
+<p>Methane, ammonia and water all have four pairs of outer electrons around the central atom. The pairs avoid each
+    other, and four pairs do that best by pointing to the corners of a tetrahedron. Pairs that bind no atom are <a
+        href="https://en.wikipedia.org/wiki/Lone_pair">lone pairs</a>. They take up more room and squeeze the bonds
+    together.</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="CH4:0">
+            <figcaption>CH<sub>4</sub>: no lone pair, 109.5° between bonds</figcaption>
+        </figure>
+        <figure data-view="NH3:3">
+            <figcaption>NH<sub>3</sub>: one lone pair on top, 106.7°</figcaption>
+        </figure>
+        <figure data-view="H2O:2">
+            <figcaption>H<sub>2</sub>O: two lone pairs, 104.5°</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>Shape has large effects. Water is bent, so its negative oxygen side and its positive hydrogen side do not cancel out.
+    Water molecules stick to each other through <a href="https://en.wikipedia.org/wiki/Hydrogen_bond">hydrogen
+        bonds</a>. That is why water boils at 100 °C. Methane weighs about the same, but it is symmetric and boils at
+    −161 °C.</p>
+
+<h2 id="double-bonds">Single and double bonds</h2>
+<p>Carbon can bind the same neighbor more than once. The first bond lies on the line between the nuclei. It is called a
+    <a href="https://en.wikipedia.org/wiki/Sigma_bond">σ bond</a>. The second one is a <a
+        href="https://en.wikipedia.org/wiki/Pi_bond">π bond</a>. It forms when two p orbitals overlap side by side, above
+    and below the line. Ethylene (C<sub>2</sub>H<sub>4</sub>) has both:</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="C2H4:3">
+            <figcaption>σ: along the C-C line</figcaption>
+        </figure>
+        <figure data-view="C2H4:5">
+            <figcaption>π: above and below it</figcaption>
+        </figure>
+        <figure data-view="C2H4:6">
+            <figcaption>π*: antibonding, empty</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>Side-by-side overlap is weaker. A C-C single bond takes about 345 kJ/mol to break and a C=C double bond about 611, so
+    the second bond adds only 266. Reactions often start there. The π bond also locks the molecule flat. Twist one end by
+    90° and the overlap is gone.</p>
+
+<h2 id="benzene">Electrons that belong to everyone</h2>
+<p>Benzene is a ring of six carbon atoms. On paper you would draw single and double bonds in turn. A single C-C bond is
+    about 1.54 Å long and a double bond 1.34 Å, so the ring should be uneven. It is not. All six bonds measure 1.40 Å. The
+    orbitals show why:</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="C6H6:10">
+            <figcaption>Lowest π: one ring above, one below</figcaption>
+        </figure>
+        <figure data-view="C6H6:13">
+            <figcaption>Highest filled π, first of two</figcaption>
+        </figure>
+        <figure data-view="C6H6:14">
+            <figcaption>Highest filled π, second of two</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>Six π electrons share three orbitals that run around the whole ring. No pair belongs to one bond. Spreading out this
+    way lowers the energy, and chemists call it <a href="https://en.wikipedia.org/wiki/Aromaticity">aromaticity</a>.
+    <a href="/posts/genetics">DNA</a> bases contain such rings too.</p>
+
+<h2 id="reactions">Reactions</h2>
+<p>A chemical reaction breaks some bonds and makes others. The atoms stay the same, only the electrons rearrange. Take
+    burning hydrogen:</p>
+<p style="text-align:center">2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O</p>
+<ul>
+    <li><b>Break</b> two H-H bonds and one O=O bond: 2 × 436 + 498 = 1370 kJ.</li>
+    <li><b>Make</b> four O-H bonds: 4 × 464 = 1856 kJ comes back.</li>
+    <li><b>Net:</b> 486 kJ is released as heat.</li>
+</ul>
+<p>Yet a mix of hydrogen and oxygen can sit for years. The old bonds must stretch before new ones form, and that costs <a
+        href="https://en.wikipedia.org/wiki/Activation_energy">activation energy</a>. A spark pays it for the first
+    molecules. Their heat pays for the next. A <a href="https://en.wikipedia.org/wiki/Catalysis">catalyst</a> offers a
+    cheaper route.</p>
+<p>Two orbitals decide much of what happens when molecules meet: the highest filled one (HOMO) and the lowest empty one
+    (LUMO). Electrons tend to flow from the HOMO of one molecule into the LUMO of the other. For ethylene these are the π
+    and π* pictures above. If electrons enter π*, they weaken the π bond, and the carbons are free to bind something new.
+    Repeat that many thousand times and you get polyethylene, the plastic in shopping bags.</p>
+
+<h2 id="loner-or-joiner">Loner or joiner?</h2>
+<p>Some molecules stay alone for ages. Others bond with whatever they hit. The rule behind it: <b>a molecule is reactive
+        if it can reach a lower total energy with a partner, and get there cheaply.</b> Both parts count. Hydrogen and
+    oxygen have much to gain from each other, but the way there is steep, so they wait for a spark.</p>
+<p>The gap between the highest filled and the
+    lowest empty orbital is a good first hint. With a wide gap, electrons have no cheap place to go. With a narrow gap,
+    or a half-filled orbital, they do. Select a row to see its orbitals.</p>
+<p>In O<sub>2</sub> and CH<sub>3</sub> the half-filled orbital sits inside the gap. It has a free place for one more
+    electron, so nothing has to climb the whole gap first.</p>
+
+<div class="chem" id="chem-gaps" hidden>
+    <div data-gaps></div>
+    <p class="chem-legend"><span class="chem-key" data-mark="filled"></span> highest filled &nbsp; <span
+            class="chem-key" data-mark="empty"></span> lowest empty &nbsp; <span class="chem-key"
+            data-mark="half"></span> half-filled</p>
+</div>
+
+<p>The two ends are clear. Neon is a <a href="https://en.wikipedia.org/wiki/Noble_gas">noble gas</a> with a full shell. The
+    next free orbital is a whole shell further out, so it bonds with almost nothing. The <a
+        href="https://en.wikipedia.org/wiki/Methyl_radical">methyl radical</a> CH<sub>3</sub> has one electron without a
+    partner. Two of them snap together into ethane the moment they meet.</p>
+<p>Yet the orbitals of these two look almost the same. Compare neon's 2p with the lone electron of CH<sub>3</sub>:</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row" style="--chem-columns:2">
+        <figure data-view="Ne:1">
+            <figcaption>Neon 2p: two electrons, full</figcaption>
+        </figure>
+        <figure data-view="CH3:3">
+            <figcaption>CH<sub>3</sub>: one electron, room for another</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>So the shape alone does not make an atom reactive, and neither does a lopsided cloud. A sodium atom is a perfect sphere
+    and reacts violently with water. What counts is whether the shell is unfinished: an electron is missing, loosely held,
+    or has a cheap empty place to go. A lopsided charge mostly decides where on the molecule the reaction starts.</p>
+<p>In a picture, look for three things, and check the electron count:</p>
+<ul>
+    <li><b>A half-filled orbital</b> wants a second electron (CH<sub>3</sub>, O<sub>2</sub>).</li>
+    <li><b>A lone pair that sticks out</b> can grab a proton (NH<sub>3</sub>, H<sub>2</sub>O, C<sub>2</sub>H<sub>5</sub>OH).</li>
+    <li><b>An open π cloud</b> lies away from the nuclei, where others can reach it (C<sub>2</sub>H<sub>4</sub>,
+        C<sub>2</sub>H<sub>2</sub>).</li>
+</ul>
+<p>The gap does not tell you everything. It misses in three ways:</p>
+<ul>
+    <li><b>Benzene</b> has a small gap but stays calm. Adding to the ring would break up its shared π electrons.</li>
+    <li><b>Hydrogen and methane</b> have wide gaps but burn well. The products lie far lower in energy. They only need a
+        spark to start.</li>
+    <li><b>Hydrogen fluoride</b> has one of the widest gaps, yet it is a dangerous acid. Its bond is so polar that it can
+        lose the hydrogen as a bare proton.</li>
+</ul>
+
+<p>The alcohol we drink, <a href="https://en.wikipedia.org/wiki/Ethanol">ethanol</a>, plays both roles. Its highest filled
+    orbital is a lone pair on oxygen, almost the same as in water:</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="C2H5OH:all">
+            <figcaption>Ethanol: all 20 outer electrons</figcaption>
+        </figure>
+        <figure data-view="H2O:3">
+            <figcaption>Water: lone pair on oxygen</figcaption>
+        </figure>
+        <figure data-view="C2H5OH:9">
+            <figcaption>Ethanol: the same lone pair, with a tail</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>So this end joins in with water through hydrogen bonds, and the two mix in any ratio. The C<sub>2</sub>H<sub>5</sub> tail
+    has no such orbital and behaves more like methane. With oxygen from the air, ethanol has a lot of energy to give
+    off, but it needs a flame to start. That is why it keeps in a closed bottle. Your liver manages without a flame. An
+    enzyme, <a href="https://en.wikipedia.org/wiki/Alcohol_dehydrogenase">alcohol dehydrogenase</a>, is the catalyst that
+    makes the way cheap.</p>
+
+<p><a href="https://en.wikipedia.org/wiki/LSD">LSD</a> is the giant here, with 49 atoms. Its top orbital spreads over
+    several joined rings:</p>
+
+<div class="chem" data-row hidden>
+    <div class="chem-row">
+        <figure data-view="LSD:all">
+            <figcaption>All 126 outer electrons</figcaption>
+        </figure>
+        <figure data-view="LSD:5">
+            <figcaption>Highest filled: π cloud over the rings</figcaption>
+        </figure>
+        <figure data-view="LSD:2">
+            <figcaption>Lone pair on the amine nitrogen</figcaption>
+        </figure>
+    </div>
+</div>
+
+<p>The gap is about 10 eV, narrower than in benzene. <a href="https://pubmed.ncbi.nlm.nih.gov/9788528/">Light can break LSD
+        down</a>, so it keeps best in the dark. But in the brain it works without any reaction. LSD contains the same
+    double ring as the messenger <a href="https://en.wikipedia.org/wiki/Serotonin">serotonin</a>, so it fits into the same
+    pocket on nerve cells. The amine lone pair catches a proton, and the positive charge helps hold the molecule in place.
+    Part of the receptor then <a href="https://pubmed.ncbi.nlm.nih.gov/28129538/">closes over it like a lid</a>, and it
+    leaves very slowly. A molecule can have a strong effect and never form a new covalent bond.</p>
+
+<h2 id="how-it-works">How the pictures are made</h2>
+<p>The Schrödinger equation has an exact solution on paper for one electron and one nucleus. For real molecules a
+    computer has to find a close one:</p>
+<ol>
+    <li>Fix the nuclei at their measured positions. For ethanol I used typical bond lengths and angles, for LSD a shape
+        from a simpler model (the MMFF94s force field).</li>
+    <li>Write each molecular orbital as a sum of atomic orbitals, each built from <a
+            href="https://en.wikipedia.org/wiki/Gaussian_orbital">Gaussian functions</a> (the 6-31G set).</li>
+    <li>Find the best weights with the <a
+            href="https://en.wikipedia.org/wiki/Hartree%E2%80%93Fock_method">Hartree-Fock method</a>. Each electron moves
+        in the average field of all others. Repeat until nothing changes.</li>
+</ol>
+<p>I ran this step once with PySCF. This page stores only the weights. Your browser adds up the Gaussians on a 3D grid,
+    and a <a href="https://en.wikipedia.org/wiki/WebGL">WebGL</a> shader sends a ray through that grid for each pixel and
+    collects ψ² on the way. Brightness is scaled for each picture, so do not compare it between them. The
+    green totals are the exact sum of the filled orbitals. Only for LSD, with 63 of them, I stored a fitted sum that is
+    within 4% of the full result.</p>
+<p>The average field is a simplification. Real electrons also dodge each other one by one (<a
+        href="https://en.wikipedia.org/wiki/Electronic_correlation">correlation</a>). So read the energy levels as good
+    estimates. In N<sub>2</sub>, for example, this method puts the π pair just above the top σ level, while experiments
+    find the reverse order. The H<sub>2</sub> energy curve does include correlation. It uses a larger set of functions
+    (cc-pVQZ) and full configuration interaction. Levels above
+    zero are rough in this function set, so trust the order of the gaps more than their size. Neon has no computed empty level
+    here, because the set does not include its next shell. The deep inner electrons take almost no part in bonding, so I left them
+    out.</p>
+
+<h2 id="references">References</h2>
+<ol>
+    <li><a href="https://openstax.org/books/chemistry-2e/pages/8-4-molecular-orbital-theory">OpenStax Chemistry 2e:
+            Molecular Orbital Theory</a></li>
+    <li><a href="https://openstax.org/books/chemistry-2e/pages/7-5-strengths-of-ionic-and-covalent-bonds">OpenStax
+            Chemistry 2e: Strengths of Ionic and Covalent Bonds</a>, source of the bond energies.</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/28129538/">Crystal Structure of an LSD-Bound Human Serotonin Receptor</a>,
+        Cell 2017.</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/9788528/">Stability study of LSD under various storage conditions</a>,
+        1998.</li>
+    <li><a href="https://cccbdb.nist.gov/expgeom1x.asp">NIST CCCBDB: Experimental Geometry Data</a>, measured bond
+        lengths and angles.</li>
+    <li><a
+            href="https://chem.libretexts.org/Courses/Pacific_Union_College/Quantum_Chemistry/09%3A_Chemical_Bonding_in_Diatomic_Molecules/9.10%3A_Molecular_Orbital_Theory_Predicts_that_Molecular_Oxygen_is_Paramagnetic">LibreTexts:
+            Molecular Orbital Theory Predicts that Molecular Oxygen is Paramagnetic</a></li>
+    <li><a href="https://pyscf.org/">PySCF, the Python simulations of chemistry framework</a></li>
+</ol>
+
+<script type="text/plain" id="chem-glsl">#version 300 es
+precision highp float;
+precision highp sampler3D;
+
+const int STEPS = 150;
+const float FOCAL = 3.2;
+const float GLOW = 3.6;
+const float ABSORPTION = 1.7;
+const float PEAK_DENSITY = 2.2; // density, relative to uLevel, halfway to the brightest color
+const vec3 PLUS_COLOR = vec3(0.80, 0.17, 0.02);
+const vec3 PLUS_PEAK = vec3(1.6, 1.05, 0.42);
+const vec3 MINUS_COLOR = vec3(0.02, 0.17, 0.80);
+const vec3 MINUS_PEAK = vec3(0.42, 1.10, 1.6);
+const vec3 TOTAL_COLOR = vec3(0.02, 0.42, 0.24);
+const vec3 TOTAL_PEAK = vec3(0.75, 1.5, 1.0);
+const vec3 BACKGROUND = vec3(0.008, 0.008, 0.015);
+
+uniform sampler3D uPsi;
+uniform bool uIsTotal;     // all outer electrons together: no sign, own color
+uniform float uHalf;       // half edge length of the sampled cube, in bohr
+uniform float uLevel;      // density at the edge of the region holding half the electron
+uniform float uFrame;      // radius that fits the view
+uniform float uResolution;
+uniform mat3 uRotation;    // view space to molecule space
+out vec4 outputColor;
+
+void main() {
+    vec2 screen = (2.0 * gl_FragCoord.xy - uResolution) / uResolution;
+    vec3 origin = uRotation * vec3(0.0, 0.0, uFrame * FOCAL * 1.05);
+    vec3 ray = uRotation * normalize(vec3(screen, -FOCAL));
+
+    vec3 glow = vec3(0.0);
+    float visible = 1.0;
+    float along = dot(origin, ray);
+    float discriminant = along * along - dot(origin, origin) + uHalf * uHalf;
+    if (discriminant > 0.0) {
+        float halfChord = sqrt(discriminant);
+        float stepSize = 2.0 * uHalf / float(STEPS);
+        float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        float start = max(-along - halfChord, 0.0) + jitter * stepSize;
+        for (float t = start; t < halfChord - along; t += stepSize) {
+            float psi = texture(uPsi, (origin + t * ray) / (2.0 * uHalf) + 0.5).r;
+            float density = psi * psi / uLevel;
+            float probability = density * stepSize / uFrame;
+            float peak = density * density / (density * density + PEAK_DENSITY * PEAK_DENSITY);
+            vec3 color = uIsTotal ? mix(TOTAL_COLOR, TOTAL_PEAK, peak)
+                : psi > 0.0 ? mix(PLUS_COLOR, PLUS_PEAK, peak) : mix(MINUS_COLOR, MINUS_PEAK, peak);
+            glow += visible * probability * color;
+            visible *= exp(-ABSORPTION * probability);
+            if (visible < 0.01) break;
+        }
+    }
+
+    vec3 color = 1.0 - exp(-GLOW * glow);
+    outputColor = vec4(color + BACKGROUND, 1.0);
+}
+</script>
+
+<script type="application/json" id="chem-data">{"basis":{"H":[[0,[18.7311,2.82539,0.640122],[0.214935,0.364571,0.415051]],[0,[0.161278],[0.181381]]],"F":[[0,[7001.71,1051.37,239.286,67.3974,21.52,7.4031],[0.992643,1.83123,2.96611,3.90926,3.3559,1.14071]],[0,[20.848,4.80831,1.34407],[-0.754511,-0.338921,1.00415]],[0,[0.358151],[0.329959]],[1,[20.848,4.80831,1.34407],[4.54838,3.51072,1.49035]],[1,[0.358151],[0.394933]]],"Na":[[0,[9993.2,1499.89,341.951,94.6797,29.7345,10.0063],[1.3803,2.54344,4.12053,5.46494,4.47626,1.25572]],[0,[150.963,35.5878,11.1683,3.90201,1.38177,0.466382],[-0.108724,-0.456493,-0.477874,0.370802,0.587408,0.123104]],[0,[0.497966,0.084353,0.066635],[-0.104989,-0.0146921,0.115301]],[0,[0.0259544],[0.0460859]],[1,[150.963,35.5878,11.1683,3.90201,1.38177,0.466382],[3.77264,4.39976,4.1565,2.64706,0.964314,0.150128]],[1,[0.497966,0.084353,0.066635],[-0.0137278,0.061582,0.00288862]],[1,[0.0259544],[0.0148492]]],
+"Cl":[[0,[25180.1,3780.35,860.474,242.145,77.3349,26.247],[2.61135,4.82215,7.82389,10.3883,8.97779,2.80876]],[0,[491.765,116.984,37.4153,13.7834,5.45215,2.22588],[-0.170988,-0.778649,-1.21327,0.229506,1.49869,0.604202]],[0,[3.18649,1.14427,0.420377],[-0.42806,0.0485637,0.394476]],[0,[0.142657],[0.165436]],[1,[491.765,116.984,37.4153,13.7834,5.45215,2.22588],[13.1688,16.6264,17.1314,12.4149,5.38583,0.977199]],[1,[3.18649,1.14427,0.420377],[-0.0867734,0.545848,0.358735]],[1,[0.142657],[0.12497]]],"O":[[0,[5484.67,825.235,188.047,52.9645,16.8976,5.79964],[0.831735,1.53081,2.47715,3.25628,2.79289,0.954938]],[0,[15.5396,3.59993,1.01376],[-0.617934,-0.275721,0.814208]],[0,[0.270006],[0.266956]],[1,[15.5396,3.59993,1.01376],[3.11695,2.40144,1.05436]],[1,[0.270006],[0.277432]]],"N":[[0,[4173.51,627.458,142.902,40.2343,12.8202,4.39044],[0.679008,1.25046,2.02037,2.64421,2.265,0.779187]],[0,[11.6264,2.71628,0.772218],[-0.515874,-0.255024,0.672734]],[0,[0.212031],[0.222695]],[1,[11.6264,2.71628,0.772218],[2.06806,1.61001,0.76449]],[1,[0.212031],[0.205088]]],
+"C":[[0,[3047.52,457.37,103.949,29.2102,9.28666,3.16393],[0.536334,0.989451,1.59728,2.07919,1.77417,0.61258]],[0,[7.86827,1.88129,0.544249],[-0.399556,-0.184155,0.51639]],[0,[0.168714],[0.187618]],[1,[7.86827,1.88129,0.544249],[1.29608,0.993754,0.495953]],[1,[0.168714],[0.154128]]],"Ne":[[0,[8425.85,1268.52,289.621,81.859,26.2515,9.09472],[1.18109,2.17189,3.50801,4.60407,3.9097,1.30041]],[0,[26.5321,6.10176,1.69627],[-0.892489,-0.404428,1.19469]],[0,[0.445819],[0.388847]],[1,[26.5321,6.10176,1.69627],[6.17223,4.77774,1.98658]],[1,[0.445819],[0.519264]]]},"densityShells":{"H":[[0,8],[0,3],[1,1.3],[1,0.6],[1,0.3],[0,0.15]],"heavy":[[0,40],[0,14],[0,5],[2,2.6],[2,1.2],[2,0.6],[2,0.32],[0,0.17]]},"molecules":{"H2":{"name":"Hydrogen","about":"The simplest molecule: two nuclei, two electrons, one bond.","kind":"Slow starter","reason":"Strong bond. Burns once a spark breaks it.","featured":0,"atoms":[["H",-0.7001,0,0],["H",0.7001,0,0]],"levels":[{"label":"σ bond","members":[0]},
+{"label":"σ* antibonding","members":[1]}],"orbitals":[{"e":-16.2,"n":2,"level":0.028122,"extent":2.88,"c":[0.3268,0.2721,0.3268,0.2721]},
+{"e":6.48,"n":0,"level":0.0081924,"extent":4.44,"c":[0.1228,1.7124,-0.1228,-1.7124]}],"total":{"electrons":2,"level":0.055726,"extent":2.87}},"HF":{"name":"Hydrogen fluoride","about":"Fluorine pulls the shared electrons to its side.","kind":"Joiner","reason":"Big gap, but the bond is so lopsided that it hands its proton to others.","featured":1,"atoms":[["H",-0.8663,0,0],["F",0.8663,0,0]],"levels":[{"label":"Fluorine 2s","members":[0]},
+{"label":"σ bond","members":[1]},
+{"label":"Fluorine lone pairs","members":[2,3]},
+{"label":"σ* antibonding","members":[4]}],"orbitals":[{"e":-43.26,"n":2,"level":0.076734,"extent":2.44,"c":[0.1324,-0.014,-0.2305,0.4972,0.5294,-0.0843,0,0,-0.0471,0,0]},
+{"e":-20.11,"n":2,"level":0.063809,"extent":3.16,"c":[-0.2931,-0.1078,-0.0618,0.137,0.2442,0.5483,0,0,0.3496,0,0]},
+{"e":-17.17,"n":2,"level":0.089769,"extent":2.82,"c":[0,0,0,0,0,0,0.6605,0,0,0.4902,0]},
+{"e":-17.17,"n":2,"level":0.089769,"extent":2.82,"c":[0,0,0,0,0,0,0,0.6605,0,0,0.4902]},
+{"e":5.71,"n":0,"level":0.0091615,"extent":4.56,"c":[0.0956,1.3597,0.063,-0.0799,-0.7313,0.2668,0,0,0.449,0,0]}],"total":{"electrons":8,"level":0.43556,"extent":2.78}},"NaCl":{"name":"Sodium chloride","about":"One salt unit. The filled levels sit on chlorine, the lowest empty one on sodium.","kind":"Joiner","reason":"An empty level below zero on sodium. Units clump into a crystal.","featured":1,"atoms":[["Na",-2.2299,0,0],["Cl",2.2299,0,0]],"levels":[{"label":"Chlorine 3s","members":[0]},
+{"label":"Chlorine 3p, along the bond","members":[1]},
+{"label":"Chlorine 3p, sideways","members":[2,3]},
+{"label":"Sodium 3s","members":[4]}],"orbitals":[{"e":-25.56,"n":2,"level":0.023109,"extent":4.71,"c":[0.0057,-0.0324,0.0144,-0.0042,-0.0563,0,0,0.0048,0,0,-0.0013,0,0,0.0804,-0.3733,0.7061,0.3905,0.0168,0,0,-0.04,0,0,-0.031,0,0]},
+{"e":-9.88,"n":2,"level":0.016486,"extent":6.12,"c":[-0.0155,0.0862,-0.1603,0.0384,0.0821,0,0,-0.0664,0,0,0.0313,0,0,0.0078,-0.0329,0.0869,0.0399,-0.2621,0,0,0.6639,0,0,0.4108,0,0]},
+{"e":-9.49,"n":2,"level":0.017327,"extent":5.27,"c":[0,0,0,0,0,-0.031,0,0,0.0532,0,0,0.0252,0,0,0,0,0,0,-0.2655,0,0,0.6726,0,0,0.4465,0]},
+{"e":-9.49,"n":2,"level":0.017327,"extent":5.27,"c":[0,0,0,0,0,0,-0.031,0,0,0.0532,0,0,0.0252,0,0,0,0,0,0,-0.2655,0,0,0.6726,0,0,0.4465]},
+{"e":-0.51,"n":0,"level":0.00092395,"extent":10.89,"c":[0.0213,-0.1569,-0.0028,0.8705,0.0685,0,0,-0.1405,0,0,-0.4238,0,0,-0.0033,0.0136,-0.0391,0.0053,-0.0333,0,0,0.0828,0,0,0.0785,0,0]}],"total":{"electrons":8,"level":0.1108,"extent":5.41}},"H2O":{"name":"Water","about":"Bent, with 104.5° between the two O-H bonds.","kind":"Joiner","reason":"Lone pairs grab protons and hydrogen bonds.","featured":3,"atoms":[["O",0,0,0],["H",1.4304,-1.1072,0],["H",-1.4304,-1.1072,0]],"levels":[{"label":"Oxygen 2s with both H","members":[0]},
+{"label":"O-H bonds","members":[1]},
+{"label":"O-H bonds and lone pair","members":[2]},
+{"label":"Lone pair (oxygen 2p)","members":[3]},
+{"label":"σ* antibonding","members":[4]}],"orbitals":[{"e":-36.91,"n":2,"level":0.04722,"extent":2.72,"c":[-0.2124,0.4691,0.4792,0,-0.1117,0,0,-0.0604,0,0.1402,-0.0083,0.1402,-0.0083]},
+{"e":-19.33,"n":2,"level":0.038897,"extent":3.36,"c":[0,0,0,0.5059,0,0,0.2693,0,0,0.2633,0.1236,-0.2633,-0.1236]},
+{"e":-15.26,"n":2,"level":0.039787,"extent":3.08,"c":[-0.0759,0.1809,0.3067,0,0.5507,0,0,0.4028,0,-0.1439,-0.0803,-0.1439,-0.0803]},
+{"e":-13.64,"n":2,"level":0.052089,"extent":2.8,"c":[0,0,0,0,0,0.6418,0,0,0.5098,0,0,0,0]},
+{"e":5.55,"n":0,"level":0.0050103,"extent":5.33,"c":[-0.085,0.1039,1.182,0,-0.2304,0,0,-0.475,0,-0.0576,-0.9931,-0.0576,-0.9931]}],"total":{"electrons":8,"level":0.25176,"extent":3.1}},"NH3":{"name":"Ammonia","about":"A flat pyramid with a lone pair on top. That pair can catch a proton, which makes ammonia a base.","kind":"Joiner","reason":"The lone pair sticks out and catches protons.","featured":3,"atoms":[["N",0,0,0],["H",0,-0.72,1.7717],["H",-1.5343,-0.72,-0.8858],["H",1.5343,-0.72,-0.8858]],"levels":[{"label":"Nitrogen 2s with all H","members":[0]},
+{"label":"N-H bonds","members":[1,2]},
+{"label":"Lone pair","members":[3]},
+{"label":"σ* antibonding","members":[4]}],"orbitals":[{"e":-31.25,"n":2,"level":0.029354,"extent":2.99,"c":[-0.1995,0.412,0.4587,0,-0.1048,0,0,-0.0609,0,0.1387,0.0027,0.1387,0.0027,0.1387,0.0027]},
+{"e":-16.99,"n":2,"level":0.026497,"extent":3.81,"c":[0,0,0,0.4076,0,0.2353,0.2196,0,0.1268,0.1493,0.0905,-0.2986,-0.1811,0.1493,0.0905]},
+{"e":-16.99,"n":2,"level":0.029344,"extent":3.68,"c":[0,0,0,-0.2353,0,0.4076,-0.1268,0,0.2196,0.2586,0.1568,0,0,-0.2586,-0.1568]},
+{"e":-11.29,"n":2,"level":0.029718,"extent":3.29,"c":[-0.0649,0.1596,0.2354,0,0.5526,0,0,0.5007,0,-0.0555,-0.0343,-0.0555,-0.0343,-0.0555,-0.0343]},
+{"e":5.86,"n":0,"level":0.0033735,"extent":5.46,"c":[-0.1138,0.1079,1.8247,0,-0.1554,0,0,-0.4659,0,-0.0344,-0.9433,-0.0344,-0.9433,-0.0344,-0.9433]}],"total":{"electrons":8,"level":0.16368,"extent":3.41}},
+"CH4":{"name":"Methane","about":"Four equal C-H bonds that point to the corners of a tetrahedron.","kind":"Slow starter","reason":"Strong bonds on all sides. Burns after a spark.","featured":1,"atoms":[["C",0,0,0],["H",1.186,1.186,1.186],["H",1.186,-1.186,-1.186],["H",-1.186,1.186,-1.186],["H",-1.186,-1.186,1.186]],"levels":[{"label":"Carbon 2s with all H","members":[0]},
+{"label":"C-H bonds (carbon 2p)","members":[1,2,3]},
+{"label":"σ* antibonding","members":[4]}],"orbitals":[{"e":-25.77,"n":2,"level":0.018113,"extent":3.28,"c":[-0.197,0.3735,0.3845,0,0,0,0,0,0,0.1345,0.0332,0.1345,0.0332,0.1345,0.0332,0.1345,0.0332]},
+{"e":-14.8,"n":2,"level":0.016297,"extent":3.82,"c":[0,0,0,0,0,0.4365,0,0,0.2221,0.1738,0.1419,-0.1738,-0.1419,-0.1738,-0.1419,0.1738,0.1419]},
+{"e":-14.8,"n":2,"level":0.016297,"extent":3.82,"c":[0,0,0,0,0.4365,0,0,0.2221,0,0.1738,0.1419,-0.1738,-0.1419,0.1738,0.1419,-0.1738,-0.1419]},
+{"e":-14.8,"n":2,"level":0.016297,"extent":3.82,"c":[0,0,0,0.4365,0,0,0.2221,0,0,0.1738,0.1419,0.1738,0.1419,-0.1738,-0.1419,-0.1738,-0.1419]},
+{"e":6.95,"n":0,"level":0.0026349,"extent":5.7,"c":[-0.1538,0.0937,2.7719,0,0,0,0,0,0,0.0027,-1.0383,0.0027,-1.0383,0.0027,-1.0383,0.0027,-1.0383]}],"total":{"electrons":8,"level":0.11226,"extent":3.72}},"N2":{"name":"Nitrogen","about":"One σ bond and two π bonds make a triple bond.","kind":"Loner","reason":"The triple bond is very hard to open.","featured":3,"atoms":[["N",-1.0375,0,0],["N",1.0375,0,0]],"levels":[{"label":"σ from 2s","members":[0]},
+{"label":"σ* from 2s","members":[1]},
+{"label":"σ from 2p","members":[2]},
+{"label":"π bonds","members":[3,4]},
+{"label":"π* antibonding","members":[5,6]}],"orbitals":[{"e":-41.55,"n":2,"level":0.063911,"extent":2.08,"c":[-0.1571,0.3602,0.1725,0.2425,0,0,0.019,0,0,-0.1571,0.3602,0.1725,-0.2425,0,0,-0.019,0,0]},
+{"e":-21.09,"n":2,"level":0.025739,"extent":3.56,"c":[-0.1469,0.3401,0.5634,-0.2011,0,0,-0.0324,0,0,0.1469,-0.3401,-0.5634,-0.2011,0,0,-0.0324,0,0]},
+{"e":-17.13,"n":2,"level":0.031089,"extent":3.78,"c":[0.0584,-0.0847,-0.3391,0.4675,0,0,0.1789,0,0,0.0584,-0.0847,-0.3391,-0.4675,0,0,-0.1789,0,0]},
+{"e":-16.93,"n":2,"level":0.025035,"extent":3.19,"c":[0,0,0,0,0.4431,0,0,0.254,0,0,0,0,0,0.4431,0,0,0.254,0]},
+{"e":-16.93,"n":2,"level":0.025035,"extent":3.19,"c":[0,0,0,0,0,0.4431,0,0,0.254,0,0,0,0,0,0.4431,0,0,0.254]},
+{"e":4.1,"n":0,"level":0.01803,"extent":4.03,"c":[0,0,0,0,0.4474,0,0,0.6691,0,0,0,0,0,-0.4474,0,0,-0.6691,0]},
+{"e":4.1,"n":0,"level":0.01803,"extent":4.03,"c":[0,0,0,0,0,0.4474,0,0,0.6691,0,0,0,0,0,-0.4474,0,0,-0.6691]}],"total":{"electrons":10,"level":0.22275,"extent":3.39}},"O2":{"name":"Oxygen","about":"Two π* levels hold one electron each. This makes oxygen magnetic.","kind":"Slow starter","reason":"Two half-filled orbitals. Attacks almost anything, but most reactions need heat.","featured":5,"atoms":[["O",-1.1414,0,0],["O",1.1414,0,0]],"levels":[{"label":"σ from 2s","members":[0]},
+{"label":"σ* from 2s","members":[1]},
+{"label":"σ from 2p","members":[2]},
+{"label":"π bonds","members":[3,4]},
+{"label":"π* antibonding","members":[5,6]},
+{"label":"σ* antibonding","members":[7]}],"orbitals":[{"e":-45.98,"n":2,"level":0.051857,"extent":2.29,"c":[-0.1539,0.3665,0.2392,0.1771,0,0,0.0415,0,0,-0.1539,0.3665,0.2392,-0.1771,0,0,-0.0415,0,0]},
+{"e":-29.97,"n":2,"level":0.036728,"extent":3.23,"c":[-0.164,0.3917,0.5083,-0.1271,0,0,0.0006,0,0,0.164,-0.3917,-0.5083,-0.1271,0,0,0.0006,0,0]},
+{"e":-19.69,"n":2,"level":0.049226,"extent":3.58,"c":[0.0551,-0.1104,-0.2591,0.4731,0,0,0.2309,0,0,0.0551,-0.1104,-0.2591,-0.4731,0,0,-0.2309,0,0]},
+{"e":-19.48,"n":2,"level":0.02989,"extent":3.05,"c":[0,0,0,0,0.4525,0,0,0.281,0,0,0,0,0,0.4525,0,0,0.281,0]},
+{"e":-19.48,"n":2,"level":0.02989,"extent":3.05,"c":[0,0,0,0,0,0.4525,0,0,0.281,0,0,0,0,0,0.4525,0,0,0.281]},
+{"e":-6.24,"n":1,"level":0.044957,"extent":3.2,"c":[0,0,0,0,0.5444,0,0,0.3834,0,0,0,0,0,-0.5444,0,0,-0.3834,0]},
+{"e":-6.24,"n":1,"level":0.044957,"extent":3.2,"c":[0,0,0,0,0,0.5444,0,0,0.3834,0,0,0,0,0,-0.5444,0,0,-0.3834]},
+{"e":11.77,"n":0,"level":0.022463,"extent":4.48,"c":[-0.0931,0.2238,1.311,0.4503,0,0,1.2348,0,0,0.0931,-0.2238,-1.311,0.4503,0,0,1.2348,0,0]}],"total":{"electrons":12,"level":0.33982,"extent":3.1}},
+"CO2":{"name":"Carbon dioxide","about":"A straight molecule. Its π orbitals reach over all three atoms.","kind":"Loner","reason":"Carbon has already bound all the oxygen it can.","featured":4,"atoms":[["O",-2.1921,0,0],["C",0,0,0],["O",2.1921,0,0]],"levels":[{"label":"Oxygen 2s, equal signs","members":[0]},
+{"label":"Oxygen 2s, opposite signs","members":[1]},
+{"label":"σ bonds, equal signs","members":[2]},
+{"label":"σ bonds, opposite signs","members":[3]},
+{"label":"π bonds","members":[4,5]},
+{"label":"Oxygen lone pairs","members":[6,7]},
+{"label":"π* antibonding","members":[8,9]}],"orbitals":[{"e":-42.67,"n":2,"level":0.024543,"extent":3.44,"c":[-0.1343,0.2997,0.2848,0.1287,0,0,0.0581,0,0,-0.1517,0.3134,-0.0247,0,0,0,0,0,0,-0.1343,0.2997,0.2848,-0.1287,0,0,-0.0581,0,0]},
+{"e":-41.31,"n":2,"level":0.034742,"extent":3.49,"c":[0.1458,-0.3245,-0.2656,-0.1211,0,0,-0.0201,0,0,0,0,0,0.352,0,0,-0.0252,0,0,-0.1458,0.3245,0.2656,-0.1211,0,0,-0.0201,0,0]},
+{"e":-21.65,"n":2,"level":0.021357,"extent":4.51,"c":[0.0915,-0.2103,-0.3408,0.3242,0,0,0.1484,0,0,-0.129,0.3622,0.1723,0,0,0,0,0,0,0.0915,-0.2103,-0.3408,-0.3242,0,0,-0.1484,0,0]},
+{"e":-20.08,"n":2,"level":0.034333,"extent":4.51,"c":[-0.0696,0.163,0.2952,-0.3797,0,0,-0.1661,0,0,0,0,0,0.4068,0,0,0.0008,0,0,0.0696,-0.163,-0.2952,-0.3797,0,0,-0.1661,0,0]},
+{"e":-19.98,"n":2,"level":0.018254,"extent":3.93,"c":[0,0,0,0,0.3607,0,0,0.2044,0,0,0,0,0,0.3845,0,0,0.1517,0,0,0,0,0,0.3607,0,0,0.2044,0]},
+{"e":-19.98,"n":2,"level":0.018254,"extent":3.93,"c":[0,0,0,0,0,0.3607,0,0,0.2044,0,0,0,0,0,0.3845,0,0,0.1517,0,0,0,0,0,0.3607,0,0,0.2044]},
+{"e":-14.63,"n":2,"level":0.0284,"extent":4.25,"c":[0,0,0,0,0.4622,0,0,0.3619,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.4622,0,0,-0.3619,0]},
+{"e":-14.63,"n":2,"level":0.0284,"extent":4.25,"c":[0,0,0,0,0,0.4622,0,0,0.3619,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.4622,0,0,-0.3619]},
+{"e":4.94,"n":0,"level":0.017535,"extent":4.4,"c":[0,0,0,0,-0.3397,0,0,-0.4563,0,0,0,0,0,0.5524,0,0,0.7517,0,0,0,0,0,-0.3397,0,0,-0.4563,0]},
+{"e":4.94,"n":0,"level":0.017535,"extent":4.4,"c":[0,0,0,0,0,-0.3397,0,0,-0.4563,0,0,0,0,0,0.5524,0,0,0.7517,0,0,0,0,0,-0.3397,0,0,-0.4563]}],"total":{"electrons":16,"level":0.26719,"extent":4.21}},
+"C2H4":{"name":"Ethylene","about":"Two carbons joined by a σ bond and a π bond.","kind":"Joiner","reason":"An open π cloud, easy to reach.","featured":5,"atoms":[["C",-1.2652,0,0],["C",1.2652,0,0],["H",2.3283,0,1.7554],["H",2.3283,0,-1.7554],["H",-2.3283,0,1.7554],["H",-2.3283,0,-1.7554]],"levels":[{"label":"σ from carbon 2s","members":[0]},
+{"label":"C-H bonds","members":[1]},
+{"label":"C-H bonds, in plane","members":[2]},
+{"label":"σ bond between carbons","members":[3]},
+{"label":"C-H bonds, opposite signs","members":[4]},
+{"label":"π bond","members":[5]},
+{"label":"π* antibonding","members":[6]}],"orbitals":[{"e":-28.09,"n":2,"level":0.014714,"extent":3.82,"c":[-0.1571,0.31,0.2271,0.1126,0,0,0.0051,0,0,-0.1571,0.31,0.2271,-0.1126,0,0,-0.0051,0,0,0.0838,0.0168,0.0838,0.0168,0.0838,0.0168,0.0838,0.0168]},
+{"e":-21.42,"n":2,"level":0.013358,"extent":4.46,"c":[-0.1212,0.2431,0.2469,-0.1637,0,0,-0.0552,0,0,0.1212,-0.2431,-0.2469,-0.1637,0,0,-0.0552,0,0,-0.1503,-0.0695,-0.1503,-0.0695,0.1503,0.0695,0.1503,0.0695]},
+{"e":-17.44,"n":2,"level":0.011573,"extent":4.54,"c":[0,0,0,0,0,0.3221,0,0,0.1277,0,0,0,0,0,0.3221,0,0,0.1277,0.1589,0.1077,-0.1589,-0.1077,0.1589,0.1077,-0.1589,-0.1077]},
+{"e":-15.8,"n":2,"level":0.016201,"extent":4.47,"c":[-0.0092,0.0256,-0.0178,0.4115,0,0,0.1488,0,0,-0.0092,0.0256,-0.0178,-0.4115,0,0,-0.1488,0,0,-0.1284,-0.1024,-0.1284,-0.1024,-0.1284,-0.1024,-0.1284,-0.1024]},
+{"e":-13.62,"n":2,"level":0.013003,"extent":4.81,"c":[0,0,0,0,0,0.306,0,0,0.2032,0,0,0,0,0,-0.306,0,0,-0.2032,-0.1962,-0.151,0.1962,0.151,0.1962,0.151,-0.1962,-0.151]},
+{"e":-10.09,"n":2,"level":0.01268,"extent":3.89,"c":[0,0,0,0,0.3758,0,0,0.3102,0,0,0,0,0,0.3758,0,0,0.3102,0,0,0,0,0,0,0,0,0]},
+{"e":4.72,"n":0,"level":0.0091344,"extent":4.71,"c":[0,0,0,0,0.3481,0,0,0.7367,0,0,0,0,0,-0.3481,0,0,-0.7367,0,0,0,0,0,0,0,0,0]}],"total":{"electrons":12,"level":0.1212,"extent":4.52}},
+"C2H2":{"name":"Acetylene","about":"A straight molecule with a triple bond between the carbons.","kind":"Joiner","reason":"Two open π clouds.","featured":3,"atoms":[["H",-3.1426,0,0],["C",-1.1367,0,0],["C",1.1367,0,0],["H",3.1426,0,0]],"levels":[{"label":"σ from carbon 2s","members":[0]},
+{"label":"C-H bonds","members":[1]},
+{"label":"σ bond between carbons","members":[2]},
+{"label":"π bonds","members":[3,4]},
+{"label":"π* antibonding","members":[5,6]}],"orbitals":[{"e":-28.09,"n":2,"level":0.024672,"extent":3.79,"c":[0.0749,-0.0132,-0.1699,0.3295,0.2372,0.1704,0,0,-0.0209,0,0,-0.1699,0.3295,0.2372,-0.1704,0,0,0.0209,0,0,0.0749,-0.0132]},
+{"e":-20.61,"n":2,"level":0.018495,"extent":4.75,"c":[-0.2165,-0.0412,0.1093,-0.2214,0.0372,0.2153,0,0,0.269,0,0,-0.1093,0.2214,-0.0372,0.2153,0,0,0.269,0,0,0.2165,0.0412]},
+{"e":-18.36,"n":2,"level":0.022115,"extent":4.75,"c":[-0.2216,-0.1408,0.0061,-0.0284,-0.0699,0.3793,0,0,0.1088,0,0,0.0061,-0.0284,-0.0699,-0.3793,0,0,-0.1088,0,0,-0.2216,-0.1408]},
+{"e":-11.02,"n":2,"level":0.015434,"extent":3.64,"c":[0,0,0,0,0,0,0.4022,0,0,0.2726,0,0,0,0,0,0.4022,0,0,0.2726,0,0,0]},
+{"e":-11.02,"n":2,"level":0.015434,"extent":3.64,"c":[0,0,0,0,0,0,0,0.4022,0,0,0.2726,0,0,0,0,0,0.4022,0,0,0.2726,0,0]},
+{"e":5.78,"n":0,"level":0.0087582,"extent":4.73,"c":[0,0,0,0,0,0,0.3415,0,0,0.8302,0,0,0,0,0,-0.3415,0,0,-0.8302,0,0,0]},
+{"e":5.78,"n":0,"level":0.0087582,"extent":4.73,"c":[0,0,0,0,0,0,0,0.3415,0,0,0.8302,0,0,0,0,0,-0.3415,0,0,-0.8302,0,0]}],"total":{"electrons":10,"level":0.12254,"extent":4.64}},
+"C6H6":{"name":"Benzene","about":"Six carbons in a ring. The π electrons belong to the whole ring.","kind":"Loner","reason":"Small gap, but breaking up the shared ring costs too much.","featured":10,"atoms":[["C",2.6399,0,0],["C",1.32,0,2.2863],["C",-1.32,0,2.2863],["C",-2.6399,0,0],["C",-1.32,0,-2.2863],["C",1.32,0,-2.2863],["H",4.6884,0,0],["H",2.3442,0,4.0603],["H",-2.3442,0,4.0603],["H",-4.6884,0,0],["H",-2.3442,0,-4.0603],["H",2.3442,0,-4.0603]],"levels":[{"label":"σ frame","members":[0]},
+{"label":"σ frame","members":[1,2]},
+{"label":"σ frame","members":[3,4]},
+{"label":"σ frame","members":[5]},
+{"label":"σ frame","members":[6]},
+{"label":"σ frame","members":[7]},
+{"label":"σ frame","members":[8,9]},
+{"label":"Lowest π orbital","members":[10]},
+{"label":"σ frame","members":[11,12]},
+{"label":"Highest filled π","members":[13,14]},
+{"label":"π* antibonding","members":[15,16]}],"orbitals":[{"e":-31.3,"n":2,"level":0.0073983,"extent":5.14,"c":[-0.0926,0.1823,0.1093,-0.0624,0,0,-0.0078,0,0,-0.0926,0.1823,0.1093,-0.0312,0,-0.0541,-0.0039,0,-0.0067,-0.0926,0.1823,0.1093,0.0312,0,-0.0541,0.0039,0,-0.0067,-0.0926,0.1823,0.1093,0.0624,0,0,0.0078,0,0,-0.0926,0.1823,0.1093,0.0312,0,0.0541,0.0039,0,0.0067,-0.0926,0.1823,0.1093,-0.0312,0,0.0541,-0.0039,0,0.0067,0.0359,0.0047,0.0359,0.0047,0.0359,0.0047,0.0359,0.0047,0.0359,0.0047,0.0359,0.0047]},
+{"e":-27.57,"n":2,"level":0.0071479,"extent":5.6,"c":[0,0,0,0,0,0.1152,0,0,0.0094,-0.1116,0.2244,0.1693,-0.0641,0,0.0043,-0.0028,0,0.0045,-0.1116,0.2244,0.1693,0.0641,0,0.0043,0.0028,0,0.0045,0,0,0,0,0,0.1152,0,0,0.0094,0.1116,-0.2244,-0.1693,-0.0641,0,0.0043,-0.0028,0,0.0045,0.1116,-0.2244,-0.1693,0.0641,0,0.0043,0.0028,0,0.0045,0,0,0.0669,0.0139,0.0669,0.0139,0,0,-0.0669,-0.0139,-0.0669,-0.0139]},
+{"e":-27.57,"n":2,"level":0.0087412,"extent":5.67,"c":[-0.1289,0.2591,0.1955,-0.0327,0,0,0.0029,0,0,-0.0644,0.1296,0.0977,0.0783,0,-0.0641,0.0078,0,-0.0028,0.0644,-0.1296,-0.0977,0.0783,0,0.0641,0.0078,0,0.0028,0.1289,-0.2591,-0.1955,-0.0327,0,0,0.0029,0,0,0.0644,-0.1296,-0.0977,0.0783,0,-0.0641,0.0078,0,-0.0028,-0.0644,0.1296,0.0977,0.0783,0,0.0641,0.0078,0,0.0028,0.0773,0.016,0.0386,0.008,-0.0386,-0.008,-0.0773,-0.016,-0.0386,-0.008,0.0386,0.008]},
+{"e":-22.33,"n":2,"level":0.0072248,"extent":5.96,"c":[-0.1009,0.2062,0.1842,0.0611,0,0,0.0451,0,0,0.0504,-0.1031,-0.0921,0.1411,0,-0.1167,0.0225,0,-0.039,0.0504,-0.1031,-0.0921,-0.1411,0,-0.1167,-0.0225,0,-0.039,-0.1009,0.2062,0.1842,-0.0611,0,0,-0.0451,0,0,0.0504,-0.1031,-0.0921,-0.1411,0,0.1167,-0.0225,0,0.039,0.0504,-0.1031,-0.0921,0.1411,0,0.1167,0.0225,0,0.039,0.1151,0.0394,-0.0575,-0.0197,-0.0575,-0.0197,0.1151,0.0394,-0.0575,-0.0197,-0.0575,-0.0197]},
+{"e":-22.33,"n":2,"level":0.0081978,"extent":5.96,"c":[0,0,0,0,0,0.2085,0,0,0.045,-0.0873,0.1786,0.1595,0.1167,0,-0.0063,0.039,0,0.0226,0.0873,-0.1786,-0.1595,0.1167,0,0.0063,0.039,0,-0.0226,0,0,0,0,0,-0.2085,0,0,-0.045,-0.0873,0.1786,0.1595,-0.1167,0,0.0063,-0.039,0,-0.0226,0.0873,-0.1786,-0.1595,-0.1167,0,-0.0063,-0.039,0,0.0226,0,0,0.0996,0.0341,-0.0996,-0.0341,0,0,0.0996,0.0341,-0.0996,-0.0341]},
+{"e":-19.27,"n":2,"level":0.0056411,"extent":6.31,"c":[-0.009,0.0179,0.0368,0.194,0,0,0.0721,0,0,-0.009,0.0179,0.0368,0.097,0,0.168,0.036,0,0.0624,-0.009,0.0179,0.0368,-0.097,0,0.168,-0.036,0,0.0624,-0.009,0.0179,0.0368,-0.194,0,0,-0.0721,0,0,-0.009,0.0179,0.0368,-0.097,0,-0.168,-0.036,0,-0.0624,-0.009,0.0179,0.0368,0.097,0,-0.168,0.036,0,-0.0624,0.1112,0.0635,0.1112,0.0635,0.1112,0.0635,0.1112,0.0635,0.1112,0.0635,0.1112,0.0635]},
+{"e":-17.36,"n":2,"level":0.0077306,"extent":6.41,"c":[-0.0565,0.1229,0.0247,0.1304,0,0,0.1591,0,0,0.0565,-0.1229,-0.0247,-0.0652,0,-0.1129,-0.0796,0,-0.1378,-0.0565,0.1229,0.0247,-0.0652,0,0.1129,-0.0796,0,0.1378,0.0565,-0.1229,-0.0247,0.1304,0,0,0.1591,0,0,-0.0565,0.1229,0.0247,-0.0652,0,-0.1129,-0.0796,0,-0.1378,0.0565,-0.1229,-0.0247,-0.0652,0,0.1129,-0.0796,0,0.1378,0.1405,0.0544,-0.1405,-0.0544,0.1405,0.0544,-0.1405,-0.0544,0.1405,0.0544,-0.1405,-0.0544]},
+{"e":-16.75,"n":2,"level":0.012676,"extent":4.6,"c":[0,0,0,0,0,0.2752,0,0,0.093,0,0,0,0.2384,0,-0.1376,0.0806,0,-0.0465,0,0,0,-0.2384,0,-0.1376,-0.0806,0,-0.0465,0,0,0,0,0,0.2752,0,0,0.093,0,0,0,0.2384,0,-0.1376,0.0806,0,-0.0465,0,0,0,-0.2384,0,-0.1376,-0.0806,0,-0.0465,0,0,0,0,0,0,0,0,0,0,0,0]},
+{"e":-15.92,"n":2,"level":0.0087489,"extent":6.45,"c":[0,0,0,0,0,-0.0832,0,0,-0.0151,0.0166,-0.0398,-0.0339,0.1657,0,0.2037,0.0616,0,0.0915,0.0166,-0.0398,-0.0339,-0.1657,0,0.2037,-0.0616,0,0.0915,0,0,0,0,0,-0.0832,0,0,-0.0151,-0.0166,0.0398,0.0339,0.1657,0,0.2037,0.0616,0,0.0915,-0.0166,0.0398,0.0339,-0.1657,0,0.2037,-0.0616,0,0.0915,0,0,0.1457,0.1095,0.1457,0.1095,0,0,-0.1457,-0.1095,-0.1457,-0.1095]},
+{"e":-15.92,"n":2,"level":0.007548,"extent":6.51,"c":[0.0192,-0.0459,-0.0392,0.2993,0,0,0.1271,0,0,0.0096,-0.023,-0.0196,0.0124,0,0.1657,0.0204,0,0.0616,-0.0096,0.023,0.0196,0.0124,0,-0.1657,0.0204,0,-0.0616,-0.0192,0.0459,0.0392,0.2993,0,0,0.1271,0,0,-0.0096,0.023,0.0196,0.0124,0,0.1657,0.0204,0,0.0616,0.0096,-0.023,-0.0196,0.0124,0,-0.1657,0.0204,0,-0.0616,0.1683,0.1264,0.0841,0.0632,-0.0841,-0.0632,-0.1683,-0.1264,-0.0841,-0.0632,0.0841,0.0632]},
+{"e":-13.55,"n":2,"level":0.0046517,"extent":4.76,"c":[0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0.2111,0,0,0.1378,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+{"e":-13.25,"n":2,"level":0.007498,"extent":6.5,"c":[-0.0039,0.0099,0.0111,-0.2248,0,0,-0.1572,0,0,0.002,-0.0049,-0.0056,0.2518,0,-0.0156,0.1204,0,0.0213,0.002,-0.0049,-0.0056,-0.2518,0,-0.0156,-0.1204,0,0.0213,-0.0039,0.0099,0.0111,0.2248,0,0,0.1572,0,0,0.002,-0.0049,-0.0056,-0.2518,0,0.0156,-0.1204,0,-0.0213,0.002,-0.0049,-0.0056,0.2518,0,0.0156,0.1204,0,-0.0213,-0.1696,-0.1291,0.0848,0.0645,0.0848,0.0645,-0.1696,-0.1291,0.0848,0.0645,0.0848,0.0645]},
+{"e":-13.25,"n":2,"level":0.0085767,"extent":6.45,"c":[0,0,0,0,0,0.2609,0,0,0.1081,-0.0034,0.0085,0.0096,0.0156,0,-0.2338,-0.0213,0,-0.145,0.0034,-0.0085,-0.0096,0.0156,0,0.2338,-0.0213,0,0.145,0,0,0,0,0,-0.2609,0,0,-0.1081,-0.0034,0.0085,0.0096,-0.0156,0,0.2338,0.0213,0,0.145,0.0034,-0.0085,-0.0096,-0.0156,0,-0.2338,0.0213,0,-0.145,0,0,-0.1469,-0.1118,0.1469,0.1118,0,0,-0.1469,-0.1118,0.1469,0.1118]},
+{"e":-9.05,"n":2,"level":0.0067793,"extent":5.08,"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0.2743,0,0,0.2351,0,0,0,0,0,0.2743,0,0,0.2351,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.2743,0,0,-0.2351,0,0,0,0,0,-0.2743,0,0,-0.2351,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+{"e":-9.05,"n":2,"level":0.0057068,"extent":5.26,"c":[0,0,0,0,0.3168,0,0,0.2715,0,0,0,0,0,0.1584,0,0,0.1357,0,0,0,0,0,-0.1584,0,0,-0.1357,0,0,0,0,0,-0.3168,0,0,-0.2715,0,0,0,0,0,-0.1584,0,0,-0.1357,0,0,0,0,0,0.1584,0,0,0.1357,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+{"e":3.96,"n":0,"level":0.0056484,"extent":5.74,"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0.2721,0,0,0.5075,0,0,0,0,0,-0.2721,0,0,-0.5075,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.2721,0,0,0.5075,0,0,0,0,0,-0.2721,0,0,-0.5075,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+{"e":3.96,"n":0,"level":0.0048345,"extent":5.84,"c":[0,0,0,0,0.3142,0,0,0.586,0,0,0,0,0,-0.1571,0,0,-0.293,0,0,0,0,0,-0.1571,0,0,-0.293,0,0,0,0,0,0.3142,0,0,0.586,0,0,0,0,0,-0.1571,0,0,-0.293,0,0,0,0,0,-0.1571,0,0,-0.293,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"total":{"electrons":30,"level":0.13695,"extent":6.08}},"Ne":{"name":"Neon","about":"A single atom with a full outer shell.","kind":"Loner","reason":"The shell is full and the next one is far away.","featured":1,"atoms":[["Ne",0,0,0]],"levels":[{"label":"Neon 2s","members":[0]},
+{"label":"Neon 2p","members":[1,2,3]}],"orbitals":[{"e":-52,"n":2,"level":0.13409,"extent":1.59,"c":[-0.2448,0.5456,0.5485,0,0,0,0,0,0]},
+{"e":-22.61,"n":2,"level":0.14091,"extent":2.06,"c":[0,0,0,0,0.6902,0,0,0.4593,0]},
+{"e":-22.61,"n":2,"level":0.14091,"extent":2.06,"c":[0,0,0,0,0,0.6902,0,0,0.4593]},
+{"e":-22.61,"n":2,"level":0.14091,"extent":2.06,"c":[0,0,0,0.6902,0,0,0.4593,0,0]}],"total":{"electrons":8,"level":0.83796,"extent":1.76}},
+"CH3":{"name":"Methyl radical","about":"Methane with one hydrogen torn off. The electron left behind has no partner.","kind":"Joiner","reason":"One electron without a partner. Bonds with almost anything it hits.","featured":3,"atoms":[["C",0,0,0],["H",0,0,2.039],["H",-1.7658,0,-1.0195],["H",1.7658,0,-1.0195]],"levels":[{"label":"Carbon 2s with all H","members":[0]},
+{"label":"C-H bonds","members":[1,2]},
+{"label":"Lone electron (carbon 2p)","members":[3]},
+{"label":"σ* antibonding","members":[4]}],"orbitals":[{"e":-24.44,"n":2,"level":0.018847,"extent":3.42,"c":[-0.1978,0.3913,0.3609,0,0,0,0,0,0,0.1571,0.0555,0.1571,0.0555,0.1571,0.0555]},
+{"e":-15.48,"n":2,"level":0.022985,"extent":3.98,"c":[0,0,0,0.4414,0,0,0.1993,0,0,0,0,-0.2514,-0.1931,0.2514,0.1931]},
+{"e":-15.48,"n":2,"level":0.019966,"extent":4.06,"c":[0,0,0,0,0,0.4414,0,0,0.1993,0.2903,0.2229,-0.1452,-0.1115,-0.1452,-0.1115]},
+{"e":-2.77,"n":1,"level":0.020787,"extent":3.63,"c":[0,0,0,0,0.5892,0,0,0.5392,0,0,0,0,0,0,0]},
+{"e":7.2,"n":0,"level":0.0040595,"extent":5.73,"c":[-0.1471,0.1503,2.3618,0,0,0,0,0,0,-0.0295,-1.1572,-0.0295,-1.1572,-0.0295,-1.1572]}],"total":{"electrons":7,"level":0.10695,"extent":3.73}},
+"C2H5OH":{"name":"Ethanol","about":"The alcohol in drinks. A water-like O-H end on an oily C-H tail.","kind":"Joiner","reason":"The lone pair and the O-H end link up with water. Burns after a spark.","featured":"all","atoms":[["C",-2.1804,-0.8582,0],["C",0.6769,-0.8582,0],["O",1.5035,1.7165,0],["H",3.3368,1.6397,0],["H",1.3859,-1.8306,1.6717],["H",1.3859,-1.8306,-1.6717],["H",-2.9018,-2.7876,0],["H",-2.9018,0.1064,1.6709],["H",-2.9018,0.1064,-1.6709]],"levels":[{"label":"Oxygen 2s","members":[0]},
+{"label":"Carbon 2s, equal signs","members":[1]},
+{"label":"Carbon 2s, opposite signs","members":[2]},
+{"label":"O-H bond","members":[3]},
+{"label":"C-H and C-O bonds","members":[4]},
+{"label":"C-C and C-O bonds","members":[5]},
+{"label":"C-H bonds","members":[6]},
+{"label":"C-H bonds","members":[7]},
+{"label":"C-C bond and oxygen","members":[8]},
+{"label":"Lone pair (oxygen 2p)","members":[9]},
+{"label":"σ* antibonding","members":[10]}],"orbitals":[{"e":-37,"n":2,"level":0.038005,"extent":4.74,"c":[-0.0158,0.0301,0.0294,0.0212,0.0062,0,0.0063,0.0033,0,-0.0729,0.1454,0.0247,0.0301,0.0865,0,0.0043,-0.0279,0,-0.2044,0.4429,0.4901,0.0545,-0.0857,0,0.0243,-0.068,0,0.1265,-0.0073,0.0255,-0.0003,0.0255,-0.0003,0.0041,-0.0046,0.0056,0.0014,0.0056,0.0014]},
+{"e":-27.72,"n":2,"level":0.011528,"extent":5.11,"c":[-0.1554,0.2965,0.271,0.0578,-0.007,0,0.0015,-0.0108,0,-0.1249,0.2468,0.2303,-0.0952,-0.0413,0,-0.009,-0.0082,0,0.0535,-0.1152,-0.1722,-0.0897,-0.0583,0,-0.0335,-0.0105,0,-0.0782,-0.0179,0.077,0.0091,0.077,0.0091,0.0936,0.0118,0.0895,0.0133,0.0895,0.0133]},
+{"e":-22.85,"n":2,"level":0.010677,"extent":5.33,"c":[0.118,-0.2189,-0.2894,0.1248,-0.0095,0,0.0204,-0.0035,0,-0.1298,0.2541,0.3242,0.12,-0.0567,0,0.0331,-0.0307,0,0.0419,-0.0941,-0.1478,-0.0726,-0.1407,0,-0.0355,-0.065,0,-0.0714,-0.0263,0.1337,0.0434,0.1337,0.0434,-0.106,-0.0411,-0.1109,-0.0394,-0.1109,-0.0394]},
+{"e":-18.76,"n":2,"level":0.014525,"extent":5.56,"c":[-0.014,0.0166,0.0761,-0.0619,-0.1278,0,-0.0049,-0.0535,0,-0.0031,-0.001,0.0126,0.0904,-0.2554,0,0.0766,-0.0816,0,0.0306,-0.0697,-0.1251,0.4098,0.1012,0,0.235,0.0573,0,0.2339,0.1068,0.0886,0.0508,0.0886,0.0508,0.0912,0.0583,-0.0116,-0.0117,-0.0116,-0.0117]},
+{"e":-17.7,"n":2,"level":0.0093048,"extent":4.67,"c":[0,0,0,0,0,0.2049,0,0,0.083,0,0,0,0,0,0.3566,0,0,0.164,0,0,0,0,0,0.2564,0,0,0.1627,0,0,0.17,0.1155,-0.17,-0.1155,0,0,0.0983,0.0653,-0.0983,-0.0653]},
+{"e":-15.35,"n":2,"level":0.013533,"extent":4.95,"c":[0.0077,-0.0082,-0.0971,0.2215,-0.2103,0,0.0849,-0.0858,0,-0.0052,0.0029,0.0743,-0.2465,-0.1526,0,-0.165,-0.0375,0,-0.0461,0.1141,0.1647,-0.1267,0.358,0,-0.0839,0.26,0,-0.0414,-0.0081,-0.0016,0.0051,-0.0016,0.0051,0.0745,0.0758,-0.1205,-0.087,-0.1205,-0.087]},
+{"e":-14.35,"n":2,"level":0.014176,"extent":6.26,"c":[-0.0068,0.0174,0,0.1735,0.3562,0,0.067,0.1852,0,-0.0163,0.027,0.0943,-0.1662,-0.1214,0,-0.0839,-0.0263,0,0.0118,-0.0165,-0.0889,0.1393,0.2039,0,0.0981,0.16,0,0.0971,0.0699,0.0216,0.017,0.0216,0.017,-0.276,-0.2399,0.0834,0.0618,0.0834,0.0618]},
+{"e":-14.24,"n":2,"level":0.013996,"extent":5.39,"c":[0,0,0,0,0,0.3756,0,0,0.2348,0,0,0,0,0,-0.1134,0,0,-0.0926,0,0,0,0,0,-0.3049,0,0,-0.2246,0,0,-0.0619,-0.0499,0.0619,0.0499,0,0,0.2121,0.1563,-0.2121,-0.1563]},
+{"e":-13.18,"n":2,"level":0.01224,"extent":5.17,"c":[-0.021,0.0391,0.1148,0.2869,-0.0732,0,0.1559,-0.0702,0,-0.0148,0.0462,-0.0283,-0.2823,0.1885,0,-0.1087,0.0679,0,0.0421,-0.1026,-0.1687,0.236,-0.2813,0,0.1778,-0.2334,0,0.1278,0.0797,-0.1226,-0.1249,-0.1226,-0.1249,0,-0.027,-0.0792,-0.0844,-0.0792,-0.0844]},
+{"e":-11.96,"n":2,"level":0.01625,"extent":4.81,"c":[0,0,0,0,0,0.1095,0,0,0.0359,0,0,0,0,0,-0.2595,0,0,-0.0914,0,0,0,0,0,0.5085,0,0,0.4246,0,0,-0.1864,-0.201,0.1864,0.201,0,0,0.0764,0.1011,-0.0764,-0.1011]},
+{"e":5.92,"n":0,"level":0.0029648,"extent":7.64,"c":[0.0297,-0.0283,-0.4027,0.0555,0.0275,0,0.3217,0.0825,0,0.0527,-0.007,-1.1247,-0.0414,0.1767,0,-0.0644,0.4907,0,0.0643,-0.0937,-0.8166,-0.1804,0.0395,0,-0.4078,0.0557,0,0.0646,1.1735,-0.0023,0.6953,-0.0023,0.6953,0.0419,0.5223,-0.0239,0.1654,-0.0239,0.1654]}],"total":{"electrons":20,"level":0.15803,"extent":5.4}},"LSD":{"name":"Lysergic acid diethylamide","about":"C₂₀H₂₅N₃O, 49 atoms. Shown: all outer electrons, then the seven orbitals next to the gap. Hydrogen letters are left out.","kind":"Joiner","reason":"Narrow gap, with a π cloud over joined rings. Light is enough to break it down.","featured":"all","atoms":[["C",8.0946,-1.0373,-5.8657],["C",6.0165,-0.5291,-7.7851],["N",3.6373,0.1625,-6.5549],["C",3.2239,2.8563,-6.0651],["C",2.0124,4.1738,-8.3142],["C",1.9572,-1.7773,-5.9315],["O",2.4897,-4.0094,-6.3557],["C",-0.5482,-1.0668,-4.641],["C",-2.6003,-3.0028,-5.3598],["N",-4.9619,-2.5252,-3.9433],["C",-4.544,-2.9404,-1.1765],["C",-6.8569,-1.8699,0.3698],["C",-6.3119,-1.8858,3.1335],["C",-7.8187,-1.8859,5.2515],["N",-6.2474,-1.8841,7.3308],["C",-3.7524,-1.882,6.5823],["C",-1.49,-1.8803,7.941],["C",0.7565,-1.8869,6.5277],["C",0.741,-1.8882,3.8772],["C",-1.5433,-1.8784,2.5445],["C",-3.7776,-1.8816,3.9658],["C",-1.9525,-1.8912,-0.2245],["C",-0.1793,-0.9963,-1.8149],["C",-6.9636,-4.1674,-4.9275],["H",9.8498,-1.556,-6.8281],["H",8.4645,0.6346,-4.7049],["H",7.5723,-2.5833,-4.5937],["H",6.5802,0.9948,-9.0679],["H",5.7357,-2.2208,-8.9454],["H",5.048,3.7343,-5.6289],["H",2.039,3.1122,-4.3946],["H",1.7015,6.1741,-7.8911],["H",3.2193,4.0518,-9.9898],["H",0.1899,3.3216,-8.7937],["H",-1.1739,0.7948,-5.2875],["H",-2.9538,-2.8202,-7.3968],["H",-1.9583,-4.9528,-5.0429],["H",-4.4503,-4.9913,-0.8275],["H",-7.2558,0.0784,-0.219],["H",-8.5533,-3.0009,0.0115],["H",-9.8498,-1.881,5.4796],["H",-6.8334,-1.8812,9.1478],["H",-1.4545,-1.8822,9.9898],["H",2.5594,-1.9005,7.5171],["H",2.5305,-1.9264,2.8724],["H",1.5741,-0.1958,-1.1144],["H",-8.792,-3.7286,-4.0688],["H",-7.2118,-3.8656,-6.9619],["H",-6.5539,-6.1741,-4.6202]],"levels":[{"label":"π, ring system","members":[0]},
+{"label":"Amide nitrogen and oxygen","members":[1]},
+{"label":"Lone pair (amine nitrogen)","members":[2]},
+{"label":"π, ring system","members":[3]},
+{"label":"π, ring system","members":[4]},
+{"label":"π, ring system","members":[5]},
+{"label":"π* antibonding","members":[6]}],"orbitals":[{"e":-10.72,"n":2,"level":0.0024644,"extent":11.47,"c":[-0.0014,0.0025,0.0071,-0.0132,0.0007,0.0008,-0.0107,-0.0011,0.0048,-0.0003,-0.0007,0.0157,0.0157,-0.0143,-0.0081,0.0102,0.0014,-0.0106,-0.0058,0.0075,0.0723,-0.0377,-0.0244,-0.0022,-0.0561,-0.0389,0.0057,0.0015,-0.0033,-0.0001,0.0159,0.0089,0.0007,0.0158,0.0063,-0.0018,0.0017,-0.0035,-0.0084,0.0017,0.0053,-0.0045,-0.0007,0.0011,0.0004,0.0071,-0.0133,-0.0534,0.0498,-0.0146,-0.0282,-0.0235,-0.0452,0.0071,0.0008,-0.0005,-0.0123,-0.1227,-0.0118,0.0568,-0.093,-0.0119,0.0447,0.0103,-0.0123,-0.1113,-0.0384,0.0864,0.0218,-0.0189,0.0882,0.0036,0.0056,-0.0181,0.0267,-0.0086,-0.0417,-0.0182,0.0009,-0.0072,0.0137,-0.0098,0.0244,0.0338,-0.0188,0.0936,0.0237,-0.03,0.0806,0.0227,0.009,-0.0205,-0.0093,-0.0353,0.0122,-0.0146,-0.01,0.0257,0.016,-0.005,0.014,-0.0066,0.0502,0.057,-0.0103,0.0181,0.0435,-0.0206,-0.0008,-0.0007,0.0347,-0.0185,-0.1546,-0.0072,-0.0034,-0.1253,-0.0175,-0.0022,0.0056,0.0118,0.0057,-0.1142,-0.011,0.0061,-0.0884,-0.003,-0.0011,0.0032,-0.0015,0.0062,0.0544,-0.0014,0.0041,0.0494,-0.0004,0.0016,-0.0022,-0.0194,-0.0052,0.1234,-0.0023,-0.0127,0.0918,0.0066,0.0002,-0.0008,0.0116,0.007,0.2413,0.0044,0.0073,0.1887,-0.0016,-0.0017,0.0031,0.0077,-0.0056,0.1943,-0.0132,0.0025,0.1515,-0.0152,0.0053,-0.0114,-0.01,0.0245,0.0239,0.0226,0,0.0134,-0.003,-0.0009,0.0036,-0.0221,-0.03,-0.1541,-0.0071,-0.0288,-0.1075,-0.0145,-0.0024,0.0052,0.009,0.0336,-0.1274,-0.0069,0.0361,-0.0975,0.0156,0.0036,-0.0031,-0.0513,0.1066,-0.1608,-0.001,0.0947,-0.1238,0.0146,-0.0068,0.0097,0.0505,0.0436,-0.1333,-0.0024,0.0195,-0.1202,-0.0275,0.0031,-0.0084,-0.0016,-0.0137,-0.0387,-0.0016,-0.0052,-0.0168,-0.0049,-0.0088,-0.0074,0.0014,0.0014,0.0033,-0.0034,-0.0008,-0.0071,0.0053,-0.0036,0.0142,0.0142,-0.0071,-0.0106,0.0012,0.003,0.001,0.0037,-0.001,0.0035,0.0635,0.0696,0.0046,0.0149,0.0301,0.0495,-0.0172,0.0029,0.0491,0.0425,-0.0569,-0.0627,-0.0031,-0.0042,-0.0006,-0.0012,0.004,0.0048,-0.0091,-0.0098,0.003,0.0119,-0.0057,-0.0003,-0.0069,-0.0106,-0.0072,-0.0079,0.0286,0.0346]},
+{"e":-9.69,"n":2,"level":0.010712,"extent":13.09,"c":[0.0223,-0.0419,-0.083,0.1232,-0.0344,0.0862,0.0673,-0.0221,0.0722,0.0025,-0.0042,-0.0162,-0.0605,0.019,-0.1021,-0.0245,0.011,-0.091,0.0008,-0.0019,-0.006,0.2163,-0.0517,0.4161,0.2335,-0.0705,0.4271,-0.0017,0.0037,0.0093,-0.0534,0.0195,-0.1043,-0.0247,-0.0177,-0.0737,-0.0242,0.0434,0.1184,0.0552,-0.0933,0.1077,0.0331,-0.0405,0.0837,-0.002,0.004,0.0237,-0.0053,0.0028,0.0157,-0.0277,0.0065,-0.0191,0.0013,-0.0035,-0.0036,-0.1329,0.0148,-0.2746,-0.1109,0.0141,-0.2363,-0.0013,0.0056,-0.0067,0.0063,0.0068,-0.0126,-0.0061,0.0203,0.0327,0.0014,-0.0069,0.008,-0.0008,-0.0026,0.0132,0.0276,0.001,-0.0145,-0.0024,0.0022,0.0339,0.0035,0.013,-0.0103,0.0113,0.0085,-0.0076,0.0017,-0.005,0.0003,-0.0003,-0.0107,0.0049,0.0055,-0.0086,0.017,0.0002,-0.0007,-0.0075,-0.0007,0.0089,-0.0007,0.001,0.0098,-0.0079,0.0002,-0.0006,-0.0037,0.0006,-0.0195,0.0016,-0.0064,-0.0172,-0.0074,-0.0002,0.0005,0.0031,0.0002,-0.0084,-0.0004,0.0026,-0.0073,0.0017,0,0,0.0014,0.0007,0.0182,0,0.003,0.018,0.0011,0.0002,-0.0009,0.001,-0.0002,0.0043,0.0016,0.0066,0.0025,-0.001,-0.0001,0.0001,-0.0031,0.0004,0.0092,-0.0005,0.0005,0.0083,0.0011,0.0002,-0.0003,0.0005,-0.0002,0.007,0.0014,-0.0004,0.005,0.0008,-0.0002,-0.0001,0.0106,0.0006,-0.0014,-0.0017,0.0004,0.0005,-0.0047,0.0003,-0.0019,0.0167,-0.0001,-0.0077,0.0034,-0.0221,-0.011,0.0062,-0.0003,0.0003,-0.0099,0.0011,-0.0192,-0.0014,-0.0163,-0.014,0.0018,-0.0014,-0.0007,0.0548,0.0046,0.0166,-0.0055,0.0403,0.0315,-0.0354,0.003,0.0038,-0.1026,-0.0181,0.0114,0.0131,0.0246,0.0301,-0.0117,0.0002,-0.002,0.0025,-0.0028,-0.0029,-0.0004,0.0009,0.0011,0.0001,0.0409,0.0643,0.0076,0.0205,0.012,0.0087,0.0604,0.0667,0.052,0.0643,-0.0626,-0.0766,-0.0508,-0.0544,-0.0424,-0.0723,-0.0111,-0.0221,-0.0035,-0.0261,0.0046,-0.0087,-0.0141,-0.0155,0.0027,0.0012,0.0088,0.0117,0.0081,0.0087,-0.0045,-0.0035,0.0002,0.0008,-0.0003,-0.0003,-0.0005,-0.0008,0.0001,0.0004,0.0012,-0.0028,-0.0058,0.0059,0.0003,0.0007,-0.0016,-0.0027,0.0023,0.0062]},
+{"e":-9.5,"n":2,"level":0.0058734,"extent":12.39,"c":[0.0002,-0.0001,-0.0035,0.0024,0,-0.002,0.0038,0.0014,-0.0035,-0.0001,-0.0011,-0.002,-0.0057,0.0047,0.0068,-0.0074,-0.0028,0.0109,0.0045,-0.0086,-0.0321,0.0165,0.0179,-0.0094,0.0192,0.0163,-0.0121,0.0002,-0.0013,0.0073,0.0027,-0.0078,-0.0019,-0.001,-0.0037,0.0012,0.001,-0.0023,-0.0021,0.0022,0.0054,-0.0021,0,0.0041,-0.0019,-0.0017,-0.0009,0.0445,-0.0076,-0.0032,0.0011,-0.0152,0.0037,0.0044,0.0028,-0.0067,-0.0141,0.0507,0.0297,-0.0334,0.0435,0.0222,-0.028,0.0084,-0.0125,-0.0845,0.0579,0.0567,-0.0061,0.0338,0.0569,0.0248,0.0104,-0.0315,0.0466,0.0502,-0.1222,0.001,0.0137,-0.0444,0.0245,-0.039,0.1068,0.0886,-0.1286,0.4513,-0.0744,-0.1345,0.433,-0.0823,0.0086,-0.0319,0.0679,0.017,-0.0705,0.0685,0.0198,0.0074,0.0157,0.0112,-0.0116,-0.1256,-0.0416,-0.0248,0.0326,-0.0528,-0.0388,-0.008,-0.0024,0.0031,0.0146,0.0024,0.115,-0.0133,-0.0032,0.0928,-0.0704,0.0022,-0.005,0.0209,-0.003,0.0527,0.0095,0.0153,0.0477,-0.0001,-0.0014,0.0036,0.0044,0.0008,-0.1025,-0.0064,0.0018,-0.1028,-0.0041,0.0012,-0.0026,-0.0164,-0.0013,-0.0265,0.0081,0.009,-0.0178,0.0163,-0.0002,0.0005,-0.0029,-0.0004,-0.0474,-0.0012,0.0071,-0.0416,-0.0003,-0.0002,0.0003,0.0128,-0.0014,-0.0311,-0.0003,0.0024,-0.0238,-0.0106,0.0012,-0.0024,-0.0059,0.0038,0.0137,0.0028,0.0027,0.0112,-0.0224,0.0025,-0.0055,-0.004,-0.0045,0.0465,0.0134,-0.0387,0.0297,0.0462,-0.0031,0.0067,0.0016,0.0048,0.1029,-0.0134,-0.0392,0.0844,0.0239,0.0012,-0.0048,-0.0118,0.05,-0.0661,-0.0179,0.0726,-0.0471,0.0272,0.0013,-0.0021,-0.016,0.0191,-0.0701,0.0104,0.0074,-0.0601,0.0017,0.0126,-0.0299,-0.0062,0.0039,-0.1115,-0.0024,0.0175,-0.035,0.0078,0.0025,0.002,-0.0009,-0.0013,-0.0014,0.002,-0.0024,0.0018,-0.0026,0.0021,-0.0013,-0.0024,-0.0001,-0.01,0.0028,0.0036,0.0011,0.0012,-0.0024,-0.0058,0.0318,0.066,-0.0442,-0.0501,0.1197,0.1545,0.081,0.1264,-0.0259,0.01,0.0228,0.0179,0.0001,0.0063,-0.0042,-0.0046,-0.0009,-0.0013,-0.0007,-0.0009,0.0006,-0.0007,-0.0096,-0.0069,-0.052,-0.06,-0.0408,-0.0463,0.1109,0.1691]},
+{"e":-9.13,"n":2,"level":0.0034551,"extent":12.33,"c":[-0.001,0.0021,0.0002,-0.0027,0.0033,-0.0069,0.0026,0.0037,-0.0103,-0.0008,0.0006,-0.005,-0.0073,0.0069,0.0148,-0.0094,-0.0064,0.02,0.0051,-0.0078,-0.0535,0.007,0.0241,-0.0394,0.019,0.0284,-0.0473,-0.0005,0.0017,0.0007,-0.0018,-0.0063,0.0052,-0.0007,-0.0022,0.0023,0.0005,-0.0008,0.0001,-0.0097,0.0026,-0.0051,-0.008,0.0011,-0.0099,-0.0113,0.0203,0.083,-0.0514,0.0167,0.0326,-0.021,0.0388,0.0172,0.0011,-0.0036,0.004,0.1047,0.0046,-0.0034,0.0901,0.0074,-0.0054,-0.0012,0.001,0.0269,0.0559,-0.0588,-0.0008,0.0183,-0.0667,0.0348,-0.0004,0.0047,-0.0021,0.053,-0.023,0.0043,0.0123,-0.0144,-0.0263,-0.0146,0.0334,0.0688,-0.0517,0.1581,-0.0275,-0.0328,0.1621,-0.0117,0.0106,-0.0306,-0.0072,0.0519,-0.1084,-0.0059,0.0403,-0.0663,0.0208,0.0135,-0.0197,-0.1144,-0.0674,0.0952,0.0394,-0.0514,0.0783,0.0031,-0.0015,-0.0017,0.0221,0.0069,-0.1968,-0.0095,-0.0015,-0.1742,-0.0527,0.0037,-0.0073,-0.0019,-0.0074,-0.0638,0.0139,0.0007,-0.0596,0.0074,0.0003,-0.0007,0.0036,-0.0066,0.2183,-0.0024,-0.0041,0.2226,-0.0062,-0.0017,0.0055,-0.0362,0.0017,-0.0134,-0.0043,0.0158,-0.0192,0.0268,-0.0007,0.0011,-0.007,-0.0015,0.0057,-0.0022,0.0063,0.0106,-0.0079,0.0015,-0.0018,-0.0225,0.0017,0.0342,0.0075,0.0007,0.0213,0.0112,-0.0047,0.0093,0.0405,-0.0078,0.0299,-0.016,0.0059,0.0337,0.0021,-0.0017,-0.0054,0.0951,0.0182,-0.0005,-0.0104,-0.0347,-0.009,-0.0124,0.0026,-0.0068,-0.0083,-0.0234,-0.1943,0.0082,-0.0581,-0.1587,0.0681,0.0034,-0.0041,-0.0492,-0.0689,0.2167,0.0198,-0.0421,0.1916,-0.013,0.0012,0.001,-0.0476,-0.1125,0.2149,0.0095,-0.0882,0.2029,0.0295,0.0036,-0.0096,0.0119,-0.0019,-0.0254,-0.0005,0.0037,0.0054,0.0044,0.0014,-0.002,-0.0007,-0.0018,-0.0031,0.0033,-0.0062,-0.0005,-0.0068,-0.0012,-0.0019,-0.0036,0.0072,0.0171,0.0025,0.004,-0.002,-0.0047,0.004,-0.0045,-0.0665,-0.0572,-0.0181,-0.0407,0.0369,0.0357,0.0987,0.143,0.0755,0.1061,-0.0259,-0.0196,0.0019,0.0045,-0.0001,0,-0.0011,0.0011,0.0027,0.0037,0.0018,-0.0161,-0.0115,-0.0166,-0.0162,-0.027,-0.0122,-0.0158,0.0322,0.0603]},
+{"e":-8.21,"n":2,"level":0.0042922,"extent":12.21,"c":[-0.0001,0,0.0017,-0.0008,-0.0005,0.0004,-0.0016,-0.0009,0.0017,0.0003,0,0,0.0024,-0.0016,-0.0019,0.0033,0.002,-0.0038,-0.0011,0.0018,0.0123,-0.0038,-0.0046,0.0038,-0.0064,-0.003,0.0049,0,-0.0003,0.0014,0.0006,0.0004,0.0008,-0.0012,0.0023,0.0024,0.0004,-0.0008,-0.0031,0.0022,0.0013,-0.0007,0.0019,0.0005,0.001,0.0037,-0.0077,-0.027,0.0161,-0.0055,-0.01,0.0133,-0.0127,-0.0079,-0.0002,0.0011,-0.0036,-0.0228,0.0016,-0.0009,-0.021,-0.0008,0.0002,-0.0005,-0.0003,0.0064,-0.0093,0.0218,0.0078,0.0127,0.0218,0.0006,0.0017,-0.006,0.0038,-0.014,-0.0033,-0.0066,-0.0072,0.0044,0.0064,0.0012,-0.0027,-0.0046,0.006,-0.0185,0.009,0.0001,-0.0219,0.0101,-0.0021,0.002,0.0213,-0.0069,0.03,0,-0.0017,0.0213,0.0156,-0.003,0.0066,0.0121,0.0124,-0.0191,-0.008,-0.009,-0.017,-0.0075,0.0003,0.0001,0.0053,-0.0024,0.0474,0.001,0.0064,0.0474,-0.0014,-0.0007,0.0013,0.0061,0.0018,0.2123,-0.0029,0.0021,0.1882,-0.0044,-0.0002,0.0004,-0.0007,0.0012,0.1242,-0.0001,-0.0002,0.1286,0.0002,0.0004,-0.0006,-0.0028,0.0002,-0.284,0.0011,-0.0053,-0.2413,-0.0001,0,-0.0001,0.0049,0.0006,-0.122,0,0,-0.1087,-0.0014,-0.0004,0.0005,0.0012,0.0001,0.1772,-0.0018,0.0022,0.1564,-0.0022,0.0012,-0.0043,0.0019,0.0066,0.2878,0.0035,-0.0012,0.2552,-0.0005,0.0001,0.0014,-0.0088,-0.0061,0.0661,-0.0009,-0.002,0.0615,-0.0135,-0.0011,0.0027,0.005,0.007,-0.1978,-0.0035,0.0169,-0.1746,-0.0015,-0.0001,0.0058,-0.0425,0.0227,-0.0691,-0.0048,0.0157,-0.0675,-0.0009,0.002,-0.0052,0.0044,0.0347,-0.0842,-0.0127,0.0096,-0.0845,0.0045,-0.0003,0.0008,-0.0033,0.0001,-0.0003,0.0005,0.0006,-0.0042,-0.0003,-0.0007,-0.0002,-0.0001,0,0.0006,-0.0015,0.0007,-0.0007,0.0007,-0.0007,0.001,0.0017,-0.0005,-0.0083,0.0002,0.0005,0.001,0.0024,-0.0014,0.0015,0.0223,0.0259,0.0064,0.0147,-0.0041,0.0007,-0.0279,-0.0392,-0.0149,-0.0237,0.0053,-0.008,-0.0006,-0.0007,0,-0.0002,0.0002,0.0004,-0.0016,-0.0022,-0.0009,0.0039,-0.0049,0.0171,0.0017,0.0057,0.0007,0.0021,-0.0022,-0.0073]},
+{"e":-7.14,"n":2,"level":0.0033174,"extent":12.15,"c":[0.0004,-0.0005,-0.0037,0.0023,0.0004,0.0005,0.0032,0.0009,-0.0016,-0.0006,0.0004,0.0008,-0.0048,0.0022,0.0021,-0.0053,-0.0035,0.0053,0.0017,-0.0029,-0.0166,0.0079,0.0064,-0.0015,0.0123,0.003,-0.0032,0.0001,0.0008,-0.0051,-0.0011,0.0002,-0.0022,0.0037,-0.0027,-0.0061,-0.001,0.0019,0.0075,-0.0033,-0.0032,0.0021,-0.0037,-0.0017,-0.0011,-0.0073,0.0156,0.0467,-0.0303,0.0101,0.0176,-0.0273,0.019,0.0143,0.0003,-0.0014,0.0052,0.0322,-0.0046,0.0045,0.0318,-0.0003,0.0014,0.0007,0,0.0008,0.0135,-0.0346,-0.0125,-0.0131,-0.0293,0.0041,-0.0049,0.0129,0.0062,0.0146,0.0061,0.0143,0.0105,-0.0068,-0.009,-0.0005,-0.001,0.0146,0.0045,0.0014,-0.0055,0.0186,0.0023,-0.0034,-0.0008,-0.0021,0.0139,-0.0337,-0.0087,0.0084,-0.0445,-0.0034,0.0232,0.0036,-0.0026,-0.0449,-0.0153,-0.0442,0.0103,-0.0359,-0.0449,0.0114,-0.0004,0.002,-0.0074,0.0012,0.2335,-0.0025,0.0061,0.235,-0.0179,0.0012,-0.0028,0.0051,-0.0011,0.2152,0.0031,0.0029,0.2086,-0.0047,0,-0.0001,0.0029,-0.0022,-0.1943,-0.0003,-0.0032,-0.2177,-0.0014,-0.0006,0.0015,-0.0037,0.001,-0.0615,-0.0012,0.0062,-0.0496,0.0054,-0.0003,0.0007,-0.0067,-0.0005,0.2163,-0.0009,0.0003,0.2051,-0.0001,0.0009,-0.0019,-0.0091,0.002,0.1668,0.0046,-0.0042,0.1627,0.0077,-0.0024,0.0059,0.0067,-0.0046,-0.1126,-0.0082,0.0116,-0.1095,0.0064,0.0001,-0.0046,0.0399,0.007,-0.228,0.002,0.0024,-0.2141,0.0048,0.0011,-0.0023,-0.0073,-0.0086,-0.0933,0.0033,-0.0205,-0.0931,0.0152,-0.0005,-0.0011,0.0159,-0.0295,0.1019,0.0029,-0.0363,0.1,-0.0122,-0.0048,0.0131,0.0036,-0.0813,0.1522,0.0255,-0.0562,0.154,0.0168,0.0011,-0.0021,-0.003,0.0024,0.001,-0.0074,0.0052,0.0019,0.0016,0.0013,0.0009,0.0003,0.0004,-0.0008,0.0021,-0.0008,0.0014,-0.0002,0.0018,-0.002,-0.0038,0.0003,0.0163,-0.0007,-0.0018,-0.0018,-0.0044,0.0025,-0.0034,-0.0393,-0.0541,-0.0104,-0.0256,0.0029,-0.0115,0.011,0.0167,-0.0515,-0.0545,0.035,0.0292,-0.0001,0.0023,0,0.0001,-0.0008,-0.0009,0.0017,0.0041,0.0022,-0.0099,0.0022,-0.0158,-0.004,0.0012,0.005,0.0092,-0.0023,-0.0006]},
+{"e":2.83,"n":0,"level":0.0028995,"extent":12.57,"c":[-0.0022,0.0026,0.0284,-0.0053,0.0016,-0.0054,-0.008,0.0066,-0.0098,0.0019,-0.0002,-0.0279,0.0048,-0.0026,-0.0009,0.0005,0.0035,-0.0106,-0.0018,0.005,0,-0.0163,-0.0046,-0.0215,-0.0121,0.0186,-0.0406,-0.0038,-0.0011,0.0691,-0.007,-0.0022,0.0118,-0.0548,0.0136,0.0411,0.0066,-0.0084,-0.0846,0.0045,0.0095,-0.0069,0.0169,0.0114,0.0004,0.0108,-0.0337,-0.0385,0.0567,-0.0179,0.022,0.103,-0.02,0.031,0.0009,-0.0008,-0.0196,-0.0298,0.0065,-0.0477,-0.045,-0.004,-0.0516,-0.0024,0.0014,0.0214,-0.0004,0.0037,0.0135,0.0142,-0.0637,-0.0004,0.0084,-0.0129,-0.1075,-0.0145,-0.0059,-0.0053,-0.0425,0.0099,0.0239,0.0039,-0.0032,-0.0668,-0.0034,0.0019,-0.0082,-0.0082,0.0078,-0.0313,-0.0072,0.0091,0.0874,0.0373,0.0053,-0.0023,0.006,0.0144,-0.0271,0.0098,-0.0213,-0.0622,-0.026,0.0059,0.0172,-0.0164,0.028,0.0745,0.0022,-0.0059,-0.0369,-0.0025,-0.0907,0.0042,0.0194,-0.1419,0.0358,0.0012,-0.0049,-0.0119,-0.0001,0.1772,0.002,-0.0037,0.2711,-0.0156,0.0003,-0.0004,-0.0062,-0.0029,-0.0463,-0.0011,-0.0144,-0.07,0.0003,-0.0013,0.0013,0.0384,-0.0004,-0.0768,-0.0051,-0.019,-0.1265,-0.0212,0.0005,-0.0017,0.0196,-0.0029,0.2364,0.0003,-0.0023,0.4003,-0.0064,0.0003,0,-0.0082,-0.001,-0.1255,-0.0012,0.0203,-0.2112,-0.0019,-0.0013,0.0044,0.0251,-0.0168,-0.1406,-0.0023,-0.08,-0.2298,-0.0046,0.0016,0.0055,-0.088,0.0037,0.2499,-0.0015,-0.0154,0.3729,-0.0375,0.0026,-0.0083,-0.0212,-0.0109,-0.1484,0.0073,0.0219,-0.2082,-0.0354,0.0016,-0.0046,0.0253,-0.0631,0.1533,0.0174,-0.0606,0.2351,-0.0103,0.0075,-0.0183,-0.0638,0.1122,-0.2034,-0.0118,0.2072,-0.301,-0.0138,0.0014,0.0014,-0.0304,0.0019,0.0085,0.0039,0.0071,0.0192,0.0072,-0.002,-0.0097,0,-0.0065,0.0008,0.0001,-0.0007,0.0023,-0.0041,-0.0051,0.0046,0.0218,0.0028,-0.1086,0.0016,0.0193,0.0043,0.0336,-0.0048,0.0432,0.0552,0.1885,0.0051,0.0578,0.0006,0.0516,0.0263,0.0625,0.0107,0.074,0.0018,0.0272,-0.0012,0.0055,0.0006,0.0037,0.0006,0.0053,0.0025,0.0014,-0.0017,0.0524,-0.007,-0.0394,0.003,0.0151,-0.0025,0.0042,-0.0013,0.0256]}],"total":{"electrons":126,"level":0.14997,"extent":13.41,"c":[2.2773,-0.89411,2.1975,1.2539,0.0073054,0.016859,-0.031819,6.074,6.1129,6.0907,-0.012905,-0.063992,0.03486,-1.3738,0.018747,-0.014983,0.044238,2.4449,2.4385,2.4469,0.0084,0.013442,-0.015009,-1.2514,-0.036089,0.0072994,-0.039183,0.375,0.36236,0.3668,-0.0075136,0.013148,-0.0042509,-0.29813,0.015126,-0.00097454,0.017605,0.020246,0.025153,0.022059,0.0018005,-0.0076852,0.0025885,-0.014813,1.9138,-0.46163,1.0215,0.56092,-0.065288,0.048389,0.061979,3.0065,3.3404,3.2195,0.16091,0.25725,-0.039272,-0.92674,0.083694,-0.061861,-0.10315,1.1386,1.1182,1.1071,-0.011986,-0.02539,0.021077,-0.22761,-0.055571,0.036668,0.084176,0.12641,0.11107,0.12476,-0.010669,0.019987,-0.0050284,-0.14333,0.048618,-0.023335,-0.046728,0.0035037,0.019896,0.014278,0.012378,0.0097254,-0.0018876,-0.0003344,3.2778,-1.4685,1.9917,1.7855,0.010571,0.052761,-0.057843,6.4171,6.0503,7.1557,-0.10308,1.0913,-0.20788,-1.6004,-0.0024726,-0.059918,0.019595,2.5345,2.655,2.3568,0.030244,-0.23792,0.017919,-0.9504,0.0068699,0.036893,-0.0063648,0.30399,0.25643,0.35971,-0.017515,0.077334,-0.0060566,-0.26899,-0.014424,-0.033736,0.0041849,0.048724,0.073499,0.036541,0.019903,-0.012591,-0.0050337,-0.018561,2.3082,-0.98417,2.5518,1.3228,-0.025194,-0.075156,-0.01236,6.9795,6.7026,6.9846,0.13308,-0.069965,-0.077233,-1.5567,0.023602,0.097173,0.051969,2.6684,2.664,2.6544,-0.035985,-0.0067239,0.00065176,-1.2198,-0.014975,-0.068908,-0.055402,0.44586,0.45283,0.46186,0.0047338,0.021735,-0.014681,-0.51629,-0.0069028,0.06513,0.030349,0.04491,0.026242,0.0414,0.0077015,-0.0052942,-0.0057694,-0.0086472,2.0402,-0.66318,1.7221,0.92788,0.0089021,-0.0032279,0.014942,4.9302,4.9292,4.8978,0.010632,-0.076197,0.049117,-1.2578,-0.025527,0.016141,-0.033933,1.843,1.8387,1.8447,0.001741,0.023015,-0.010087,-0.86077,0.02948,-0.020691,0.040388,0.21344,0.21634,0.22276,-0.010123,0.0025951,-0.013208,-0.11618,-0.013923,0.0055724,-0.017996,0.0097335,0.0094168,0.004902,0.0050481,-0.0039922,0.0059037,-0.007852,2.6014,-1.0299,2.3963,0.88956,-0.069894,0.15803,0.037445,6.1718,6.187,5.9233,-0.15003,-0.34636,0.15101,-1.5803,0.080596,-0.22442,-0.059533,2.0938,2.2749,2.0233,0.0017447,-0.087616,0.023883,-0.98965,-0.06678,0.18372,0.051785,0.28446,0.14943,0.25993,0.012081,-0.028469,-0.014896,-0.17121,-0.0048587,-0.12308,-0.010248,-0.024226,0.034694,0.0026753,-0.028483,0.03026,0.017661,0.0027711,8.0139,-6.5391,10.153,4.5684,-0.057385,-0.24046,-0.04276,23.599,22.425,22.538,0.72601,-1.0538,-0.23926,-3.3675,0.051503,-0.041061,-0.013043,9.0513,9.2686,9.1321,-0.094454,0.055753,0.058913,-5.7091,-0.029139,0.06269,0.016366,1.8738,1.8371,1.8549,0.011741,-0.017144,-0.005625,-1.9524,0.019545,-0.057936,-0.013523,0.13028,0.12247,0.13148,0.007604,0.0016775,-0.0055093,-0.044344,1.7489,-0.35974,0.8505,0.1431,0.024562,-0.029286,0.0095005,2.4815,2.5463,2.5193,0.03752,-0.0067268,-0.00071977,-1.0578,-0.035801,0.060324,-0.027397,0.49337,0.532,0.50022,-0.024219,0.054607,-0.027436,0.26352,0.011181,-0.055236,0.025571,-0.034796,-0.07378,-0.030575,0.037819,-0.028083,0.014929,0.091234,0.011864,0.025194,0.0017553,-0.0032014,0.014697,0.0054542,-0.027759,0.0056247,-0.0066665,0.0053575,2.1025,-0.65427,1.738,0.94862,0.0024315,0.052508,0.035412,4.8996,5.0887,5.0791,-0.030997,0.2562,-0.091316,-1.2991,0.00044725,-0.087757,-0.057273,1.8658,1.855,1.8595,-0.013257,-0.067775,-0.014707,-0.7935,0.00083049,0.057485,0.04002,0.24614,0.24282,0.22907,0.023577,0.028059,0.017735,-0.17079,0.0069318,-0.018244,-0.010152,0.013287,0.017593,0.020037,-0.0022704,-0.0036312,-0.0056121,-0.014576,4.1787,-2.2127,3.8316,2.2443,-0.027488,0.03145,-0.015221,9.9887,11.135,10.002,-0.64421,0.23482,-0.26074,-2.4877,-0.0304,0.11842,-0.031382,3.9024,3.7234,3.847,0.074481,-0.10202,0.033112,-1.9092,0.020437,-0.038824,0.0013331,0.46856,0.53899,0.48958,-0.037413,0.03012,-0.013969,-0.37976,-0.011741,0.01487,0.030708,0.036922,0.030263,0.041876,0.005129,-0.00076999,-0.0057922,-0.012471,2.3925,-1.0755,2.675,1.1209,0.037268,0.070038,-0.017452,6.9022,7.0041,6.7337,-0.0011932,-0.10468,0.031451,-1.5741,-0.037562,-0.10389,0.024472,2.4422,2.4947,2.5233,-0.011754,0.030461,-0.021179,-0.89822,0.011034,0.062832,-0.03965,0.52134,0.45991,0.46844,0.010617,-0.012733,0.01945,-0.64613,0.014966,-0.019336,0.065834,0.057196,0.077861,0.052237,-0.0018347,-0.00016896,0.0051819,-0.046815,2.4453,-1.0863,2.7386,1.4399,0.053087,-0.030492,0.00070925,7.2804,7.3415,7.2845,0.029479,0.060499,-0.026227,-1.5682,-0.095925,0.041964,-0.024622,2.9013,2.8994,2.8953,0.046389,0.025628,-0.011735,-1.4295,0.085769,-0.024168,0.033756,0.5102,0.49647,0.53571,-0.028585,-0.014368,-2.6612e-05,-0.52672,-0.040188,0.0066511,-0.010355,0.040362,0.049808,0.033988,0.012125,0.0068523,0.0039289,-0.024141,2.8091,-1.4377,3.7522,1.4819,-0.02312,0.05287,-0.070167,9.3218,9.3904,9.3883,-0.0005565,0.12118,0.059375,-2.5796,0.024108,-0.029526,0.088997,3.2953,3.0665,3.2932,0.009672,-0.060201,0.0023933,-1.502,0.0060836,0.011317,-0.062352,0.37547,0.41765,0.3733,-0.0014418,0.012349,-0.0056494,-0.29352,3.9346e-05,-0.0050445,0.041036,0.024868,0.026691,0.029138,-0.00041583,0.0021551,0.0047063,-0.0062411,2.0993,-0.5103,1.0986,0.41358,-0.035339,-0.016823,0.048801,3.2202,3.1406,3.0932,0.012517,-0.25863,0.00294,-0.99174,0.0038443,0.0076384,-0.040795,1.0854,0.89455,1.0777,-0.0030622,-0.0031669,-0.0055027,-0.25337,0.035272,-0.0029534,-0.005529,0.0163,0.063559,0.027433,0.0017336,-0.02612,0.005243,0.014765,-0.031122,-0.00074754,-0.015411,-0.002316,-0.00013847,-0.0047856,-0.001187,-0.0056519,-0.0011724,0.0033871,3.0023,-1.4179,2.1678,2.3086,0.032369,0.00017072,0.045261,6.9601,8.0019,7.0351,-0.052068,0.014875,0.018927,-0.96139,-0.066708,-0.0033398,0.00053274,3.5325,3.2865,3.5906,0.0090904,-0.029344,-0.001017,-1.8561,0.075524,-0.0012351,-0.079303,0.68015,0.7358,0.6049,8.5397e-05,0.037253,0.00018856,-0.74477,-0.051129,0.0014576,0.038429,0.052103,0.057426,0.078894,-0.00017352,-0.0018303,-0.00043013,-0.022759,2.4066,-0.98344,2.4541,1.3259,-0.024068,0.015026,0.047144,6.5946,6.6762,6.8096,-0.010008,0.24209,-0.01598,-1.9564,0.0036221,-0.0032292,-0.033194,2.5862,2.3051,2.5174,0.015149,-0.010957,0.0041753,-1.0814,0.03359,-0.0015235,-0.035888,0.19376,0.28059,0.25693,-0.0072802,0.0394,-0.0038007,-0.17676,-0.01551,0.00067667,0.04861,0.029645,0.013243,0.00022997,0.0017471,-0.0013681,0.00071289,0.0012611,2.0474,-0.65522,1.7598,1.1428,-0.012151,0.015529,0.034626,5.2454,5.222,5.3303,-0.022585,-0.023536,-0.028581,-1.5249,0.025834,-0.01429,0.0062652,2.066,1.8606,2.0428,0.00020389,0.0044654,0.014605,-0.86896,-0.021484,0.0070379,-0.046095,0.1999,0.22424,0.1741,0.00088425,-0.0073106,-0.0060683,-0.10364,0.02374,-0.0016078,0.012832,0.0083791,0.01141,0.011299,0.00017204,-0.0083306,0.00099322,-0.0037536,2.0981,-0.66021,1.728,0.61616,0.0071425,-0.0063891,0.049746,4.7913,4.5526,4.7678,0.021635,0.00086207,0.01405,-1.6367,0.01939,0.0029727,-0.023568,1.4281,1.2637,1.4577,-0.0021149,0.00076965,-0.0044967,-0.44996,-0.04425,-0.00016202,-0.012866,-0.004398,0.031372,0.0022521,0.0019304,-0.024257,0.00059969,0.13307,0.02503,-0.00031352,-0.00069879,-0.013461,-0.0081254,-0.012233,-0.00027577,0.0049743,-0.00010454,0.0073053,2.2864,-0.82317,2.0428,1.0992,0.032758,-0.012138,-0.047214,5.689,5.5888,5.6551,-0.077267,-0.016279,-0.061955,-1.34,0.0023423,0.0034375,0.018655,2.2678,2.0716,2.2872,0.019951,-0.0023534,0.029774,-1.0018,-0.02852,-0.0020693,0.010205,0.29919,0.35076,0.31686,-0.0044476,0.034796,-0.0062049,-0.28599,-0.0078369,0.0011269,-0.0038746,0.038825,0.027189,0.022813,-0.0002159,-0.014441,0.00079537,-0.0088361,2.6302,-1.3049,3.5756,1.7272,0.031989,0.014228,-0.11161,9.365,9.1789,9.3455,0.083411,0.079035,-0.027857,-2.4909,-0.020978,-0.0051074,0.11867,3.4921,3.2675,3.4455,-0.029684,-0.050921,0.006426,-1.679,0.010812,0.00032981,-0.072066,0.42048,0.45145,0.45679,0.0037961,0.058579,-0.0020975,-0.33848,-0.030879,0.001396,0.076849,0.032742,0.031729,-0.0048261,0.00027985,-0.059732,-0.0028289,-0.012573,2.3282,-0.87054,2.1823,0.79428,-0.0048316,0.008956,-0.02296,5.7306,5.606,5.651,-0.022676,-0.069875,0.099237,-1.6522,-0.018819,-0.003233,0.042584,1.9207,1.7191,1.9801,0.0024653,0.028154,-0.035376,-0.76017,0.019548,0.001079,-0.040132,0.18496,0.18116,0.11713,-0.0011052,-0.036574,0.0053809,-0.066791,-0.026242,0.0003144,0.055926,-0.036598,0.0027337,0.021478,0.00054317,0.041702,-0.0012737,0.0048679,1.8653,-0.4884,1.2266,0.20082,-0.088914,-0.029851,0.061708,3.3275,3.2117,3.3336,0.10554,0.0059574,-0.039006,-1.4462,0.12453,0.048956,-0.085764,0.72233,0.61893,0.77999,0.12918,-0.13294,-0.056022,-0.026239,-0.08279,-0.033656,0.050962,-0.14314,-0.14319,-0.17264,-0.015633,0.072168,0.017653,0.37487,0.042384,0.017128,0.021371,-0.042463,-0.024794,0.0036762,-0.0092589,-0.034073,-0.011403,0.015737,1.93,-0.51694,1.2997,0.60241,0.054053,0.036375,-0.11417,3.8134,3.7706,3.7854,0.083985,-0.047806,-0.034187,-1.2042,-0.019134,-0.009557,0.13813,1.3181,1.1705,1.3102,0.158,-0.047108,-0.024589,-0.42207,-0.033161,-0.01926,-0.090705,0.038803,0.077857,0.068866,-0.031141,-0.010243,-0.0044099,0.022469,0.026392,0.011955,0.054291,0.0003779,-0.0035426,-0.014099,0.00097474,-0.0090175,-0.0047923,0.0033968,2.279,-0.95673,2.4352,1.3811,0.032352,0.04703,0.019842,6.5894,6.6322,6.6634,-0.18418,-0.16131,-0.10429,-1.3224,-0.047499,-0.051279,-0.027508,2.7621,2.7439,2.7614,0.010151,0.036152,0.0012337,-1.4662,0.036779,0.031754,0.02007,0.47578,0.47685,0.46941,0.005454,-0.010933,0.003959,-0.44678,-0.020448,-0.014625,-0.010907,0.033185,0.029777,0.035827,-0.0089308,-0.0046245,-0.0046438,-0.017424,0.17887,0.016606,0.14973,-0.084695,0.024705,0.042357,0.01838,0.011724,-0.0029064,-0.0077263,0.0045894,-0.0026678,0.00076371,0.0016196,0.0014574,0.17057,0.022908,0.14996,-0.019922,-0.082238,-0.055215,0.01973,0.0030836,0.013131,0.0073127,0.0013427,-0.00035659,-0.001555,-0.00081842,0.0013321,0.17275,0.01909,0.14738,0.02268,0.069132,-0.058989,0.021386,-0.0023551,-0.0078222,0.0059562,0.0019512,-1.3864e-05,0.00094465,-0.00095494,0.0013458,0.18503,0.015173,0.1494,-0.025423,-0.069134,0.065612,0.029881,0.0019083,0.0080598,-0.0070875,-0.013021,0.00075441,0.0031654,-0.0020416,0.00057516,0.16252,0.028178,0.14441,0.014006,0.084334,0.060889,0.028152,-0.0011057,-0.010193,-0.0082919,-0.018036,-0.0010409,-0.0035899,-0.0019431,0.0014631,0.17133,0.024469,0.14562,-0.085961,-0.046459,-0.025617,0.030324,0.010516,0.0049977,0.0029622,-0.013587,0.003042,0.0012654,0.0010031,0.00088184,0.17461,0.02373,0.14847,0.056083,-0.01409,-0.083877,0.026436,-0.0070661,0.0023746,0.01057,-0.013533,-0.001853,0.0004155,0.0025395,0.00062262,0.18164,0.014303,0.15319,0.014881,-0.089901,-0.018589,0.016229,-0.0010983,0.012255,0.004422,0.0065471,0.00023354,-0.0033394,-0.00079631,0.0010869,0.17052,0.02851,0.13987,-0.0545,0.0028081,0.07256,0.023577,0.0075327,0.00014018,-0.006993,0.003853,-0.0014977,1.282e-05,0.0014189,0.0010347,0.17292,0.022863,0.14411,0.085882,0.041843,0.021422,0.022211,-0.011051,-0.0060461,-0.00060582,0.00015864,0.00084144,0.00079349,-0.0004714,0.00083016,0.17187,0.019405,0.15267,0.034082,-0.099935,0.029941,0.026936,-0.0027881,0.014284,-0.0047667,-0.029279,-0.0024303,0.0071578,-0.0029967,0.0010911,0.16782,0.030451,0.14609,0.019995,-0.0048701,0.099481,0.025222,-0.0053702,0.001073,-0.011339,-0.0024196,-0.00061957,-0.00028142,0.00011246,0.0013986,0.1697,0.023921,0.15338,-0.032039,0.099908,-0.0094316,0.016135,0.0057034,-0.016151,0.00051625,-0.0012458,-0.0012602,0.0011144,0.00066162,0.0019767,0.18493,0.0056909,0.16565,-0.0049044,0.10133,-0.016573,0.013579,-0.00053974,-0.015786,-0.0011923,-0.010744,-4.2128e-05,-0.0017278,0.00067857,0.0031505,0.16265,0.02225,0.14929,0.022619,-0.095647,0.028956,0.020624,-0.0032744,0.012561,-0.0064249,-0.0012347,0.00066302,-0.0018025,-0.00012948,0.0023214,0.1684,0.023193,0.15214,0.087592,0.055876,0.017892,0.01855,-0.013542,-0.0077213,-0.0032302,-0.0071633,-0.00057239,-0.00028971,0.00057584,0.0016574,0.17625,0.016553,0.14461,0.10401,0.00058157,-0.01378,0.031397,-0.0068126,0.00016232,-0.0003958,-0.0064514,-0.00054903,-0.00021263,0.00063286,0.0009355,0.16106,0.023837,0.14386,0.035755,0.0013111,-0.11072,0.033392,-0.0028231,-0.0015257,0.0055622,-0.041108,-0.0036923,0.0002865,0.0099795,0.0015252,0.16441,0.023741,0.14513,0.0023025,-0.0003795,-0.11165,0.03804,-0.00085145,0.00017798,0.0040914,-0.0063944,0.00018311,-0.00018485,0.0010818,0.0010535,0.17273,0.01577,0.15032,-0.096205,-0.00035317,-0.048776,0.033669,0.0033473,-0.00030246,0.0009241,-0.0036241,0.0010742,0.00021544,0.00069111,0.00018424,0.17111,0.019945,0.14885,-0.094475,6.9382e-05,0.053223,0.033449,0.0052055,0.0020177,-0.0035639,-0.014278,0.0027535,-0.00042262,-0.0021833,0.00097987,0.16337,0.025005,0.14869,-0.091312,-0.043265,-0.034866,0.02977,0.0042528,0.0026932,0.0032034,-0.0060639,0.00115,0.00078146,0.0010341,0.00045463,0.16197,0.028336,0.14921,0.089352,-0.018249,-0.038723,0.015941,-0.01613,0.0028921,0.0064552,0.00037386,0.0024766,5.8404e-05,1.8321e-06,0.0017786,0.16608,0.031655,0.14213,0.013568,-0.01195,0.095426,0.022764,-0.00093059,0.0014767,-0.012121,0.00080177,0.00070574,1.9542e-05,0.0015573,0.0012357,0.17412,0.020531,0.15221,-0.017446,0.092838,-0.012946,0.018048,0.0027036,-0.012576,0.0015143,0.0076098,-0.00024986,0.0031817,-0.00021821,0.00097072]}}},"curve":[[0.4,50,1579.2,[0.3845,0.1787,0.3845,0.1787,0.051901],[0.0564,3.2707,-0.0564,-3.2707,0.0077568]],[0.45,-143.4,1309.7,[0.3758,0.1933,0.3758,0.1933,0.048218],[0.0654,2.8994,-0.0654,-2.8994,0.0078292]],[0.5,-271.7,1106.4,[0.3671,0.2077,0.3671,0.2077,0.042262],[0.0748,2.6008,-0.0748,-2.6008,0.0078393]],[0.55,-355.4,948.5,[0.3586,0.2217,0.3586,0.2217,0.038862],[0.0846,2.355,-0.0846,-2.355,0.0079173]],[0.6,-408.1,822.5,[0.3501,0.2354,0.3501,0.2354,0.03559],[0.0946,2.1488,-0.0946,-2.1488,0.0079047]],[0.65,-438.6,719.5,[0.3418,0.2487,0.3418,0.2487,0.032152],[0.1046,1.9732,-0.1046,-1.9732,0.0080631]],[0.7,-453.3,633.5,[0.3335,0.2617,0.3335,0.2617,0.029611],[0.1147,1.8218,-0.1147,-1.8218,0.0081595]],[0.74,-456.6,574.1,[0.3269,0.2718,0.3269,0.2718,0.028144],[0.1226,1.7149,-0.1226,-1.7149,0.0081884]],[0.8,-451.4,497.1,[0.3173,0.2866,0.3173,0.2866,0.024968],[0.1342,1.5741,-0.1342,-1.5741,0.0083595]],[0.85,-440.4,441.9,[0.3094,0.2984,0.3094,0.2984,0.023557],[0.1434,1.4719,-0.1434,-1.4719,0.0084455]],[0.9,-425,393.1,[0.3018,0.3099,0.3018,0.3099,0.022075],[0.1521,1.3811,-0.1521,-1.3811,0.008504]],[0.95,-406.8,349.9,[0.2944,0.321,0.2944,0.321,0.020659],[0.1603,1.3003,-0.1603,-1.3003,0.0086928]],[1,-386.5,311.3,[0.2873,0.3317,0.2873,0.3317,0.019348],[0.1679,1.228,-0.1679,-1.228,0.0087744]],[1.05,-365,276.9,[0.2806,0.342,0.2806,0.342,0.018256],[0.1749,1.1632,-0.1749,-1.1632,0.0089553]],[1.1,-342.8,246.1,[0.2742,0.3519,0.2742,0.3519,0.017476],[0.1813,1.1051,-0.1813,-1.1051,0.0090191]],[1.15,-320.4,218.5,[0.2682,0.3613,0.2682,0.3613,0.016338],[0.1871,1.0528,-0.1871,-1.0528,0.0090944]],[1.2,-298,193.9,[0.2626,0.3704,0.2626,0.3704,0.015773],[0.1924,1.0056,-0.1924,-1.0056,0.0092273]],[1.25,-276.1,171.8,[0.2574,0.379,0.2574,0.379,0.01497],[0.1973,0.963,-0.1973,-0.963,0.0093513]],[1.3,-254.7,152.1,[0.2527,0.3873,0.2527,0.3873,0.014255],[0.2016,0.9245,-0.2016,-0.9245,0.0095432]],[1.35,-234,134.5,[0.2484,0.3951,0.2484,0.3951,0.013647],[0.2056,0.8897,-0.2056,-0.8897,0.0096143]],[1.4,-214.2,118.8,[0.2445,0.4026,0.2445,0.4026,0.01324],[0.2092,0.8581,-0.2092,-0.8581,0.0098134]],[1.45,-195.4,104.8,[0.241,0.4098,0.241,0.4098,0.012592],[0.2124,0.8293,-0.2124,-0.8293,0.0097853]],[1.5,-177.5,92.4,[0.2379,0.4166,0.2379,0.4166,0.012084],[0.2154,0.8032,-0.2154,-0.8032,0.0098467]],[1.55,-160.7,81.4,[0.2352,0.4231,0.2352,0.4231,0.011939],[0.2181,0.7795,-0.2181,-0.7795,0.009852]],[1.6,-145,71.6,[0.2328,0.4294,0.2328,0.4294,0.011385],[0.2205,0.7578,-0.2205,-0.7578,0.0099932]],[1.65,-130.4,62.9,[0.2306,0.4353,0.2306,0.4353,0.010927],[0.2226,0.7381,-0.2226,-0.7381,0.0099967]],[1.7,-116.8,55.2,[0.2288,0.4411,0.2288,0.4411,0.010751],[0.2246,0.72,-0.2246,-0.72,0.010059]],[1.75,-104.3,48.3,[0.2271,0.4466,0.2271,0.4466,0.010459],[0.2264,0.7036,-0.2264,-0.7036,0.010166]],[1.8,-92.8,42.3,[0.2257,0.4519,0.2257,0.4519,0.010055],[0.228,0.6885,-0.228,-0.6885,0.010047]],[1.85,-82.4,37,[0.2244,0.457,0.2244,0.457,0.0098998],[0.2294,0.6747,-0.2294,-0.6747,0.010013]],[1.9,-72.9,32.3,[0.2233,0.4618,0.2233,0.4618,0.0096233],[0.2307,0.6621,-0.2307,-0.6621,0.010061]],[1.95,-64.3,28.2,[0.2224,0.4666,0.2224,0.4666,0.009458],[0.2318,0.6506,-0.2318,-0.6506,0.010256]],[2,-56.6,24.6,[0.2215,0.4711,0.2215,0.4711,0.0091293],[0.2328,0.64,-0.2328,-0.64,0.010255]],[2.05,-49.7,21.4,[0.2208,0.4754,0.2208,0.4754,0.0088502],[0.2337,0.6303,-0.2337,-0.6303,0.010263]],[2.1,-43.5,18.6,[0.2202,0.4796,0.2202,0.4796,0.0088051],[0.2345,0.6215,-0.2345,-0.6215,0.010152]],[2.15,-38,16.2,[0.2196,0.4837,0.2196,0.4837,0.00859],[0.2351,0.6134,-0.2351,-0.6134,0.010194]],[2.2,-33.1,14,[0.2191,0.4875,0.2191,0.4875,0.0083897],[0.2357,0.606,-0.2357,-0.606,0.010048]],[2.25,-28.8,12.1,[0.2187,0.4912,0.2187,0.4912,0.0081547],[0.2362,0.5992,-0.2362,-0.5992,0.010182]],[2.3,-25.1,10.5,[0.2183,0.4947,0.2183,0.4947,0.0080419],[0.2366,0.593,-0.2366,-0.593,0.0099451]],[2.35,-21.7,9.1,[0.218,0.4981,0.218,0.4981,0.0078547],[0.2369,0.5873,-0.2369,-0.5873,0.0098773]],[2.4,-18.8,7.8,[0.2177,0.5013,0.2177,0.5013,0.0077599],[0.2372,0.5821,-0.2372,-0.5821,0.0098287]],[2.45,-16.3,6.8,[0.2175,0.5044,0.2175,0.5044,0.0076041],[0.2374,0.5773,-0.2374,-0.5773,0.0098861]],[2.5,-14.1,5.8,[0.2173,0.5073,0.2173,0.5073,0.0076374],[0.2375,0.573,-0.2375,-0.573,0.0098029]],[2.55,-12.2,5,[0.2171,0.51,0.2171,0.51,0.0075365],[0.2376,0.5691,-0.2376,-0.5691,0.0097389]],[2.6,-10.5,4.3,[0.217,0.5125,0.217,0.5125,0.0074927],[0.2376,0.5655,-0.2376,-0.5655,0.0097186]],[2.65,-9,3.7,[0.217,0.515,0.217,0.515,0.0073922],[0.2376,0.5623,-0.2376,-0.5623,0.0097385]],[2.7,-7.8,3.2,[0.217,0.5172,0.217,0.5172,0.0074294],[0.2375,0.5593,-0.2375,-0.5593,0.0096064]],[2.75,-6.7,2.7,[0.217,0.5193,0.217,0.5193,0.0073963],[0.2374,0.5566,-0.2374,-0.5566,0.009611]],[2.8,-5.8,2.3,[0.217,0.5213,0.217,0.5213,0.0074282],[0.2373,0.5542,-0.2373,-0.5542,0.0094208]],[2.85,-5,2,[0.2171,0.5231,0.2171,0.5231,0.0073724],[0.2371,0.552,-0.2371,-0.552,0.0094706]],[2.9,-4.3,1.7,[0.2172,0.5247,0.2172,0.5247,0.007435],[0.2369,0.5501,-0.2369,-0.5501,0.0093208]],[2.95,-3.7,1.4,[0.2174,0.5263,0.2174,0.5263,0.0074751],[0.2367,0.5483,-0.2367,-0.5483,0.0092387]],[3,-3.1,1.2,[0.2176,0.5276,0.2176,0.5276,0.0075373],[0.2364,0.5467,-0.2364,-0.5467,0.0091108]]]}</script>
+
+<script>
+    (() => {
+        const { basis, densityShells, molecules, curve } = JSON.parse(document.getElementById('chem-data').textContent);
+        const BOHR_PER_ANGSTROM = 1.8897261;
+        const GRID_SIZE = 96;
+        const THUMBNAIL_GRID_SIZE = 48;
+        const MAX_VOLUMES = 40;
+        const DEFAULT_POSE = { yaw: 0.45, pitch: 0.3 };
+        const POSES = { H2O: { yaw: 1.05, pitch: 0.3 }, C2H5OH: { yaw: 0.95, pitch: 0.3 }, LSD: { yaw: 0.3, pitch: 0.95 }, C6H6: { yaw: 0.3, pitch: 0.55 } };
+        const ALL_ELECTRONS = 'all';
+        const ALL_ELECTRONS_LABEL = 'All outer electrons';
+        const FRAME_MARGIN = 1.08;
+        const MAX_PITCH = 1.5;
+        const SPIN_SPEED = 0.6;
+        const MAX_PIXELS = 720;
+        const PAINT_BUDGET_MS = 12;
+        const FOCAL_LENGTH = 3.2;
+        const CAMERA_DISTANCE = FOCAL_LENGTH * 1.05;
+        const MIN_LABEL_SIZE = 10;
+        const CROWDED_ATOM_COUNT = 13;
+        const CROWDED_MIN_WIDTH = 180;
+        const MAX_TILE_NAME = 18;
+        const LABEL_SCALE = 1 / 26;
+        const SAME_LEVEL_EV = 0.02;
+        const GAP_RANGE = { low: -25, high: 14, ticks: [-20, -10, 0] };
+        const NO_PRODUCTS = [0, 0, 0, 0, 0, 0];
+        const NEGLIGIBLE_WEIGHT = 1e-6;
+        const ZOOM_LEVELS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+
+        // Orbital as a flat list of Gaussians: center, exponent, s weight, p weights.
+        function listGaussians(atoms, coefficients) {
+            const gaussians = [];
+            let next = 0;
+            for (const [element, x, y, z] of atoms) {
+                for (const [angular, exponents, contraction] of basis[element]) {
+                    const isP = angular === 1;
+                    const weights = isP
+                        ? [0, coefficients[next], coefficients[next + 1], coefficients[next + 2]]
+                        : [coefficients[next], 0, 0, 0];
+                    next += isP ? 3 : 1;
+                    if (weights.every(weight => Math.abs(weight) < NEGLIGIBLE_WEIGHT)) continue;
+                    exponents.forEach((exponent, i) => {
+                        gaussians.push({ center: [x, y, z], exponent, weights: weights.map(weight => weight * contraction[i]) });
+                    });
+                }
+            }
+            return gaussians;
+        }
+
+        // Fitted density of all outer electrons: s, p and second-order products around each atom.
+        function listDensityGaussians(atoms, coefficients) {
+            const termCounts = [1, 4, 10];
+            let next = 0;
+            return atoms.flatMap(([element, ...center]) => (densityShells[element] ?? densityShells.heavy).map(([kind, exponent]) => {
+                const terms = coefficients.slice(next, next += termCounts[kind]);
+                return { center, exponent, weights: [0, 1, 2, 3].map(i => terms[i] ?? 0), products: kind === 2 ? terms.slice(4) : undefined };
+            }));
+        }
+
+        // Square root of the summed density, so the shader can treat it like one orbital.
+        function sampleTotal({ atoms, filled, fit }, half, size) {
+            if (fit) return sampleOrbital(listDensityGaussians(atoms, fit), half, size).map(density => Math.sqrt(Math.max(density, 0)));
+            const total = new Float32Array(size ** 3);
+            for (const { c, n } of filled) {
+                const psi = sampleOrbital(listGaussians(atoms, c), half, size);
+                for (let i = 0; i < total.length; i++) total[i] += n * psi[i] * psi[i];
+            }
+            return total.map(Math.sqrt);
+        }
+
+        // Gaussians factor into x, y and z parts, so exp() runs per axis and not per voxel.
+        function sampleOrbital(gaussians, half, size) {
+            const psi = new Float32Array(size ** 3);
+            const spacing = 2 * half / size;
+            const offsets = [0, 1, 2].map(() => new Float32Array(size));
+            const falloffs = [0, 1, 2].map(() => new Float32Array(size));
+            const [dx, dy, dz] = offsets;
+            const [fx, fy, fz] = falloffs;
+            const first = [0, 0, 0];
+            const end = [0, 0, 0];
+            for (const { center, exponent, weights: [s, px, py, pz], products: [xx, yy, zz, xy, xz, yz] = NO_PRODUCTS } of gaussians) {
+                const reach = Math.sqrt(-Math.log(NEGLIGIBLE_WEIGHT) / exponent) / spacing + 1;
+                for (let axis = 0; axis < 3; axis++) {
+                    const middle = (center[axis] + half) / spacing;
+                    first[axis] = Math.max(0, Math.floor(middle - reach));
+                    end[axis] = Math.min(size, Math.ceil(middle + reach));
+                    for (let i = first[axis]; i < end[axis]; i++) {
+                        const offset = (i + 0.5) * spacing - half - center[axis];
+                        offsets[axis][i] = offset;
+                        falloffs[axis][i] = Math.exp(-exponent * offset * offset);
+                    }
+                }
+                for (let k = first[2]; k < end[2]; k++) {
+                    for (let j = first[1]; j < end[1]; j++) {
+                        const falloff = fy[j] * fz[k];
+                        if (falloff < NEGLIGIBLE_WEIGHT) continue;
+                        const [y, z] = [dy[j], dz[k]];
+                        const rowWeight = falloff * (s + py * y + pz * z + yy * y * y + zz * z * z + yz * y * z);
+                        const slope = falloff * (px + xy * y + xz * z);
+                        const curvature = falloff * xx;
+                        const row = (k * size + j) * size;
+                        for (let i = first[0]; i < end[0]; i++) {
+                            psi[row + i] += fx[i] * (rowWeight + (slope + curvature * dx[i]) * dx[i]);
+                        }
+                    }
+                }
+            }
+            return psi;
+        }
+
+        // Everything the renderer needs for one orbital of one molecule.
+        function describeOrbital(formula, index) {
+            const { atoms, orbitals, total } = molecules[formula];
+            const isTotal = index === ALL_ELECTRONS;
+            const orbital = isTotal ? total : orbitals[index];
+            const filledExtent = Math.max(total.extent, ...orbitals.filter(({ n }) => n > 0).map(({ extent }) => extent));
+            return {
+                key: formula + ':' + index,
+                atoms,
+                coefficients: orbital.c,
+                isTotal,
+                filled: orbitals.filter(({ n }) => n > 0),
+                fit: isTotal ? total.c : undefined,
+                level: orbital.level,
+                half: orbital.extent * 1.35,
+                frame: Math.max(filledExtent, orbital.extent) * FRAME_MARGIN,
+                pose: POSES[formula],
+            };
+        }
+
+        function describeHydrogenPair(row, isBonding) {
+            const [distance] = row;
+            const [level, ...reversed] = [...row[isBonding ? 3 : 4]].reverse();
+            const x = distance * BOHR_PER_ANGSTROM / 2;
+            const atoms = [['H', -x, 0, 0], ['H', x, 0, 0]];
+            return {
+                key: 'pair:' + distance + ':' + isBonding,
+                atoms,
+                coefficients: reversed.reverse(),
+                level,
+                half: 7,
+                frame: 5.6,
+            };
+        }
+
+        // Marks each nucleus with its element symbol, using the shader's camera. Far ones are drawn first and fainter.
+        function labelNuclei(context, { canvas, orbital, yaw, pitch, zoom }) {
+            const pixels = canvas.width;
+            const frame = orbital.frame / zoom;
+            const pixelRatio = pixels / canvas.clientWidth;
+            const fontSize = Math.max(MIN_LABEL_SIZE * pixelRatio, pixels * LABEL_SCALE);
+            const isCrowded = orbital.atoms.length > CROWDED_ATOM_COUNT;
+            if (isCrowded && canvas.clientWidth < CROWDED_MIN_WIDTH) return;
+            const labeled = isCrowded ? orbital.atoms.filter(([element]) => element !== 'H') : orbital.atoms;
+            const nuclei = labeled.map(([element, x, y, z]) => {
+                const right = x * Math.cos(yaw) - z * Math.sin(yaw);
+                const back = x * Math.sin(yaw) + z * Math.cos(yaw);
+                const up = y * Math.cos(pitch) - back * Math.sin(pitch);
+                const towardViewer = back * Math.cos(pitch) + y * Math.sin(pitch);
+                const scale = FOCAL_LENGTH / (CAMERA_DISTANCE * frame - towardViewer) * pixels / 2;
+                return { element, towardViewer, left: pixels / 2 + right * scale, top: pixels / 2 - up * scale };
+            }).sort((a, b) => a.towardViewer - b.towardViewer);
+            context.font = '700 ' + fontSize + 'px system-ui, sans-serif';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.lineJoin = 'round';
+            context.lineWidth = fontSize * 0.3;
+            context.strokeStyle = '#000c';
+            context.fillStyle = '#fff';
+            for (const { element, towardViewer, left, top } of nuclei) {
+                context.globalAlpha = 0.8 + 0.2 * Math.max(-1, Math.min(1, towardViewer / orbital.frame * 2));
+                context.strokeText(element, left, top);
+                context.fillText(element, left, top);
+            }
+            context.globalAlpha = 1;
+        }
+
+        function createRenderer() {
+            const source = document.createElement('canvas');
+            const gl = source.getContext('webgl2', { alpha: false, antialias: false });
+            if (!gl) return undefined;
+
+            function compile(type, text) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, text);
+                gl.compileShader(shader);
+                return shader;
+            }
+            const program = gl.createProgram();
+            gl.attachShader(program, compile(gl.VERTEX_SHADER, `#version 300 es
+      void main() {
+        vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+      }`));
+            gl.attachShader(program, compile(gl.FRAGMENT_SHADER, document.getElementById('chem-glsl').textContent.trim()));
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                console.error(gl.getProgramInfoLog(program), ...gl.getAttachedShaders(program).map(shader => gl.getShaderInfoLog(shader)));
+                return undefined;
+            }
+            gl.useProgram(program);
+            gl.bindVertexArray(gl.createVertexArray());
+
+            const locations = new Map();
+            function uniform(name) {
+                if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
+                return locations.get(name);
+            }
+
+            const volumes = new Map();
+            function bindVolume(orbital, size) {
+                const { key: orbitalKey, atoms, coefficients, half } = orbital;
+                const key = orbitalKey + '/' + size;
+                const cached = volumes.get(key);
+                if (cached) {
+                    volumes.delete(key);
+                    volumes.set(key, cached);
+                    gl.bindTexture(gl.TEXTURE_3D, cached);
+                    return;
+                }
+                if (volumes.size >= MAX_VOLUMES) {
+                    const [oldestKey, oldest] = volumes.entries().next().value;
+                    gl.deleteTexture(oldest);
+                    volumes.delete(oldestKey);
+                }
+                const texture = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_3D, texture);
+                gl.texImage3D(gl.TEXTURE_3D, 0, gl.R16F, size, size, size, 0, gl.RED, gl.FLOAT,
+                    orbital.isTotal ? sampleTotal(orbital, half, size) : sampleOrbital(listGaussians(atoms, coefficients), half, size));
+                for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, filter, gl.LINEAR);
+                for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, wrap, gl.CLAMP_TO_EDGE);
+                volumes.set(key, texture);
+            }
+
+            function setRotation(yaw, pitch) {
+                const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+                gl.uniformMatrix3fv(uniform('uRotation'), false, [cy, 0, -sy, -sy * sp, cp, -cy * sp, sy * cp, sp, cy * cp]);
+            }
+
+            function paint(view) {
+                const { canvas, orbital, gridSize, yaw, pitch, zoom } = view;
+                const pixels = Math.min(MAX_PIXELS, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)));
+                if (!pixels || gl.isContextLost()) return;
+                if (canvas.width !== pixels || canvas.height !== pixels) canvas.width = canvas.height = pixels;
+                if (source.width !== pixels || source.height !== pixels) source.width = source.height = pixels;
+                gl.viewport(0, 0, pixels, pixels);
+                bindVolume(orbital, gridSize);
+                setRotation(yaw, pitch);
+                gl.uniform1f(uniform('uResolution'), pixels);
+                gl.uniform1i(uniform('uIsTotal'), Number(Boolean(orbital.isTotal)));
+                gl.uniform1f(uniform('uHalf'), orbital.half);
+                gl.uniform1f(uniform('uLevel'), orbital.level);
+                gl.uniform1f(uniform('uFrame'), orbital.frame / zoom);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+                const context = canvas.getContext('2d');
+                context.drawImage(source, 0, 0);
+                if (view.showsNuclei) labelNuclei(context, view);
+            }
+            return { paint };
+        }
+
+        // Repaints only views that are on screen and have changed or are spinning.
+        function createStage(renderer) {
+            const views = new Map();
+            let frame = 0;
+            let previousTime = 0;
+
+            const needsPaint = view => view.onScreen && (view.dirty || view.spinning);
+            function schedule() {
+                if (!frame) frame = requestAnimationFrame(render);
+            }
+            function render(now) {
+                frame = 0;
+                const elapsed = Math.min(0.1, (now - previousTime) / 1000);
+                previousTime = now;
+                const started = performance.now();
+                for (const view of views.values()) {
+                    if (!needsPaint(view)) continue;
+                    if (view.dirty && performance.now() - started > PAINT_BUDGET_MS) continue;
+                    if (view.spinning && !view.dragging) view.yaw += elapsed * SPIN_SPEED;
+                    renderer.paint(view);
+                    view.dirty = false;
+                }
+                if ([...views.values()].some(needsPaint)) schedule();
+            }
+            const visibility = new IntersectionObserver(entries => {
+                for (const { target, isIntersecting } of entries) if (views.has(target)) views.get(target).onScreen = isIntersecting;
+                schedule();
+            }, { rootMargin: '100px' });
+            const resizing = new ResizeObserver(entries => {
+                for (const { target } of entries) if (views.has(target)) update(views.get(target), {});
+            });
+
+            function update(view, changes) {
+                Object.assign(view, changes, { dirty: true });
+                schedule();
+            }
+            function add(canvas, orbital, options = {}) {
+                const view = {
+                    canvas, orbital, ...DEFAULT_POSE, ...orbital.pose, zoom: 1, gridSize: GRID_SIZE,
+                    dirty: true, spinning: false, dragging: false, onScreen: false, showsNuclei: true, ...options,
+                };
+                views.set(canvas, view);
+                visibility.observe(canvas);
+                resizing.observe(canvas);
+                return view;
+            }
+            function remove({ canvas }) {
+                views.delete(canvas);
+                visibility.unobserve(canvas);
+                resizing.unobserve(canvas);
+            }
+            return { add, update, remove };
+        }
+
+        function enableDragging(view, turn) {
+            const { canvas } = view;
+            let last;
+            canvas.addEventListener('pointerdown', event => {
+                if (event.button !== 0) return;
+                last = event;
+                view.dragging = true;
+                canvas.setPointerCapture(event.pointerId);
+            });
+            canvas.addEventListener('pointermove', event => {
+                if (!view.dragging) return;
+                const radiansPerPixel = Math.PI / canvas.clientWidth;
+                const pitch = view.pitch + (event.clientY - last.clientY) * radiansPerPixel;
+                turn({
+                    yaw: view.yaw - (event.clientX - last.clientX) * radiansPerPixel,
+                    pitch: Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch)),
+                });
+                last = event;
+            });
+            canvas.addEventListener('lostpointercapture', () => {
+                view.dragging = false;
+            });
+        }
+
+        const allowsMotion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const subscript = formula => formula.replace(/\d+/g, '<sub>$&</sub>');
+
+        function createCanvas() {
+            const canvas = document.createElement('canvas');
+            canvas.setAttribute('aria-hidden', 'true');
+            return canvas;
+        }
+
+        function spinOnHover(stage, view, target) {
+            if (!allowsMotion) return;
+            target.addEventListener('pointerenter', event => {
+                if (event.pointerType === 'mouse') stage.update(view, { spinning: true });
+            });
+            target.addEventListener('pointerleave', () => stage.update(view, { spinning: false }));
+        }
+
+        // The levels that decide a reaction: highest filled, half-filled if any, lowest empty.
+        function findFrontier(formula) {
+            const { orbitals } = molecules[formula];
+            const energies = count => orbitals.filter(({ n }) => n === count).map(({ e }) => e);
+            const [half] = energies(1);
+            return { filled: Math.max(...energies(2)), half, empty: energies(0).length ? Math.min(...energies(0)) : Infinity };
+        }
+
+        function describeRole(formula, { e, n }) {
+            const { filled, empty } = findFrontier(formula);
+            if (n === 1) return 'half-filled';
+            if (n === 2) return Math.abs(e - filled) < SAME_LEVEL_EV ? 'highest filled' : 'filled';
+            return Math.abs(e - empty) < SAME_LEVEL_EV ? 'lowest empty' : 'empty';
+        }
+
+        // One row per molecule, widest gap first. A row opens the molecule's large view.
+        function mountGapChart(openMolecule) {
+            const root = document.getElementById('chem-gaps');
+            root.hidden = false;
+            const toPercent = energy => (Math.min(energy, GAP_RANGE.high) - GAP_RANGE.low) / (GAP_RANGE.high - GAP_RANGE.low) * 100 + '%';
+            // A half-filled level offers a place at no cost, so those molecules sort last.
+            const measureGap = ({ filled, half, empty }) => (half === undefined ? empty - filled : 0);
+            const rows = Object.keys(molecules)
+                .map(formula => ({ formula, frontier: findFrontier(formula) }))
+                .sort((a, b) => measureGap(b.frontier) - measureGap(a.frontier));
+
+            function createRow({ formula, frontier }) {
+                const { name, kind, reason } = molecules[formula];
+                const { filled, half, empty } = frontier;
+                const levels = [['filled', filled], ['half', half], ['empty', empty]].filter(([, energy]) => energy !== undefined);
+                const describeStep = step => (step === Infinity ? 'off the scale' : step.toFixed(0) + ' eV');
+                const steps = levels.slice(1).map(([, energy], i) => ({ from: levels[i][1], to: energy }));
+                const gapText = (half === undefined ? '' : 'half-filled level inside, ') + steps.map(({ from, to }) => describeStep(to - from)).join(' and ');
+                const marks = steps.map(({ from, to }) =>
+                    `<i data-mark="gap" style="left:${toPercent(from)};right:calc(100% - ${toPercent(to)})">${describeStep(to - from)}</i>`)
+                    .concat(levels.filter(([, energy]) => energy !== Infinity)
+                        .map(([mark, energy]) => `<i data-mark="${mark}" style="left:${toPercent(energy)}"></i>`))
+                    .join('');
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'chem-gap';
+                row.setAttribute('aria-haspopup', 'dialog');
+                row.setAttribute('aria-label', `${name}: gap ${gapText}. ${kind}. ${reason}`);
+                row.innerHTML = `<b>${subscript(formula)}</b><span class="chem-track">${marks}</span><span class="chem-verdict"><b>${kind}.</b> ${reason}</span>`;
+                row.addEventListener('click', () => openMolecule(formula));
+                return row;
+            }
+            const axis = document.createElement('div');
+            axis.className = 'chem-gap chem-axis';
+            axis.setAttribute('aria-hidden', 'true');
+            axis.innerHTML = '<b></b><span class="chem-track">' + GAP_RANGE.ticks
+                .map(energy => `<em style="left:${toPercent(energy)}">${String(energy).replace('-', '−')}${energy ? '' : ' eV'}</em>`).join('') + '</span>';
+            root.querySelector('[data-gaps]').append(...rows.map(createRow), axis);
+        }
+
+        function mountGallery(stage, openMolecule) {
+            const root = document.getElementById('chem-molecules');
+            root.hidden = false;
+            const tiles = Object.entries(molecules).map(([formula, { name, featured }]) => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'chem-tile';
+                tile.setAttribute('aria-haspopup', 'dialog');
+                tile.setAttribute('aria-label', name);
+                const label = document.createElement('span');
+                label.className = 'chem-label';
+                label.innerHTML = '<span>' + subscript(formula) + '</span><small>' + (name.length > MAX_TILE_NAME ? '' : name) + '</small>';
+                const canvas = createCanvas();
+                tile.append(canvas, label);
+                const view = stage.add(canvas, describeOrbital(formula, featured));
+                spinOnHover(stage, view, tile);
+                tile.addEventListener('click', () => {
+                    stage.update(view, { spinning: false });
+                    openMolecule(formula);
+                });
+                return tile;
+            });
+            root.querySelector('[data-gallery]').append(...tiles);
+        }
+
+        // Dialog with one large orbital and rendered thumbnails of all others. Returns its open function.
+        function createDetail(stage) {
+            const dialog = document.querySelector('#chem-molecules dialog');
+            const [canvas, status, about, behavior, strip, playback, nuclei, zoomLevel] =
+                ['turn', 'status', 'about', 'behavior', 'orbitals', 'playback', 'nuclei', 'zoom-level'].map(name => dialog.querySelector('[data-' + name + ']'));
+            const title = dialog.querySelector('h2');
+            const zoomButtons = [...dialog.querySelectorAll('[data-zoom]')];
+            const view = stage.add(canvas, describeOrbital('H2', 0));
+            enableDragging(view, changes => stage.update(view, changes));
+            let thumbnails = [];
+            let zoomIndex = 0;
+
+            function setZoom(index) {
+                zoomIndex = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, index));
+                zoomLevel.value = Math.round(ZOOM_LEVELS[zoomIndex] * 100) + '%';
+                zoomButtons[0].disabled = zoomIndex === 0;
+                zoomButtons[1].disabled = zoomIndex === ZOOM_LEVELS.length - 1;
+                stage.update(view, { zoom: ZOOM_LEVELS[zoomIndex] });
+            }
+            function setPlaying(playing) {
+                playback.toggleAttribute('data-playing', playing);
+                playback.setAttribute('aria-label', playing ? 'Pause rotation' : 'Rotate');
+                stage.update(view, { spinning: playing });
+            }
+            const describeElectrons = count => ['no electrons', '1 electron', '2 electrons'][count];
+            const describeEnergy = energy => energy.toFixed(1).replace('-', '−') + ' eV';
+
+            // A total has no energy level of its own, only a number of electrons.
+            function describeFacts(formula, index) {
+                const { orbitals, total } = molecules[formula];
+                if (index === ALL_ELECTRONS) return [total.electrons + ' electrons'];
+                return [describeEnergy(orbitals[index].e), describeElectrons(orbitals[index].n)];
+            }
+            const describeBadge = (formula, index) => (index === ALL_ELECTRONS ? 'total' : describeRole(formula, molecules[formula].orbitals[index]));
+
+            function showOrbital(formula, index, label) {
+                status.textContent = label + ': ' + [describeBadge(formula, index), ...describeFacts(formula, index)].join(', ');
+                canvas.setAttribute('aria-label', molecules[formula].name + ' orbital, ' + label);
+                for (const { button, index: other } of thumbnails) button.setAttribute('aria-pressed', other === index);
+                stage.update(view, { orbital: describeOrbital(formula, index) });
+            }
+            function createThumbnail(formula, index, label) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'chem-orbital';
+                const text = document.createElement('span');
+                text.textContent = label;
+                const facts = document.createElement('small');
+                facts.textContent = describeFacts(formula, index).join(', ');
+                text.append(facts);
+                const badge = document.createElement('strong');
+                badge.textContent = describeBadge(formula, index);
+                badge.toggleAttribute('data-quiet', badge.textContent === 'filled');
+                text.append(badge);
+                const thumbnail = createCanvas();
+                button.append(thumbnail, text);
+                button.addEventListener('click', () => showOrbital(formula, index, label));
+                return { button, index, view: stage.add(thumbnail, describeOrbital(formula, index), { gridSize: THUMBNAIL_GRID_SIZE, showsNuclei: false }) };
+            }
+            function clearThumbnails() {
+                thumbnails.forEach(thumbnail => stage.remove(thumbnail.view));
+                thumbnails = [];
+                strip.replaceChildren();
+            }
+            function open(formula) {
+                const { name, about: description, kind, reason, levels, featured } = molecules[formula];
+                clearThumbnails();
+                title.innerHTML = name + ' (' + subscript(formula) + ')';
+                about.textContent = description;
+                behavior.innerHTML = '<b>' + kind + '.</b> ' + reason;
+                const labels = [[ALL_ELECTRONS, ALL_ELECTRONS_LABEL], ...levels.flatMap(({ label, members }) => members.map(index => [index, label]))];
+                thumbnails = labels.map(([index, label]) => createThumbnail(formula, index, label));
+                strip.append(...thumbnails.map(({ button }) => button));
+                Object.assign(view, DEFAULT_POSE, POSES[formula]);
+                setZoom(1);
+                setPlaying(allowsMotion);
+                showOrbital(formula, featured, labels.find(([index]) => index === featured)[1]);
+                dialog.showModal();
+                thumbnails.find(({ index }) => index === featured).button.scrollIntoView({ block: 'nearest', inline: 'center' });
+                dialog.scrollTop = 0;
+            }
+
+            playback.addEventListener('click', () => setPlaying(!view.spinning));
+            nuclei.addEventListener('click', () => {
+                stage.update(view, { showsNuclei: !view.showsNuclei });
+                nuclei.setAttribute('aria-pressed', view.showsNuclei);
+            });
+            for (const button of zoomButtons) button.addEventListener('click', () => setZoom(zoomIndex + Number(button.dataset.zoom)));
+            canvas.addEventListener('wheel', event => {
+                if (!event.deltaY) return;
+                event.preventDefault();
+                setZoom(zoomIndex - Math.sign(event.deltaY));
+            }, { passive: false });
+            let startedOnBackdrop = false;
+            dialog.addEventListener('pointerdown', event => {
+                startedOnBackdrop = event.target === dialog && isOutside(dialog, event);
+            });
+            dialog.addEventListener('click', event => {
+                if (startedOnBackdrop && isOutside(dialog, event)) dialog.close();
+                startedOnBackdrop = false;
+            });
+            dialog.addEventListener('close', () => {
+                stage.update(view, { spinning: false });
+                clearThumbnails();
+            });
+            return open;
+        }
+
+        function isOutside(element, { clientX, clientY }) {
+            const { left, right, top, bottom } = element.getBoundingClientRect();
+            return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
+        }
+
+        function mountRows(stage) {
+            for (const row of document.querySelectorAll('[data-row]')) {
+                row.hidden = false;
+                for (const figure of row.querySelectorAll('[data-view]')) {
+                    const [formula, index] = figure.dataset.view.split(':');
+                    const canvas = document.createElement('canvas');
+                    canvas.setAttribute('role', 'img');
+                    canvas.setAttribute('aria-label', molecules[formula].name + ' orbital, ' + figure.textContent.trim());
+                    canvas.toggleAttribute('data-turn', true);
+                    figure.prepend(canvas);
+                    const view = stage.add(canvas, describeOrbital(formula, index === ALL_ELECTRONS ? index : Number(index)));
+                    enableDragging(view, changes => stage.update(view, changes));
+                    spinOnHover(stage, view, canvas);
+                }
+            }
+        }
+
+        function createCurveChart(svg) {
+            const plot = { left: 58, right: 630, top: 14, bottom: 258 };
+            const range = { near: 0.4, far: 3, low: -500, high: 500 };
+            const toX = distance => plot.left + (distance - range.near) / (range.far - range.near) * (plot.right - plot.left);
+            const toY = energy => plot.bottom - (energy - range.low) / (range.high - range.low) * (plot.bottom - plot.top);
+            const path = column => curve
+                .filter(row => row[column] <= range.high)
+                .map((row, i) => (i ? 'L' : 'M') + toX(row[0]).toFixed(1) + ' ' + toY(row[column]).toFixed(1))
+                .join('');
+            const gridline = energy => `<path d="M${plot.left} ${toY(energy)}H${plot.right}" stroke="currentColor" opacity="${energy ? 0.15 : 0.5}"/>
+                <text x="${plot.left - 8}" y="${toY(energy) + 4}" text-anchor="end">${String(energy).replace('-', '−')}</text>`;
+            const tick = distance => `<text x="${toX(distance)}" y="${plot.bottom + 18}" text-anchor="middle">${distance}</text>`;
+            svg.innerHTML = [-400, -200, 0, 200, 400].map(gridline).join('') + [0.5, 1, 1.5, 2, 2.5, 3].map(tick).join('')
+                + `<text x="${(plot.left + plot.right) / 2}" y="${plot.bottom + 38}" text-anchor="middle">Distance in Å</text>
+                <text x="${plot.left - 8}" y="${plot.top}" text-anchor="end">kJ/mol</text>
+                <text x="${toX(1.18)}" y="${toY(255)}">One electron in each orbital</text>
+                <text x="${toX(1.42)}" y="${toY(-262)}">Both electrons in the bonding orbital</text>
+                <path d="${path(2)}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>
+                <path d="${path(1)}" fill="none" stroke="var(--primary-color)" stroke-width="3"/>
+                <path data-guide stroke="currentColor" opacity="0.5"/>
+                <circle data-marker r="6" fill="var(--primary-color)" stroke="var(--background-color)" stroke-width="2"/>`;
+            const guide = svg.querySelector('[data-guide]');
+            const marker = svg.querySelector('[data-marker]');
+            return ([distance, energy]) => {
+                guide.setAttribute('d', `M${toX(distance)} ${plot.top}V${plot.bottom}`);
+                marker.setAttribute('cx', toX(distance));
+                marker.setAttribute('cy', toY(energy));
+            };
+        }
+
+        function mountBond(stage) {
+            const root = document.getElementById('chem-bond');
+            const [bondingCanvas, antibondingCanvas, slider, distanceText, energyText, chart] =
+                ['bonding', 'antibonding', 'slider', 'distance', 'energy', 'curve'].map(name => root.querySelector('[data-' + name + ']'));
+            root.hidden = false;
+            const moveMarker = createCurveChart(chart);
+            const startIndex = curve.findIndex(([distance]) => distance === 2);
+            const views = [];
+            const turnTogether = ({ yaw, pitch }) => views.forEach(view => stage.update(view, { yaw, pitch }));
+            views.push(
+                stage.add(bondingCanvas, describeHydrogenPair(curve[startIndex], true)),
+                stage.add(antibondingCanvas, describeHydrogenPair(curve[startIndex], false)),
+            );
+            views.forEach(view => enableDragging(view, turnTogether));
+
+            function showDistance() {
+                const row = curve[slider.value];
+                const [distance, energy, splitEnergy] = row;
+                const signed = value => (value > 0 ? '+' : '−') + Math.abs(Math.round(value));
+                distanceText.textContent = distance.toFixed(2) + ' Å';
+                slider.setAttribute('aria-valuetext', distance.toFixed(2) + ' ångström');
+                energyText.textContent = 'Energy compared with two separate atoms: ' + signed(energy)
+                    + ' kJ/mol with both electrons in the bonding orbital, ' + signed(splitEnergy) + ' kJ/mol with one in each.';
+                moveMarker(row);
+                views.forEach((view, i) => stage.update(view, { orbital: describeHydrogenPair(row, i === 0) }));
+            }
+            slider.max = curve.length - 1;
+            slider.value = startIndex;
+            slider.addEventListener('input', showDistance);
+            showDistance();
+        }
+
+        const renderer = createRenderer();
+        if (!renderer) {
+            document.querySelector('[data-chem-error]').hidden = false;
+            return;
+        }
+        const stage = createStage(renderer);
+        const openMolecule = createDetail(stage);
+        mountGallery(stage, openMolecule);
+        mountGapChart(openMolecule);
+        mountBond(stage);
+        mountRows(stage);
+    })();
+</script>

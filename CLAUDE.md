@@ -50,6 +50,12 @@ Both knobs live as CSS variables in `website/global/global.css` (`:root`):
   adds the article padding/border on top and is what `article` / `.postContainer` set
   their `max-width` to.
 
+## Interactive Science Posts
+
+- `posts/chemistry.html` is self-contained: orbital data (PySCF) in `#chem-data`, WebGL 2 volume shader in `#chem-glsl`.
+- Its solver and page sources live outside this repo in `~/projects/playground/experiments/chemistry-orbitals`;
+  `assemble.py` there overwrites the post, so port direct edits back first.
+
 ## Project Conventions
 
 - Prefer small, focused Rust modules and functions.

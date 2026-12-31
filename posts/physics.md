@@ -128,7 +128,7 @@ Hawking radiation is a strong theoretical prediction, but it has not yet been di
 Because of this mechanism, we expect tiny (hypothetical) black holes to evaporate extremely quickly.
 
 ## Questions
-Why do electrons not repel but build bonds (in molecules)? Electrons do repel each other, but attraction to the positive nuclei and quantum effects can make the total energy of the bonded molecule lower than that of the separated atoms.
+Why do electrons not repel but build bonds (in [molecules](/posts/chemistry))? Electrons do repel each other, but attraction to the positive nuclei and quantum effects can make the total energy of the bonded molecule lower than that of the separated atoms.
 
 Why do protons build atomic nuclei and not repel? Protons do repel electrically, but at the tiny distances inside nuclei, the strong interaction between protons and neutrons can overcome that repulsion.
 
