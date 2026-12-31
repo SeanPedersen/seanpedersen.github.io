@@ -69,12 +69,10 @@ Compare model capability: [https://artificialanalysis.ai/models](https://artific
 Find compatible models for your hardware: https://www.canirun.ai/ or try https://github.com/AlexsJones/llmfit -> rule of thumb: plan 70% of VRAM for the model weights and 20% for the KV-Cache.
 Community benchmarks for local LLM: https://localmaxxing.com
 
-Most models are too big for consumer GPUs, so quantized versions (compressed parameters) are used. [Mixture of Quants](https://huggingface.co/w-ahmad/Qwen3.5-9B-GGUF-MoQ) (MoQ) is a new very efficient quant variant that does not quant weights uniformly but based on importance.
-
-**Curated open model list:** Qwen3.6 models are king for coding; Gemma4 models are better for general knowledge / writing. I recommend Qwen3.6 35B A3B.
+Most models are too big for consumer GPUs, so quantized versions (compressed parameters) are used. [Mixture of Quants](https://huggingface.co/w-ahmad/Qwen3.5-9B-GGUF-MoQ) (MoQ) is a new very efficient quant variant that does not quant weights uniformly but based on importance. Best [model quantization benchmark](https://kindex.kaitchup.com/) (watch out many quants and abliterated models suck).
 
 <16 GB VRAM (dense needs fast GPU):
-- [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): New local AI MoE king (n-gram table lives on RAM, so -35-40% of model size)
+- [Qwen4 35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF): New local AI MoE king (engram table lives on RAM, so -35-40% of model size)
   - [very small quant](https://huggingface.co/kaitchup/Qwen4-35B-A3B-chimachima-kaiPTQ)
 - [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) Q3 - dense model (sota intelligence per size)
 - [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini): New strong MoE model by Thinking Machines ([uncensored version](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-Strata), [improved version with less overthinking](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound)); can also work on <8GB VRAM with MoE offloading into RAM well (small [uncensored quant](https://huggingface.co/ukisai/Swift-Inkling-2-GSQ-RCO-GGUF), [very small quant](https://huggingface.co/SyzygyResearch/Majorana-1))
