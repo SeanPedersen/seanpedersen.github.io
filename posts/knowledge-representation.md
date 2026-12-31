@@ -100,6 +100,7 @@ Refs:
 ## My Research Questions
 
 - How do we measure the quality of knowledge representation?
+- How can we solve adversarial examples for vision problems (CIFAR-10 etc.)? Critical for phyiscal AI (robots). 
 - Can we learn reusable knowledge representations so individual knowledge chunks can be exchanged, edited and composed without retraining the entire model or degrading parts of it?
 - Check if [improved knowledge representations](https://the-puzzler.github.io/blog/beautiful-on-the-inside/) in LLMs fix subliminal learning
 - Can we use platos key (one learned matrix transform) to cheaply upgrade embeddings to a new model (without degrading retrieval performance for the transformed vectors with the new model)?
