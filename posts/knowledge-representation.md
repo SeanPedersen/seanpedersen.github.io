@@ -30,7 +30,7 @@ general principle: represent atomic semantic units (complex input should result 
 
 ## Neural Net Knowledge
 
-In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors). Normal dense weight matrices (optimized by gradient descent) are susceptible to adversarial examples (in classifiers) and hallucinations (in generators). The reason is their inherent geometry: deep chains of weight matrices with non-linearities resulting in complex compositions of many small decision boundaries (in abstract sense: spaghetti code).
+In standard NNs knowledge lives in the nets parameters aka weights (dense matrices + bias vectors). Normal dense weight matrices (optimized by gradient descent) are susceptible to adversarial examples (in classifiers) and hallucinations (in generators). The reason is their inherent geometry: deep chains of weight matrices with non-linearities resulting in complex compositions of many small hyper-plane decision boundaries aka high-dimensional mosaics (in abstract sense: spaghetti code).
 
 >a neural network is just a very intricate arrangement of (nested) if-then-else statements. It is just an effect of the hardware lottery [1], that we've found a very efficient way of encoding and running those if-then-else statements as large matrices and activation functions because GPUs, designed primarily for spitting out pixels on the screen very fast, had (most of) the necessary ingredients in place.
 
